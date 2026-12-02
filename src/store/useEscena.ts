@@ -1,0 +1,81 @@
+import { create } from 'zustand';
+import { propuestaConfig, type ClaveModulo, type ModulosPropuesta } from '../config/propuestaConfig';
+
+export type Estado = 'actual' | 'propuesta' | 'comparar';
+export type ModoNav = 'peaton' | 'recorrido' | 'orbital';
+export type Horario = 'dia' | 'dorada' | 'tarde';
+
+export interface HotspotActivo {
+  tipo: 'beneficio' | 'problema';
+  id: string;
+}
+
+interface EstadoEscena {
+  estado: Estado;
+  modoNav: ModoNav;
+  horario: Horario;
+  vistaTecnica: boolean;
+  modulos: ModulosPropuesta;
+  hotspot: HotspotActivo | null;
+  /** Pedido de salto a waypoint (n cambia en cada pedido para re-disparar). */
+  waypoint: { id: string; n: number } | null;
+  /** Posición X del plano divisor del comparador. */
+  divisor: number;
+  /** Joystick táctil del modo peatón (-1..1). */
+  joystick: { x: number; y: number };
+  enXR: boolean;
+  /** Modo Render: oculta toda la interfaz y etiquetas para capturas limpias. */
+  modoRender: boolean;
+  /** Contador de pedidos de captura PNG. */
+  capturaN: number;
+  setEstado: (e: Estado) => void;
+  alternarEstado: () => void;
+  setModoNav: (m: ModoNav) => void;
+  setHorario: (h: Horario) => void;
+  setVistaTecnica: (v: boolean) => void;
+  toggleModulo: (k: ClaveModulo) => void;
+  setHotspot: (h: HotspotActivo | null) => void;
+  irAWaypoint: (id: string) => void;
+  setDivisor: (x: number) => void;
+  setJoystick: (x: number, y: number) => void;
+  setEnXR: (v: boolean) => void;
+  setModoRender: (v: boolean) => void;
+  pedirCaptura: () => void;
+}
+
+export const useEscena = create<EstadoEscena>((set, get) => ({
+  estado: propuestaConfig.escena.estadoInicial,
+  modoNav: propuestaConfig.escena.modoInicial,
+  horario: propuestaConfig.escena.horarioInicial,
+  vistaTecnica: false,
+  modulos: { ...propuestaConfig.modulosPropuesta },
+  hotspot: null,
+  waypoint: null,
+  divisor: 0,
+  joystick: { x: 0, y: 0 },
+  enXR: false,
+  modoRender: false,
+  capturaN: 0,
+  setEstado: (estado) => set({ estado, hotspot: null }),
+  alternarEstado: () => set({ estado: get().estado === 'propuesta' ? 'actual' : 'propuesta', hotspot: null }),
+  setModoNav: (modoNav) => set({ modoNav }),
+  setHorario: (horario) => set({ horario }),
+  setVistaTecnica: (vistaTecnica) => set({ vistaTecnica }),
+  toggleModulo: (k) => set({ modulos: { ...get().modulos, [k]: !get().modulos[k] } }),
+  setHotspot: (hotspot) => set({ hotspot }),
+  irAWaypoint: (id) => {
+    const wp = propuestaConfig.waypoints.find((w) => w.id === id);
+    if (!wp) return;
+    const cambios: Partial<EstadoEscena> = { waypoint: { id, n: (get().waypoint?.n ?? 0) + 1 } };
+    if (get().modoNav === 'recorrido' && !get().enXR) cambios.modoNav = wp.modoSugerido;
+    set(cambios);
+  },
+  setDivisor: (divisor) => set({ divisor }),
+  setJoystick: (x, y) => set({ joystick: { x, y } }),
+  setEnXR: (enXR) => set({ enXR }),
+  setModoRender: (modoRender) => set(modoRender ? { modoRender, vistaTecnica: false, hotspot: null } : { modoRender }),
+  pedirCaptura: () => set({ capturaN: get().capturaN + 1 }),
+}));
+
+export const muestraActual = (e: Estado) => e !== 'propuesta';
+export const muestraPropuesta = (e: Estado) => e !== 'actual';

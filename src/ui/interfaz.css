@@ -1,0 +1,90 @@
+.ui { position: fixed; inset: 0; pointer-events: none; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--claro); }
+.ui button, .ui input, .ui label, .ui .panel, .ui .tarjeta, .ui .joystick { pointer-events: auto; }
+.ui button { font-family: inherit; cursor: pointer; }
+
+.cabecera { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); text-align: center; padding: 10px 26px 12px; background: linear-gradient(180deg, rgba(14,26,43,.88), rgba(14,26,43,.7)); border-radius: 14px; border-bottom: 3px solid var(--secundario); backdrop-filter: blur(8px); box-shadow: 0 8px 30px rgba(0,0,0,.3); max-width: min(720px, calc(100vw - 32px)); }
+.cab-cand { font-weight: 800; font-size: 26px; letter-spacing: .5px; text-transform: uppercase; }
+.cab-esl { font-weight: 700; color: var(--secundario); font-size: 15px; margin-top: 2px; }
+.cab-proy { font-size: 11.5px; opacity: .75; margin-top: 3px; }
+
+.lateral { position: absolute; top: 120px; display: flex; flex-direction: column; gap: 10px; width: 230px; }
+.izquierda { left: 16px; } .derecha { right: 16px; }
+.panel { background: rgba(14,26,43,.86); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.panel-titulo { font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; opacity: .7; padding: 2px 4px 4px; background: none; border: 0; color: inherit; text-align: left; }
+.panel-titulo.plegable { opacity: .9; }
+.btn-modo, .btn-wp, .btn-chico { background: rgba(255,255,255,.06); color: var(--claro); border: 1px solid rgba(255,255,255,.1); border-radius: 9px; padding: 8px 10px; text-align: left; transition: background .15s, border-color .15s; }
+.btn-modo b { display: block; font-size: 13.5px; } .btn-modo small { font-size: 11px; opacity: .7; }
+.btn-modo:hover, .btn-wp:hover, .btn-chico:hover { background: rgba(255,255,255,.13); }
+.btn-modo.activo, .btn-chico.activo { background: var(--primario); border-color: var(--primario); }
+.btn-wp { font-size: 12.5px; font-weight: 600; }
+.btn-wp.activo { border-color: var(--secundario); }
+.fila { display: flex; gap: 6px; } .fila .btn-chico { flex: 1; text-align: center; font-weight: 600; font-size: 12.5px; }
+.btn-vr { margin-top: 4px; background: var(--secundario); color: var(--oscuro); font-weight: 800; border: 0; border-radius: 9px; padding: 10px; font-size: 13px; }
+.btn-vr:disabled { background: rgba(255,255,255,.12); color: rgba(255,255,255,.6); cursor: help; }
+.modulo { display: flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 3px 4px; cursor: pointer; }
+.modulo input { accent-color: var(--secundario); width: 16px; height: 16px; }
+
+.inferior { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(980px, calc(100vw - 24px)); }
+.conmutador { display: flex; width: 100%; background: rgba(14,26,43,.9); border-radius: 18px; padding: 6px; gap: 6px; box-shadow: 0 10px 40px rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.1); pointer-events: auto; }
+.conmutador button { flex: 1; border: 2px solid transparent; background: transparent; color: var(--claro); font-weight: 800; font-size: clamp(13px, 1.7vw, 20px); letter-spacing: .4px; padding: 16px 10px; border-radius: 13px; transition: all .2s; line-height: 1.15; }
+.conmutador button:nth-child(2) { flex: 1.7; }
+.conmutador button:nth-child(3) { flex: .7; }
+.conmutador button:hover { border-color: var(--c); }
+.conmutador button.activo { background: var(--c); color: var(--oscuro); box-shadow: 0 0 24px color-mix(in srgb, var(--c) 60%, transparent); }
+.comparador { display: flex; align-items: center; gap: 10px; background: rgba(14,26,43,.88); padding: 8px 14px; border-radius: 12px; font-size: 11.5px; font-weight: 800; pointer-events: auto; width: min(560px, 100%); }
+.comparador input { flex: 1; accent-color: var(--secundario); }
+.ayuda { font-size: 11.5px; background: rgba(14,26,43,.6); padding: 4px 10px; border-radius: 8px; opacity: .85; text-align: center; }
+.autor { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); font-size: 11px; opacity: .8; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+
+.tarjeta { position: absolute; right: 262px; top: 120px; width: min(360px, calc(100vw - 32px)); background: rgba(14,26,43,.95); border-radius: 14px; padding: 18px 18px 14px; border-top: 4px solid var(--tc); box-shadow: 0 16px 50px rgba(0,0,0,.45); animation: entrar .25s ease-out; }
+.tarjeta h3 { margin: 4px 0 8px; font-size: 20px; }
+.tarjeta-etiqueta { font-size: 10.5px; font-weight: 800; letter-spacing: 1.2px; color: var(--tc); }
+.tarjeta-beneficio { font-size: 15px; font-weight: 600; line-height: 1.4; margin: 0 0 10px; }
+.tarjeta ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; opacity: .88; }
+.tarjeta-cerrar { position: absolute; right: 10px; top: 8px; background: none; border: 0; color: var(--claro); font-size: 24px; opacity: .7; }
+@keyframes entrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.joystick { position: absolute; left: 28px; bottom: 150px; width: 110px; height: 110px; border-radius: 50%; background: rgba(14,26,43,.45); border: 2px solid rgba(255,255,255,.25); display: none; touch-action: none; }
+.joystick-pomo { position: absolute; left: 35px; top: 35px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.75); }
+@media (pointer: coarse) { .joystick { display: block; } }
+
+.btn-menu { display: none; position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 10px; border: 0; background: rgba(14,26,43,.9); color: var(--claro); font-size: 22px; z-index: 3; }
+
+.cargando { position: fixed; inset: 0; background: radial-gradient(circle at 50% 40%, #16304f, #0b1422); display: grid; place-items: center; z-index: 10; pointer-events: auto; }
+.cargando-caja { text-align: center; width: min(420px, 86vw); }
+.cargando-cand { font-size: 32px; font-weight: 800; text-transform: uppercase; }
+.cargando-titulo { opacity: .8; margin: 6px 0 20px; }
+.cargando-barra { height: 6px; background: rgba(255,255,255,.12); border-radius: 4px; overflow: hidden; }
+.cargando-barra span { display: block; height: 100%; background: var(--secundario); transition: width .3s; }
+.cargando-sub { font-size: 12px; opacity: .7; margin-top: 10px; }
+.aviso-xr { position: fixed; inset: auto 0 20px; text-align: center; color: #fff; font-family: Inter, sans-serif; }
+
+@media (max-width: 900px) {
+  .cabecera { top: 10px; left: 12px; transform: none; text-align: left; padding: 8px 14px; max-width: calc(100vw - 80px); }
+  .cab-cand { font-size: 18px; } .cab-esl { font-size: 12px; } .cab-proy { display: none; }
+  .btn-menu { display: block; }
+  .lateral { top: 76px; display: none; width: min(260px, calc(50vw - 20px)); }
+  .lateral.abierto { display: flex; }
+  .izquierda { left: 10px; } .derecha { right: 10px; }
+  .inferior { bottom: 26px; }
+  .conmutador button { padding: 12px 6px; font-size: 12px; }
+  .tarjeta { right: 12px; left: 12px; top: auto; bottom: 150px; width: auto; }
+  .autor { font-size: 9.5px; }
+}
+
+.btn-render { position: absolute; top: 16px; right: 16px; background: rgba(14,26,43,.88); color: var(--claro); border: 1px solid var(--secundario); border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 13px; backdrop-filter: blur(8px); }
+.btn-render:hover { background: var(--secundario); color: var(--oscuro); }
+.lateral { top: 130px; }
+.render-barra { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px; opacity: .35; transition: opacity .2s; pointer-events: auto; }
+.render-barra:hover { opacity: 1; }
+.render-barra button { background: rgba(14,26,43,.8); color: var(--claro); border: 1px solid rgba(255,255,255,.18); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; }
+.render-barra button.activo { border-color: var(--secundario); color: var(--secundario); }
+.render-barra .render-captura { background: var(--secundario); color: var(--oscuro); border-color: var(--secundario); }
+.cargando-sub2 { color: var(--secundario); font-weight: 700; margin-top: 4px; }
+.fila .btn-chico { padding: 7px 4px; font-size: 11.5px; }
+@media (max-width: 900px) {
+  .btn-render { top: 14px; right: 66px; padding: 0 10px; height: 44px; font-size: 11.5px; max-width: 120px; }
+  .cabecera { max-width: calc(100vw - 210px); }
+  .lateral { top: 76px; }
+  .render-barra { flex-wrap: wrap; justify-content: flex-end; opacity: .7; }
+}

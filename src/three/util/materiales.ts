@@ -1,0 +1,147 @@
+import * as THREE from 'three';
+import { createContext, useContext } from 'react';
+import { propuestaConfig } from '../../config/propuestaConfig';
+import type { Horario } from '../../store/useEscena';
+import {
+  texAsfalto, texFollaje, texHormigon, texMadera, texPanelSolar, texPodotactil, texVeredaNueva, texVeredaVieja,
+} from './texturas';
+
+/**
+ * Cada "grupo" (común / estado actual / propuesta) tiene su propio set de materiales.
+ * Así el comparador puede recortar (clipping) cada estado por separado sin afectar al otro.
+ */
+export type Grupo = 'comun' | 'actual' | 'propuesta';
+
+const P = propuestaConfig.paletaCampana;
+const std = (p: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial(p);
+
+let texCache: ReturnType<typeof crearTexturas> | null = null;
+function crearTexturas() {
+  return {
+    asfalto: texAsfalto(),
+    asfaltoBus: texAsfalto(true),
+    hormigon: texHormigon(),
+    hormigonOscuro: texHormigon(120),
+    veredaVieja: texVeredaVieja(),
+    veredaNueva: texVeredaNueva(),
+    podoGuia: texPodotactil('guia'),
+    podoAlerta: texPodotactil('alerta'),
+    panelSolar: texPanelSolar(),
+    madera: texMadera(),
+    follaje: texFollaje('#3f6b2a', 61),
+    lapacho: texFollaje('#d9669e', 62),
+  };
+}
+const tex = () => (texCache ??= crearTexturas());
+
+function crearSet() {
+  const t = tex();
+  return {
+    asfalto: std({ ...t.asfalto, roughness: 0.92, bumpScale: 1.2, color: '#ffffff' }),
+    asfaltoBus: std({ ...t.asfaltoBus, roughness: 0.85, bumpScale: 1 }),
+    hormigon: std({ ...t.hormigon, roughness: 0.85 }),
+    hormigonOscuro: std({ ...t.hormigonOscuro, roughness: 0.9 }),
+    veredaVieja: std({ ...t.veredaVieja, roughness: 0.95, bumpScale: 1.5 }),
+    veredaNueva: std({ ...t.veredaNueva, roughness: 0.75, bumpScale: 1.2 }),
+    podoGuia: std({ ...t.podoGuia, roughness: 0.6, bumpScale: 3 }),
+    podoAlerta: std({ ...t.podoAlerta, roughness: 0.6, bumpScale: 3 }),
+    pinturaBlanca: std({ color: '#e9e7df', roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 }),
+    pinturaAmarilla: std({ color: '#e8b10c', roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 }),
+    pinturaGastada: std({ color: '#a9a69c', roughness: 0.9, transparent: true, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -2 }),
+    acero: std({ color: '#a7aeb5', metalness: 0.9, roughness: 0.32 }),
+    aceroOscuro: std({ color: '#2d3238', metalness: 0.8, roughness: 0.4 }),
+    aceroOxidado: std({ color: '#6e5444', metalness: 0.5, roughness: 0.8 }),
+    aceroPintado: std({ color: P.primario, metalness: 0.4, roughness: 0.45 }),
+    acento: std({ color: P.secundario, metalness: 0.2, roughness: 0.5 }),
+    vidrio: new THREE.MeshPhysicalMaterial({
+      color: '#d8eef0', metalness: 0, roughness: 0.04, transparent: true, opacity: 0.22, envMapIntensity: 1.6,
+      clearcoat: 1, clearcoatRoughness: 0.05, side: THREE.DoubleSide, depthWrite: false,
+    }),
+    vidrioOscuro: std({ color: '#1a2228', metalness: 0.6, roughness: 0.08, envMapIntensity: 1.4 }),
+    panelSolar: std({ ...t.panelSolar, metalness: 0.55, roughness: 0.22, envMapIntensity: 1.3 }),
+    madera: std({ ...t.madera, roughness: 0.65 }),
+    goma: std({ color: '#151617', roughness: 0.9 }),
+    llanta: std({ color: '#b7bcc1', metalness: 0.85, roughness: 0.35 }),
+    ledCalido: std({ color: '#fff1d6', emissive: '#ffd59a', emissiveIntensity: 2.5, roughness: 0.4 }),
+    ledSodio: std({ color: '#5a4a35', emissive: '#ff9a3c', emissiveIntensity: 0.8, roughness: 0.6 }),
+    ledVerde: std({ color: '#103010', emissive: '#4dff7a', emissiveIntensity: 2, roughness: 0.5 }),
+    ledAlertaAzul: std({ color: '#0b1f40', emissive: '#2f7bff', emissiveIntensity: 3, roughness: 0.3 }),
+    botonSOS: std({ color: '#5a0d0f', emissive: P.alerta, emissiveIntensity: 2.2, roughness: 0.35 }),
+    faroBus: std({ color: '#fffbe8', emissive: '#fff4d0', emissiveIntensity: 1.5 }),
+    stopBus: std({ color: '#400', emissive: '#ff2a1a', emissiveIntensity: 1.2 }),
+    plasticoGris: std({ color: '#5d646b', roughness: 0.55 }),
+    figura: std({ color: '#e7e4dd', roughness: 0.85 }),
+    tronco: std({ color: '#4d3b2c', roughness: 0.95 }),
+    follaje: std({ ...t.follaje, roughness: 0.85, flatShading: true }),
+    follajeLapacho: std({ ...t.lapacho, roughness: 0.8, flatShading: true }),
+    follajeSeco: std({ color: '#6d6a43', roughness: 0.95, flatShading: true }),
+    tierra: std({ color: '#4a3a2c', roughness: 1 }),
+    carroceriaBlanca: std({ color: '#eef0f2', metalness: 0.3, roughness: 0.35 }),
+    pinturas: ['#8c1d24', '#d8d8d4', '#1f2a36', '#6b7378', '#244a7a', '#2c2c2e'].map((c) =>
+      std({ color: c, metalness: 0.55, roughness: 0.32 }),
+    ),
+  };
+}
+export type SetMateriales = ReturnType<typeof crearSet>;
+
+const COLOR_TECNICO: Record<Grupo, string> = { comun: '#7f93ad', actual: '#ff8a3d', propuesta: '#00e5ff' };
+const sets = new Map<Grupo, SetMateriales>();
+const tecnicos = new Map<Grupo, THREE.MeshBasicMaterial>();
+
+export function materiales(g: Grupo): SetMateriales {
+  let s = sets.get(g);
+  if (!s) { s = crearSet(); sets.set(g, s); aplicarHorarioSet(s, horarioActual); }
+  return s;
+}
+
+export function materialTecnico(g: Grupo): THREE.MeshBasicMaterial {
+  let m = tecnicos.get(g);
+  if (!m) {
+    m = new THREE.MeshBasicMaterial({ color: COLOR_TECNICO[g], wireframe: true, transparent: true, opacity: g === 'comun' ? 0.35 : 0.9 });
+    tecnicos.set(g, m);
+  }
+  return m;
+}
+
+function todos(s: SetMateriales): THREE.Material[] {
+  return Object.values(s).flatMap((v) => (Array.isArray(v) ? v : [v])) as THREE.Material[];
+}
+
+/** Aplica (o quita) planos de recorte a todo un grupo. */
+export function aplicarClipping(g: Exclude<Grupo, 'comun'>, planos: THREE.Plane[] | null) {
+  const lista = [...todos(materiales(g)), materialTecnico(g), ...extras(g)];
+  for (const m of lista) {
+    const antes = m.clippingPlanes?.length ?? 0;
+    m.clippingPlanes = planos;
+    if (antes !== (planos?.length ?? 0)) m.needsUpdate = true;
+  }
+}
+
+/** Materiales creados fuera del set (ej. pantallas) que también deben recortarse. */
+const extrasPorGrupo = new Map<Grupo, Set<THREE.Material>>();
+export function registrarExtra(g: Grupo, m: THREE.Material) {
+  if (!extrasPorGrupo.has(g)) extrasPorGrupo.set(g, new Set());
+  extrasPorGrupo.get(g)!.add(m);
+}
+export function desregistrarExtra(g: Grupo, m: THREE.Material) {
+  extrasPorGrupo.get(g)?.delete(m);
+}
+const extras = (g: Grupo) => [...(extrasPorGrupo.get(g) ?? [])];
+
+let horarioActual: Horario = propuestaConfig.escena.horarioInicial;
+function aplicarHorarioSet(s: SetMateriales, h: Horario) {
+  const v = (dia: number, dorada: number, tarde: number) => (h === 'tarde' ? tarde : h === 'dorada' ? dorada : dia);
+  s.ledCalido.emissiveIntensity = v(2.2, 3.6, 6);
+  s.ledSodio.emissiveIntensity = v(0.5, 1.2, 2.2);
+  s.faroBus.emissiveIntensity = v(1.2, 2.2, 4);
+  s.ledAlertaAzul.emissiveIntensity = v(3, 3.6, 5);
+}
+export function aplicarHorario(h: Horario) {
+  horarioActual = h;
+  sets.forEach((s) => aplicarHorarioSet(s, h));
+}
+
+/** Contexto React: los componentes toman los materiales de su grupo. */
+export const GrupoContext = createContext<Grupo>('comun');
+export const useGrupo = () => useContext(GrupoContext);
+export const useMat = () => materiales(useContext(GrupoContext));

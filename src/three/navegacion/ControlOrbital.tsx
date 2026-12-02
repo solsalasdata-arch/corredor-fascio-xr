@@ -1,0 +1,71 @@
+import * as THREE from 'three';
+import { useEffect, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { OrbitControls } from '@react-three/drei';
+import type { OrbitControls as OrbitImpl } from 'three-stdlib';
+import { useEscena } from '../../store/useEscena';
+import { suave } from '../util/geometria';
+import { VISTA_INICIAL, waypointPendiente } from './waypoints';
+
+let primeraVez = true;
+
+/** Modo 3: maqueta urbana orbital (arrastrar = girar, rueda/pinza = zoom). */
+export function ControlOrbital() {
+  const ref = useRef<OrbitImpl>(null);
+  const camera = useThree((s) => s.camera);
+  const anim = useRef<{ p0: THREE.Vector3; p1: THREE.Vector3; t0: THREE.Vector3; t1: THREE.Vector3; k: number } | null>(null);
+  const wp = useEscena((s) => s.waypoint);
+
+  const volar = (pos: THREE.Vector3, obj: THREE.Vector3) => {
+    const c = ref.current;
+    if (!c) return;
+    anim.current = { p0: camera.position.clone(), p1: pos, t0: c.target.clone(), t1: obj, k: 0 };
+  };
+
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const w = waypointPendiente();
+    if (w) volar(new THREE.Vector3(...w.posicion), new THREE.Vector3(...w.objetivo));
+    else if (primeraVez) {
+      camera.position.copy(VISTA_INICIAL.pos);
+      c.target.copy(VISTA_INICIAL.objetivo);
+    } else {
+      const dir = new THREE.Vector3();
+      camera.getWorldDirection(dir);
+      c.target.copy(camera.position).addScaledVector(dir, 10);
+      c.target.y = Math.max(0.5, c.target.y);
+    }
+    primeraVez = false;
+    c.update();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const w = waypointPendiente();
+    if (w) volar(new THREE.Vector3(...w.posicion), new THREE.Vector3(...w.objetivo));
+  }, [wp]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useFrame((_, dt) => {
+    const a = anim.current, c = ref.current;
+    if (!a || !c) return;
+    a.k = Math.min(1, a.k + dt / 1.6);
+    const e = suave(a.k);
+    camera.position.lerpVectors(a.p0, a.p1, e);
+    c.target.lerpVectors(a.t0, a.t1, e);
+    c.update();
+    if (a.k >= 1) anim.current = null;
+  });
+
+  return (
+    <OrbitControls
+      ref={ref}
+      makeDefault
+      enableDamping
+      dampingFactor={0.08}
+      maxPolarAngle={Math.PI / 2 - 0.04}
+      minDistance={1.5}
+      maxDistance={160}
+      onStart={() => (anim.current = null)}
+    />
+  );
+}

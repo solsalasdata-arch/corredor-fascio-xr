@@ -1,0 +1,20 @@
+import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { ToneMappingMode } from 'postprocessing';
+import { propuestaConfig } from '../config/propuestaConfig';
+import { useEscena } from '../store/useEscena';
+
+/** Postproceso: oclusión ambiental N8AO, bloom de luminarias LED y tone mapping AgX. */
+export function PostEfectos() {
+  const enXR = useEscena((s) => s.enXR);
+  const tecnica = useEscena((s) => s.vistaTecnica);
+  const render = useEscena((s) => s.modoRender);
+  if (enXR || tecnica) return null;
+  return (
+    <EffectComposer multisampling={4}>
+      <N8AO aoRadius={1.6} distanceFalloff={1.2} intensity={2.4} quality={render ? 'high' : propuestaConfig.escena.calidadAO} halfRes={!render} />
+      <Bloom luminanceThreshold={1.1} intensity={0.55} mipmapBlur />
+      <ToneMapping mode={ToneMappingMode.AGX} />
+      <Vignette offset={0.3} darkness={0.45} />
+    </EffectComposer>
+  );
+}

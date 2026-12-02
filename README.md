@@ -1,0 +1,69 @@
+# Esqueleto Paramétrico de Remodelación Urbana — Corredor Av. Fascio
+
+Experiencia WebXR / 3D interactiva del **Nodo Intermodal Av. Gral. Fascio y calle Lamadrid
+(Ascensor Urbano)**, San Salvador de Jujuy, con foco en **Transporte Educativo y Remodelación Urbana**.
+
+Demo: https://solsalasdata-arch.github.io/corredor-fascio-xr/
+
+Autora: Lic. Sol Brenda Salas.
+
+Stack: Vite + React + TypeScript + Three.js (`@react-three/fiber`, `drei`, `postprocessing`, `xr`).
+
+## Uso rápido
+
+```bash
+npm install
+npm run dev       # desarrollo  → http://localhost:5173
+npm run build     # compila a dist/
+npm run preview   # sirve dist/ → http://localhost:4173
+```
+
+`dist/` es estático (base relativa `./`): se puede subir tal cual a cualquier hosting
+(Vercel, Netlify, GitHub Pages, un servidor propio). **WebXR exige HTTPS** para entrar en VR
+desde el Meta Quest (abrir el link en el navegador del casco → "Entrar en VR").
+
+## Dónde se edita cada cosa
+
+| Qué querés cambiar | Archivo |
+|---|---|
+| Encabezado institucional/campaña (`encabezado`), autora, colores | `src/config/propuestaConfig.ts` |
+| Prender/apagar módulos 3D (`true`/`false`) | `propuestaConfig.modulosPropuesta` |
+| Los 4 hotspots técnico-educativos y su posición | `propuestaConfig.beneficios` / `problemasEstadoActual` |
+| Los 4 waypoints | `propuestaConfig.waypoints` |
+| Líneas de la pantalla de arribos (frecuencia escolar, conexión Ascensor) | `propuestaConfig.lineasColectivo` |
+| Nombres de calles y cartel del ascensor | `propuestaConfig.calles` / `nombreAscensor` |
+| Tiempos del Modo Stand | `propuestaConfig.recorridoAutomatico` |
+| Anchos de vereda, carriles, calle transversal | `src/config/trazado.ts` |
+| Recorrido de la cámara cinemática | `src/three/navegacion/RecorridoAutomatico.tsx` |
+
+## Estructura
+
+```
+src/
+  config/           propuestaConfig.ts (central) · trazado.ts (geometría)
+  store/            estado global (zustand): antes/después, modo, horario, módulos
+  three/
+    escena/         calle, fachadas, tránsito, iluminación/HDRI, elementos reutilizables
+    estados/        EstadoActual.tsx · PropuestaRemodelada.tsx
+    modulos/        RefugioInteligente · PantallaArribos · TotemSeguridad ·
+                    DarsenaExclusiva · Accesibilidad · Arbolado
+    navegacion/     peatón 1:1 · recorrido automático · orbital · waypoints
+    xr/             origen VR (Meta Quest) y panel flotante
+    Hotspots · Comparador · VistaTecnica (BIM) · PostEfectos (N8AO, bloom)
+  ui/               interfaz HTML (conmutador, menús, tarjetas)
+public/hdri         HDRI día, hora dorada y atardecer (Poly Haven, CC0)
+public/fonts        Inter (OFL)
+```
+
+## Controles
+
+- **Conmutador**: Estado Actual / Propuesta Remodelada / Comparar (barra para mover el corte). `Espacio` alterna.
+- **Peatón 1:1**: arrastrar para mirar, WASD/flechas para caminar, Shift para correr; joystick en tablets.
+- **Modo Stand**: cámara automática que alterna Antes/Después sola.
+- **Maqueta**: órbita, zoom y desplazamiento. **Vista técnica BIM**: wireframe por fase y cotas.
+- **Vistas rápidas**: teclas `1`–`4`.
+- **Modo Render (Ocultar UI)**: botón superior o tecla `H`. Deja solo la escena 3D, con selector Día despejado / Hora dorada y botón **Capturar Render PNG** (descarga en 3840 px de ancho, sin interfaz; ancho editable en `escena.anchoCapturaPx`).
+- **VR (Meta Quest)**: joystick izquierdo camina, derecho gira; gatillo para tocar botones y hotspots.
+  En VR el "Recorrido automático" salta entre waypoints y alterna Antes/Después.
+
+> El Ascensor Urbano y la geometría de la esquina son una representación estilizada de referencia, no un relevamiento.
