@@ -9,7 +9,7 @@ export function TotemSeguridad() {
   const m = materiales('propuesta');
   const horario = useEscena((s) => s.horario);
   useFrame(({ clock }) => {
-    const base = horario === 'tarde' ? 4 : 2.2;
+    const base = horario === 'noche' ? 8 : horario === 'tarde' ? 4 : 2.2;
     m.ledAlertaAzul.emissiveIntensity = base * (0.45 + 0.55 * Math.max(0, Math.sin(clock.elapsedTime * 3)));
     m.botonSOS.emissiveIntensity = 1.6 + Math.sin(clock.elapsedTime * 2) * 0.6;
   });

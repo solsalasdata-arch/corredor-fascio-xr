@@ -1,6 +1,7 @@
 import { T, CALLES, bordes, sobreCalle } from '../../config/trazado';
 import { CRUCES_FASCIO, SENDA_TRANSVERSAL } from '../modulos/Accesibilidad';
 import { GrupoContext, materiales } from '../util/materiales';
+import { useEscena } from '../../store/useEscena';
 import { Auto, Arbol, Bloque, Caja, Cartel, Luminaria, Persona } from '../escena/Elementos';
 import { Cebra, CebraX, LineaVial, TRAMOS_X } from '../escena/Calle';
 import { BusEnParada } from './BusEnParada';
@@ -14,10 +15,12 @@ const REFUGIOS_EXISTENTES = [T.paradaX + 1, T.paradaSecundariaX];
  */
 export function EstadoActual() {
   const m = materiales('actual');
+  const ar = useEscena((s) => s.enAR);
   const H = T.medioAnchoCalzada, F = T.lineaFachada, hc = T.alturaCordon;
   return (
     <GrupoContext.Provider value="actual">
       <group name="estado-actual" userData={{ grupo: 'actual' }}>
+        {!ar && <>
         {/* Vereda angosta existente */}
         {TRAMOS_X.map(([x0, x1], i) => (
           <group key={i}>
@@ -35,6 +38,7 @@ export function EstadoActual() {
           <Caja key={i} p={[x, 0.004, z]} s={[w, 0.008, d]} m={m.hormigonOscuro} sombra={false} />
         ))}
 
+        </>}
         {/* Gente esperando en la parada existente (grupo girado 180°: lado norte) */}
         <group rotation={[0, Math.PI, 0]}>
         <Persona position={[0.6, hc, 10.4]} rotation={Math.PI / 2} />
@@ -43,6 +47,7 @@ export function EstadoActual() {
         <Persona position={[-1.4, hc, 10.6]} rotation={Math.PI / 2} escala={0.95} />
         <Persona position={[-3.4, 0, 8.4]} rotation={Math.PI / 2} />
         </group>
+        {!ar && <>
         {/* Iluminación escasa (sodio) */}
         {[-118, -48, 12, 52, 92, 140].map((x) => (
           <Luminaria key={x} position={[x, hc, H + 0.45]} tipo="sodio" haciaZ={-1} />
@@ -54,12 +59,13 @@ export function EstadoActual() {
 
         {/* Autos particulares estacionados en fila sobre la vereda SUR (relevamiento Street View) */}
         {[-162, -126, -104, -84, -58, -44, -31, 6.5, 14, 21, 48, 61, 76, 96, 126, 142].filter((x) => !sobreCalle(x - 2.5, x + 2.5) && !CRUCES_FASCIO.some((c) => x + 2.5 > c.x0 && x - 2.5 < c.x1)).map((x, i) => (
-          <Auto key={x} position={[x, 0, 7.8]} pintura={i} />
+          <Auto key={x} position={[x, 0, 7.8]} pintura={i} haz={false} />
         ))}
 
+        </>}
         {/* Refugios metálicos curvos existentes en la vereda norte: sin pantalla ni dársena.
             El cordón norte es de hormigón gris y solo está pintado de amarillo frente a cada parada. */}
-        {REFUGIOS_EXISTENTES.map((x) => (
+        {REFUGIOS_EXISTENTES.slice(0, ar ? 1 : 2).map((x) => (
           <group key={x}>
             <group position={[x, hc, -10.35]}>
               {[1, -1].map((cara) => (

@@ -70,6 +70,9 @@ function crearSet() {
     ledVerde: std({ color: '#103010', emissive: '#4dff7a', emissiveIntensity: 2, roughness: 0.5 }),
     ledAlertaAzul: std({ color: '#0b1f40', emissive: '#2f7bff', emissiveIntensity: 3, roughness: 0.3 }),
     botonSOS: std({ color: '#5a0d0f', emissive: P.alerta, emissiveIntensity: 2.2, roughness: 0.35 }),
+    ledCeleste: std({ color: '#d9f1ff', emissive: '#4fc3ff', emissiveIntensity: 1.5, roughness: 0.4 }),
+    /** Cono de luz de luminarias y faros: solo visible en Modo Noche. */
+    conoLuz: new THREE.MeshBasicMaterial({ color: '#ffdfae', transparent: true, opacity: 0.028, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false, visible: false }),
     faroBus: std({ color: '#fffbe8', emissive: '#fff4d0', emissiveIntensity: 1.5 }),
     stopBus: std({ color: '#400', emissive: '#ff2a1a', emissiveIntensity: 1.2 }),
     plasticoGris: std({ color: '#5d646b', roughness: 0.55 }),
@@ -133,11 +136,15 @@ const extras = (g: Grupo) => [...(extrasPorGrupo.get(g) ?? [])];
 
 let horarioActual: Horario = propuestaConfig.escena.horarioInicial;
 function aplicarHorarioSet(s: SetMateriales, h: Horario) {
-  const v = (dia: number, dorada: number, tarde: number) => (h === 'tarde' ? tarde : h === 'dorada' ? dorada : dia);
-  s.ledCalido.emissiveIntensity = v(2.2, 3.6, 6);
-  s.ledSodio.emissiveIntensity = v(0.5, 1.2, 2.2);
-  s.faroBus.emissiveIntensity = v(1.2, 2.2, 4);
-  s.ledAlertaAzul.emissiveIntensity = v(3, 3.6, 5);
+  const v = (dia: number, dorada: number, tarde: number, noche: number) => (h === 'noche' ? noche : h === 'tarde' ? tarde : h === 'dorada' ? dorada : dia);
+  s.ledCalido.emissiveIntensity = v(2.2, 3.6, 6, 9);
+  s.ledSodio.emissiveIntensity = v(0.5, 1.2, 2.2, 6);
+  s.faroBus.emissiveIntensity = v(1.2, 2.2, 4, 9);
+  s.stopBus.emissiveIntensity = v(1.2, 1.4, 2.4, 5);
+  s.ledAlertaAzul.emissiveIntensity = v(3, 3.6, 5, 7);
+  s.ledCeleste.emissiveIntensity = v(1.5, 2.2, 4, 7);
+  s.ledVerde.emissiveIntensity = v(2, 2, 3, 4);
+  s.conoLuz.visible = h === 'noche';
 }
 export function aplicarHorario(h: Horario) {
   horarioActual = h;

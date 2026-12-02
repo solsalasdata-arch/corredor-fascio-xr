@@ -22,6 +22,7 @@ import { Arbolado } from '../modulos/Arbolado';
  */
 export function PropuestaRemodelada() {
   const mod = useEscena((s) => s.modulos);
+  const ar = useEscena((s) => s.enAR);
   const m = materiales('propuesta');
   const H = T.medioAnchoCalzada, F = T.lineaFachada, hc = T.alturaCordon, C = T.cordonPropuesta;
   const solado = mod.arboladoYVeredasNuevas ? m.veredaNueva : m.hormigon;
@@ -30,6 +31,7 @@ export function PropuestaRemodelada() {
   return (
     <GrupoContext.Provider value="propuesta">
       <group name="propuesta" userData={{ grupo: 'propuesta' }}>
+        {!ar && <>
         {/* Vereda ensanchada (con huecos para las rampas de esquina) */}
         {TRAMOS_X.flatMap(([x0, x1], i) => [
           ...restarHuecos({ x0, x1, z0: cz, z1: F }, huecos).map((r, j) => (
@@ -69,6 +71,7 @@ export function PropuestaRemodelada() {
           <Luminaria key={x} position={[x, hc, C + 0.45]} tipo="led" haciaZ={-1} />
         ))}
 
+        </>}
         {/* PARADA PRINCIPAL — vereda norte, antes de la explanada del Ascensor (grupo girado 180°: el andén mira al sur) */}
         <group position={[T.paradaX, 0, 0]} rotation={[0, Math.PI, 0]}>
           {mod.refugioInteligenteLED && <Aparecer><RefugioInteligente paneles={mod.panelesSolaresYUsb} pantalla={mod.pantallaArribosTiempoReal} /></Aparecer>}
@@ -90,7 +93,7 @@ export function PropuestaRemodelada() {
           {mod.accesibilidadUniversal && <PersonaSillaRuedas position={[-3.0, hc, 9.7]} rotation={Math.PI / 2} />}
         </group>
         {/* PARADA DE APOYO — vereda norte, entre Gral. Lamadrid y Av. Senador Pérez */}
-        {(mod.refugioInteligenteLED || mod.panelesSolaresYUsb) && (
+        {!ar && (mod.refugioInteligenteLED || mod.panelesSolaresYUsb) && (
           <group position={[T.paradaSecundariaX, 0, 0]} rotation={[0, Math.PI, 0]}>
             <Aparecer retardo={0.2}>
               <RefugioInteligente paneles={mod.panelesSolaresYUsb} pantalla={false} soloEnergia={!mod.refugioInteligenteLED} />
@@ -99,12 +102,12 @@ export function PropuestaRemodelada() {
             <Persona position={[-1, hc, 10.42]} rotation={Math.PI / 2} sentada />
           </group>
         )}
-        {mod.darsenaExclusivaColectivos && <DarsenaExclusiva />}
-        {mod.accesibilidadUniversal && <Accesibilidad />}
-        {mod.arboladoYVeredasNuevas && <Aparecer retardo={0.1} duracion={1.4}><Arbolado proporcionLapachos={propuestaConfig.escena.proporcionLapachos} /></Aparecer>}
+        {!ar && mod.darsenaExclusivaColectivos && <DarsenaExclusiva />}
+        {!ar && mod.accesibilidadUniversal && <Accesibilidad />}
+        {!ar && mod.arboladoYVeredasNuevas && <Aparecer retardo={0.1} duracion={1.4}><Arbolado proporcionLapachos={propuestaConfig.escena.proporcionLapachos} /></Aparecer>}
 
         <BusEnParada />
-        <BusEnParada xDetenido={X_DETENIDO_SECUNDARIA} desfase={10.9} linea="18" destino="UNIÓN BUS · B° MALVINAS" color="#12B5A6" />
+        {!ar && <BusEnParada xDetenido={X_DETENIDO_SECUNDARIA} desfase={10.9} linea="18" destino="UNIÓN BUS · B° MALVINAS" color="#12B5A6" />}
       </group>
     </GrupoContext.Provider>
   );

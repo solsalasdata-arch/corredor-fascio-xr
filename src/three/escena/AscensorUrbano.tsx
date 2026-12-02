@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEscena } from '../../store/useEscena';
 import { useFrame } from '@react-three/fiber';
 import { propuestaConfig } from '../../config/propuestaConfig';
 import { T, CALLES, bordes, tramos, LAMADRID } from '../../config/trazado';
@@ -63,6 +64,7 @@ function useMaterialesLocales() {
       bajo: new THREE.MeshStandardMaterial({ color: '#6d7d4a', roughness: 1 }),
       follajeOscuro: new THREE.MeshStandardMaterial({ color: '#3f5f2c', roughness: 0.95 }),
       led: new THREE.MeshStandardMaterial({ color: '#fff6e0', emissive: '#fff1d0', emissiveIntensity: 1.2 }),
+      cono: new THREE.MeshBasicMaterial({ color: '#fff0d8', transparent: true, opacity: 0.028, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false, visible: false }),
     }),
     [],
   );
@@ -89,7 +91,7 @@ function useTexturaTotem(texto: string) {
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
-    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, metalness: 0.2 });
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, metalness: 0.2, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0 });
   }, [texto]);
 }
 
@@ -116,6 +118,9 @@ function Farola({ x, z, haciaX = 1, m }: { x: number; z: number; haciaX?: 1 | -1
       <Caja p={[haciaX * 0.9, 5.95, 0]} s={[1.8, 0.1, 0.12]} m={m.gris} />
       <Caja p={[haciaX * 1.6, 5.87, 0]} s={[0.6, 0.08, 0.28]} m={m.gris} />
       <Caja p={[haciaX * 1.6, 5.82, 0]} s={[0.5, 0.02, 0.22]} m={m.led} sombra={false} />
+      <mesh position={[haciaX * 1.6, 2.9, 0]} material={m.cono}>
+        <cylinderGeometry args={[0.2, 3.6, 5.8, 24, 1, true]} />
+      </mesh>
     </group>
   );
 }
@@ -247,9 +252,10 @@ function TaludCalle({ x, ancho, m }: { x: number; ancho: number; m: THREE.Materi
 }
 
 /** Ascensor Urbano 2 con su explanada, frente a calle Gral. Lamadrid. */
-export function AscensorUrbano() {
+export function AscensorUrbano({ soloNodo = false }: { soloNodo?: boolean }) {
   const m = useMat();
   const ml = useMaterialesLocales();
+  const noche = useEscena((s) => s.horario === 'noche');
   const cabina = useRef<THREE.Group>(null);
   const matTotem = useTexturaTotem(propuestaConfig.nombreAscensor);
   const P = PLAZA_ASCENSOR, hc = T.alturaCordon;
@@ -265,11 +271,19 @@ export function AscensorUrbano() {
     const k = (Math.sin(clock.elapsedTime * 0.25) + 1) / 2;
     cabina.current.position.y = -DESNIVEL + 0.2 + k * (DESNIVEL + hc);
   });
+  // Modo Noche: tótem y pórtico retroiluminados, farolas de la explanada encendidas.
+  useEffect(() => {
+    matTotem.emissiveIntensity = noche ? 2.2 : 0;
+    ml.led.emissiveIntensity = noche ? 9 : 1.2;
+    ml.cono.visible = noche;
+    ml.terracota.emissive.set(noche ? '#a4402c' : '#000000');
+    ml.terracota.emissiveIntensity = noche ? 1.1 : 0;
+  }, [noche, matTotem, ml]);
   const zTorre0 = P.z0 - 6, zTorre1 = zTorre0 - 4.2;
   const xT = -21.5 + (LAMADRID.x + 18), zT = P.z1 - 3.8;
   return (
     <group name="ascensor-urbano">
-      <BordeNorte />
+      {!soloNodo && <BordeNorte />}
       {/* Explanada de hormigón claro (con rampa en la senda que viene de Lamadrid) */}
       {losas.map((r, i) => (
         <Bloque key={i} x={[r.x0, r.x1]} y={[0, hc]} z={[r.z0, r.z1]} m={ml.hormigonClaro} sombra={false} />
@@ -315,6 +329,7 @@ export function AscensorUrbano() {
         <Caja p={[0, 1.4, -0.6]} s={[2.1, 2.8, 0.04]} m={m.vidrio} sombra={false} />
         <Caja p={[0, 1.4, -0.6]} s={[0.05, 2.8, 0.07]} m={ml.grafito} />
         <Cartel texto={propuestaConfig.nombreAscensor + ' 2'} ancho={3.2} alto={0.42} position={[0, 4.15, 0.11]} fondo="#a4402c" />
+        <Caja p={[0, 4.53, 1.0]} s={[5.2, 0.04, 0.08]} m={ml.led} sombra={false} />
       </group>
       {/* Pasarela cubierta hasta la torre */}
       <group>

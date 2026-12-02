@@ -3,7 +3,7 @@ import { useProgress } from '@react-three/drei';
 import { propuestaConfig, type ClaveModulo } from '../config/propuestaConfig';
 import type { Horario } from '../store/useEscena';
 import { useEscena, type Estado, type ModoNav } from '../store/useEscena';
-import { xrStore } from '../three/Escena';
+import { xrStore } from '../three/xr/xrStore';
 import './interfaz.css';
 import { Minimapa } from './Minimapa';
 
@@ -24,6 +24,7 @@ const HORARIOS: { id: Horario; texto: string }[] = [
   { id: 'dia', texto: 'Día' },
   { id: 'dorada', texto: 'Hora dorada' },
   { id: 'tarde', texto: 'Atardecer' },
+  { id: 'noche', texto: 'Noche' },
 ];
 
 const MODOS: { id: ModoNav; titulo: string; sub: string }[] = [
@@ -31,6 +32,13 @@ const MODOS: { id: ModoNav; titulo: string; sub: string }[] = [
   { id: 'recorrido', titulo: 'Modo Stand', sub: 'Recorrido automático' },
   { id: 'orbital', titulo: 'Maqueta', sub: 'Vista orbital' },
 ];
+
+/** Icono de colectivo para el interruptor Vehículos. */
+const IconoBus = () => (
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ alignSelf: 'center' }}>
+    <rect x="4" y="3.5" width="16" height="14" rx="2.5" /><path d="M4 11.5h16M8 17.5v2.5M16 17.5v2.5" /><circle cx="8" cy="14.6" r=".6" /><circle cx="16" cy="14.6" r=".6" />
+  </svg>
+);
 
 function Cargando() {
   const { progress, active } = useProgress();
@@ -117,11 +125,13 @@ function TarjetaHotspot() {
 export function Interfaz() {
   const s = useEscena();
   const [vrDisponible, setVrDisponible] = useState(false);
+  const [arDisponible, setArDisponible] = useState(false);
   const [mas, setMas] = useState(false);
   const [planta, setPlanta] = useState(false);
 
   useEffect(() => {
     navigator.xr?.isSessionSupported('immersive-vr').then(setVrDisponible).catch(() => setVrDisponible(false));
+    navigator.xr?.isSessionSupported('immersive-ar').then(setArDisponible).catch(() => setArDisponible(false));
   }, []);
 
   useEffect(() => {
@@ -133,6 +143,8 @@ export function Interfaz() {
       if (e.code === 'KeyC') st.setEstado('comparar');
       if (e.code === 'Escape') st.setHotspot(null);
       if (e.code === 'KeyH') st.setModoRender(!st.modoRender);
+      if (e.code === 'KeyV') st.setVehiculos(!st.vehiculos);
+      if (e.code === 'KeyN') st.setHorario(st.horario === 'noche' ? 'dia' : 'noche');
     };
     window.addEventListener('keydown', kd);
     return () => window.removeEventListener('keydown', kd);
@@ -151,7 +163,7 @@ export function Interfaz() {
         <Cargando />
         <div className="render-barra">
           {HORARIOS.filter((h) => h.id !== 'tarde').map((h) => (
-            <button key={h.id} className={s.horario === h.id ? 'activo' : ''} onClick={() => s.setHorario(h.id)}>{h.id === 'dia' ? 'Día despejado' : 'Hora dorada'}</button>
+            <button key={h.id} className={s.horario === h.id ? 'activo' : ''} onClick={() => s.setHorario(h.id)}>{h.id === 'dia' ? 'Día despejado' : h.texto}</button>
           ))}
           <button className="render-captura" onClick={() => s.pedirCaptura()}>Capturar Render PNG</button>
           <button onClick={() => s.setModoRender(false)} title="Tecla H">Mostrar UI (H)</button>
@@ -160,7 +172,7 @@ export function Interfaz() {
     );
   }
 
-  if (s.enXR) return <div className="aviso-xr">Sesión VR activa — quitate el casco para volver a la vista web.</div>;
+  if (s.enXR) return <div className="aviso-xr">Sesión {s.enAR ? 'de realidad mixta' : 'VR'} activa — quitate el casco para volver a la vista web.</div>;
 
   return (
     <div className="ui" style={vars}>
@@ -179,6 +191,7 @@ export function Interfaz() {
           </div>
           <button className="pildora" onClick={() => s.setModoRender(true)} title="Ocultar la interfaz (tecla H)">Modo Render <kbd>H</kbd></button>
           <button className="pildora" disabled={!vrDisponible} onClick={() => xrStore.enterVR()} title={vrDisponible ? 'Entrar en VR' : 'Abrí este link desde el navegador del Meta Quest'}>VR</button>
+          {arDisponible && <button className="pildora" onClick={() => xrStore.enterAR()} title="Realidad mixta (passthrough) en Meta Quest 3 / 3S">AR</button>}
         </div>
       </header>
 
@@ -208,6 +221,7 @@ export function Interfaz() {
           <div className="mas-fila">
             <button className={s.vistaTecnica ? 'activo' : ''} onClick={() => s.setVistaTecnica(!s.vistaTecnica)}>Vista técnica BIM</button>
             <button className={s.horario === 'tarde' ? 'activo' : ''} onClick={() => s.setHorario(s.horario === 'tarde' ? 'dia' : 'tarde')}>Atardecer</button>
+            <button className={s.vehiculos ? 'activo' : ''} onClick={() => s.setVehiculos(!s.vehiculos)} aria-pressed={s.vehiculos}>Vehículos</button>
           </div>
           {C.permitirEditarModulosEnVivo && (
             <>
@@ -227,7 +241,7 @@ export function Interfaz() {
         {s.estado === 'comparar' && (
           <div className="comparador">
             <span>Actual</span>
-            <input type="range" min={-18} max={18} step={0.1} value={-s.divisor} onChange={(e) => s.setDivisor(-Number(e.target.value))} aria-label="Comparador Antes / Después" />
+            <input type="range" min={-18} max={18} step={0.1} value={s.divisor} onChange={(e) => s.setDivisor(Number(e.target.value))} aria-label="Comparador Antes / Después" />
             <span>Propuesta</span>
           </div>
         )}
@@ -239,9 +253,11 @@ export function Interfaz() {
           ))}
           <i className="sep" />
           <button className={planta ? 'activo' : ''} onClick={() => setPlanta(!planta)}>Planta CAD</button>
+          <button className={s.vehiculos ? 'activo' : ''} onClick={() => s.setVehiculos(!s.vehiculos)} aria-pressed={s.vehiculos} title="Mostrar u ocultar colectivos y autos (tecla V)"><IconoBus /><span>Vehículos</span></button>
           <div className="dia">
             <button className={s.horario === 'dia' ? 'activo' : ''} onClick={() => s.setHorario('dia')}>Día</button>
             <button className={s.horario === 'dorada' ? 'activo' : ''} onClick={() => s.setHorario('dorada')}>Hora dorada</button>
+            <button className={s.horario === 'noche' ? 'activo' : ''} onClick={() => s.setHorario('noche')}>Noche</button>
           </div>
           <button className={`puntos ${mas ? 'activo' : ''}`} onClick={() => setMas(!mas)} aria-label="Más opciones" title="Navegación y módulos">⋯</button>
         </nav>

@@ -3,7 +3,7 @@ import { propuestaConfig, type ClaveModulo, type ModulosPropuesta } from '../con
 
 export type Estado = 'actual' | 'propuesta' | 'comparar';
 export type ModoNav = 'peaton' | 'recorrido' | 'orbital';
-export type Horario = 'dia' | 'dorada' | 'tarde';
+export type Horario = 'dia' | 'dorada' | 'tarde' | 'noche';
 
 export interface HotspotActivo {
   tipo: 'beneficio' | 'problema';
@@ -24,6 +24,10 @@ interface EstadoEscena {
   /** Joystick táctil del modo peatón (-1..1). */
   joystick: { x: number; y: number };
   enXR: boolean;
+  /** Sesión de realidad mixta (passthrough) activa. */
+  enAR: boolean;
+  /** Colectivos y autos visibles. */
+  vehiculos: boolean;
   /** Modo Render: oculta toda la interfaz y etiquetas para capturas limpias. */
   modoRender: boolean;
   /** Contador de pedidos de captura PNG. */
@@ -38,7 +42,8 @@ interface EstadoEscena {
   irAWaypoint: (id: string) => void;
   setDivisor: (x: number) => void;
   setJoystick: (x: number, y: number) => void;
-  setEnXR: (v: boolean) => void;
+  setEnXR: (v: boolean, ar?: boolean) => void;
+  setVehiculos: (v: boolean) => void;
   setModoRender: (v: boolean) => void;
   pedirCaptura: () => void;
 }
@@ -54,6 +59,8 @@ export const useEscena = create<EstadoEscena>((set, get) => ({
   divisor: 0,
   joystick: { x: 0, y: 0 },
   enXR: false,
+  enAR: false,
+  vehiculos: true,
   modoRender: false,
   capturaN: 0,
   setEstado: (estado) => set({ estado, hotspot: null }),
@@ -72,7 +79,8 @@ export const useEscena = create<EstadoEscena>((set, get) => ({
   },
   setDivisor: (divisor) => set({ divisor }),
   setJoystick: (x, y) => set({ joystick: { x, y } }),
-  setEnXR: (enXR) => set({ enXR }),
+  setEnXR: (enXR, ar = false) => set({ enXR, enAR: enXR && ar }),
+  setVehiculos: (vehiculos) => set({ vehiculos }),
   setModoRender: (modoRender) => set(modoRender ? { modoRender, vistaTecnica: false, hotspot: null } : { modoRender }),
   pedirCaptura: () => set({ capturaN: get().capturaN + 1 }),
 }));

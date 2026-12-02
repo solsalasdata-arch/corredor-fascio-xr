@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { XR, createXRStore } from '@react-three/xr';
+import { XR } from '@react-three/xr';
+import { xrStore } from './xr/xrStore';
 import { muestraActual, muestraPropuesta, useEscena } from '../store/useEscena';
 import { Entorno } from './escena/Entorno';
 import { Calle } from './escena/Calle';
@@ -18,17 +19,13 @@ import { PostEfectos } from './PostEfectos';
 import { ControlesCamara } from './navegacion/ControlesCamara';
 import { OrigenXR } from './xr/OrigenXR';
 
-export const xrStore = createXRStore({
-  emulate: false,
-  offerSession: false,
-  foveation: 0.5,
-  controller: { teleportPointer: false },
-  hand: { teleportPointer: false },
-});
+export { xrStore };
 
 /** Escena 3D completa del corredor Av. Fascio. */
 export function Escena() {
   const estado = useEscena((s) => s.estado);
+  // Realidad mixta (passthrough): solo se dibujan la parada y el Ascensor sobre la calle real.
+  const ar = useEscena((s) => s.enAR);
   return (
     <Canvas
       shadows="percentage"
@@ -41,14 +38,14 @@ export function Escena() {
       <XR store={xrStore}>
         <Suspense fallback={null}>
           <Entorno />
-          <Calle />
-          <Fachadas />
-          <Trafico />
-          <AscensorUrbano />
+          {!ar && <Calle />}
+          {!ar && <Fachadas />}
+          {!ar && <Trafico />}
+          <AscensorUrbano soloNodo={ar} />
           {muestraActual(estado) && <EstadoActual />}
           {muestraPropuesta(estado) && <PropuestaRemodelada />}
           <Hotspots />
-          <Comparador />
+          {!ar && <Comparador />}
           <VistaTecnica />
           <PostEfectos />
           <Captura />

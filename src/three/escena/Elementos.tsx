@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import { cajaMundo, aleatorio } from '../util/geometria';
 import { lienzo, textura } from '../util/texturas';
+import { useEscena } from '../../store/useEscena';
 import { desregistrarExtra, registrarExtra, useGrupo, useMat } from '../util/materiales';
 
 type V3 = [number, number, number];
@@ -59,11 +60,13 @@ export const Colectivo = forwardRef<THREE.Group, { linea?: string; destino?: str
       registrarExtra(grupo, mat);
       return mat;
     }, [color, grupo]);
+    const ver = useEscena((s) => s.vehiculos);
     const cartel = useCartel(`${linea}  ${destino}`, '#ffb020');
     const L = 12, W = 2.55;
     const ruedas: V3[] = [[4.1, 0.5, 1.1], [4.1, 0.5, -1.1], [-3.4, 0.5, 1.1], [-3.4, 0.5, -1.1]];
     return (
-      <group ref={ref} position={position} rotation={rotation}>
+      <group ref={ref} position={position} rotation={rotation} visible={ver}>
+        <HazFaros x={L / 2} />
         <RoundedBox args={[L, 2.75, W]} radius={0.14} smoothness={3} position={[0, 0.35 + 1.375, 0]} material={m.carroceriaBlanca} castShadow receiveShadow />
         {/* banda de ventanas */}
         {[1, -1].map((s) => (
@@ -104,14 +107,26 @@ export const Colectivo = forwardRef<THREE.Group, { linea?: string; destino?: str
 );
 
 // ───────────────────────────── Auto ─────────────────────────────
-export const Auto = forwardRef<THREE.Group, { pintura?: number; position?: V3; rotation?: V3 }>(function Auto(
-  { pintura = 0, position, rotation },
+/** Haz de los faros delanteros (solo se ve en Modo Noche). */
+function HazFaros({ x }: { x: number }) {
+  const m = useMat();
+  return (
+    <mesh position={[x + 4, 0.55, 0]} rotation={[0, 0, -Math.PI / 2]} material={m.conoLuz}>
+      <cylinderGeometry args={[1.5, 0.25, 8, 16, 1, true]} />
+    </mesh>
+  );
+}
+
+export const Auto = forwardRef<THREE.Group, { pintura?: number; position?: V3; rotation?: V3; haz?: boolean }>(function Auto(
+  { pintura = 0, position, rotation, haz = true },
   ref,
 ) {
   const m = useMat();
   const p = m.pinturas[pintura % m.pinturas.length];
+  const ver = useEscena((s) => s.vehiculos);
   return (
-    <group ref={ref} position={position} rotation={rotation}>
+    <group ref={ref} position={position} rotation={rotation} visible={ver}>
+      {haz && <HazFaros x={2.16} />}
       <RoundedBox args={[4.3, 0.72, 1.78]} radius={0.12} smoothness={2} position={[0, 0.66, 0]} material={p} castShadow receiveShadow />
       <RoundedBox args={[2.3, 0.56, 1.58]} radius={0.1} smoothness={2} position={[-0.25, 1.28, 0]} material={m.vidrioOscuro} castShadow />
       <Caja p={[-0.25, 1.57, 0]} s={[1.9, 0.04, 1.5]} m={p} sombra={false} />
@@ -233,6 +248,9 @@ export function Luminaria({ position, tipo, haciaZ = -1 }: { position: V3; tipo:
     <group position={position}>
       <mesh position={[0, h / 2, 0]} material={tipo === 'sodio' ? m.hormigonOscuro : m.aceroOscuro} castShadow>
         <cylinderGeometry args={[tipo === 'sodio' ? 0.09 : 0.07, tipo === 'sodio' ? 0.14 : 0.1, h, 10]} />
+      </mesh>
+      <mesh position={[0, (h - 0.2) / 2, haciaZ * 1.42]} material={m.conoLuz}>
+        <cylinderGeometry args={[0.2, 4.4, h - 0.2, 24, 1, true]} />
       </mesh>
       <Caja p={[0, h - 0.05, (haciaZ * 1.3) / 2]} s={[0.08, 0.08, 1.3]} m={tipo === 'sodio' ? m.aceroOxidado : m.aceroOscuro} />
       {tipo === 'sodio' ? (

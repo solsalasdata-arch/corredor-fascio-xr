@@ -306,8 +306,8 @@ export const propuestaConfig = {
 
   // ───────────────────── 9. ESCENA / AMBIENTE ─────────────────────
   escena: {
-    /** Horario inicial: 'dia' (día despejado), 'dorada' (hora dorada) o 'tarde' (atardecer). */
-    horarioInicial: 'dia' as 'dia' | 'dorada' | 'tarde',
+    /** Horario inicial: 'dia' (día despejado), 'dorada' (hora dorada), 'tarde' (atardecer) o 'noche'. */
+    horarioInicial: 'dia' as 'dia' | 'dorada' | 'tarde' | 'noche',
     /** Ancho en píxeles del PNG exportado con "Capturar Render PNG". */
     anchoCapturaPx: 3840,
     /** Estado inicial de la comparación. */

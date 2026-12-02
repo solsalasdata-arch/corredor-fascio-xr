@@ -234,6 +234,42 @@ export function texTextoVial(texto: string, color = '#f4f1e8') {
   return t;
 }
 
+/** Nombre de calle pintado sobre el asfalto (blanco vial con desgaste). Devuelve textura y relación ancho/alto. */
+export function texNombreVial(texto: string) {
+  const h = 128;
+  const med = document.createElement('canvas').getContext('2d')!;
+  med.font = 'bold 96px Inter, Arial, sans-serif';
+  const w = Math.ceil(med.measureText(texto).width * 0.8 + 40);
+  const c = lienzo(w, h, (ctx) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#eeebe2';
+    ctx.font = 'bold 96px Inter, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.save();
+    ctx.translate(w / 2, h / 2 + 4);
+    ctx.scale(0.8, 1.15);
+    ctx.fillText(texto, 0, 0);
+    ctx.restore();
+    // Desgaste: picado fino y huellas de rodadura que borran parte de la pintura.
+    const r = aleatorio(texto.length * 7 + 3);
+    ctx.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < w * 3; i++) {
+      ctx.fillStyle = `rgba(0,0,0,${0.25 + r() * 0.6})`;
+      ctx.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 2);
+    }
+    for (const y of [h * 0.3, h * 0.7]) {
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.fillRect(0, y - 9, w, 18);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  });
+  const t = textura(c);
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  t.anisotropy = 8;
+  return { t, aspecto: w / h };
+}
+
 /** Explanada de hormigón peinado (la del Ascensor Urbano). */
 export function texHormigonPeinado() {
   const color = lienzo(512, 512, (ctx, w, h) => {

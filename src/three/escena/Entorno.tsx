@@ -7,12 +7,24 @@ import { aleatorio } from '../util/geometria';
 import { aplicarHorario } from '../util/materiales';
 import { HDRI } from '../util/fuentes';
 
-/** Presets de iluminación: día despejado, hora dorada y atardecer. */
+/** Presets de iluminación: día despejado, hora dorada, atardecer y noche. */
 const PRESETS = {
   dia: { env: 1, fondo: 1, niebla: '#c9d6e0', sol: [-28, 60, -38], intensidadSol: 3.2, colorSol: '#fff6e8', spot: 6, sodio: 0 },
   dorada: { env: 0.7, fondo: 1, niebla: '#d9b394', sol: [-80, 18, -36], intensidadSol: 2.9, colorSol: '#ffb36b', spot: 14, sodio: 8 },
   tarde: { env: 0.32, fondo: 0.8, niebla: '#c79c86', sol: [-70, 16, -45], intensidadSol: 1.2, colorSol: '#ffb27a', spot: 45, sodio: 30 },
+  noche: { env: 0.55, fondo: 0.9, niebla: '#0a1526', sol: [60, 70, -40], intensidadSol: 0.22, colorSol: '#9db6ff', spot: 70, sodio: 0 },
 } as const;
+
+/** Foco de luminaria (apunta hacia abajo, sin sombras) para el Modo Noche. */
+function Foco({ p, color, intensidad = 260, angulo = 1.05 }: { p: [number, number, number]; color: string; intensidad?: number; angulo?: number }) {
+  const luz = useMemo(() => {
+    const l = new THREE.SpotLight(color, intensidad, 26, angulo, 0.85, 1.5);
+    l.target.position.set(0, -10, 0);
+    l.add(l.target);
+    return l;
+  }, [color, intensidad, angulo]);
+  return <primitive object={luz} position={p} />;
+}
 
 /** Cerros de fondo (paisaje del valle de Jujuy). */
 function Cerros() {
@@ -43,6 +55,7 @@ export function Entorno() {
   const estado = useEscena((s) => s.estado);
   const vistaTecnica = useEscena((s) => s.vistaTecnica);
   const enXR = useEscena((s) => s.enXR);
+  const enAR = useEscena((s) => s.enAR);
   const sol = useRef<THREE.DirectionalLight>(null);
   const pr = PRESETS[horario];
   useEffect(() => aplicarHorario(horario), [horario]);
@@ -56,8 +69,8 @@ export function Entorno() {
   const sombra = enXR ? 1024 : 2048;
   return (
     <>
-      <Environment key={horario} files={HDRI[horario]} background={!vistaTecnica} environmentIntensity={pr.env} backgroundIntensity={pr.fondo} />
-      <fogExp2 attach="fog" args={[pr.niebla, 0.0011]} />
+      <Environment key={horario} files={HDRI[horario]} background={!vistaTecnica && !enAR} environmentIntensity={pr.env} backgroundIntensity={pr.fondo} />
+      {!enAR && <fogExp2 attach="fog" args={[pr.niebla, horario === 'noche' ? 0.0022 : 0.0011]} />}
       <directionalLight
         ref={sol}
         position={pr.sol}
@@ -79,7 +92,17 @@ export function Entorno() {
       <spotLight position={[T.paradaX, 2.9, -9.2]} angle={1.1} penumbra={0.8} distance={12} decay={1.6} color="#ffd59a" intensity={prop ? pr.spot : 0} target-position={[T.paradaX, 0, -9.2]} />
       {/* Luminaria de sodio existente (estado actual) */}
       <pointLight position={[12, 7.6, 7.6]} distance={18} decay={1.5} color="#ff9a3c" intensity={act ? pr.sodio : 0} />
-      <Cerros />
+      {/* Modo Noche: farolas de Av. Fascio y de la explanada del Ascensor encendidas */}
+      {horario === 'noche' && !enAR && (
+        <>
+          {[-85, -45, 12, 55].map((x) => <Foco key={'n' + x} p={[x, 7.7, -8.1]} color="#ffb469" />)}
+          {prop && [-64, -28, 13, 40].map((x) => <Foco key={'p' + x} p={[x, 6.8, T.cordonPropuesta - 1]} color="#ffe9c8" />)}
+          {!prop && [-48, 12, 52].map((x) => <Foco key={'a' + x} p={[x, 7.7, 8.05]} color="#ffa24d" />)}
+          <Foco p={[-27.2, 5.8, -10]} color="#fff1dc" intensidad={200} />
+          <Foco p={[-10.4, 5.8, -18.5]} color="#fff1dc" intensidad={200} />
+        </>
+      )}
+      {!enAR && <Cerros />}
     </>
   );
 }

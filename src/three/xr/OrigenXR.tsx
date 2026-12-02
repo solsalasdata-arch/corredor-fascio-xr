@@ -13,6 +13,7 @@ import { PanelVR } from './PanelVR';
 export function OrigenXR() {
   const ref = useRef<THREE.Group>(null);
   const session = useXR((s) => s.session);
+  const modo = useXR((s) => s.mode);
   const setEnXR = useEscena((s) => s.setEnXR);
   const wp = useEscena((s) => s.waypoint);
   const enXR = !!session;
@@ -32,9 +33,9 @@ export function OrigenXR() {
   };
 
   useEffect(() => {
-    setEnXR(enXR);
+    setEnXR(enXR, modo === 'immersive-ar');
     if (enXR) colocar(waypointPendiente() ?? waypointPorId('refugio'));
-  }, [enXR]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [enXR, modo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!enXR) return;

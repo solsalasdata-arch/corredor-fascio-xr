@@ -9,6 +9,7 @@ import { planoMundo } from '../util/geometria';
 import { materiales, registrarExtra } from '../util/materiales';
 import { texTextoVial } from '../util/texturas';
 import { Caja } from '../escena/Elementos';
+import { mergeSimple } from '../escena/Calle';
 
 export const LARGO_DARSENA = 18;
 
@@ -64,12 +65,25 @@ export function DarsenaExclusiva() {
     [],
   );
   const geos = useMemo(() => carril.map((r) => planoMundo(r.x1 - r.x0, ancho, 4)), [carril, ancho]);
+  // Separadores viales bajos (amarillos) y tachas reflectivas sobre la línea que delimita el carril exclusivo.
+  const [geoSep, geoTachas] = useMemo(() => {
+    const sep: THREE.BufferGeometry[] = [], tac: THREE.BufferGeometry[] = [];
+    for (const r of carril) {
+      for (let x = r.x0 + 1.2; x < r.x1 - 1; x += 3) {
+        const g = new THREE.BoxGeometry(1.1, 0.09, 0.16); g.translate(x, 0.045, 0); sep.push(g);
+        const t = new THREE.BoxGeometry(0.14, 0.035, 0.14); t.translate(x + 1.5, 0.018, 0); tac.push(t);
+      }
+    }
+    return [mergeSimple(sep), mergeSimple(tac)];
+  }, [carril]);
   const leyendas = [-125, -100, -50, 30, 52, 80, 125, 150].filter((x) => !sobreCalle(x - 2, x + 2, 'norte') && (x < PLAZA_ASCENSOR.x0 - 2 || x > PLAZA_ASCENSOR.x1 + 2) && !CRUCES_FASCIO.some((c) => x + 2 > c.x0 && x - 2 < c.x1));
   return (
     <group name="darsena-exclusiva">
       {carril.map((r, i) => (
         <mesh key={i} geometry={geos[i]} position={[(r.x0 + r.x1) / 2, 0.003, zc]} material={m.asfaltoBus} receiveShadow />
       ))}
+      <mesh geometry={geoSep} position={[0, 0, -T.anchoCarril]} material={m.pinturaAmarilla} castShadow />
+      <mesh geometry={geoTachas} position={[0, 0, -T.anchoCarril]} material={m.ledCalido} />
       {leyendas.map((x) => (
         <Leyenda key={x} x={x} z={zc} texto="SOLO BUS" />
       ))}

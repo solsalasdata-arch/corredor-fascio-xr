@@ -5,6 +5,7 @@ import { restarHuecos } from '../util/piezas';
 import { PLAZA_ASCENSOR } from './AscensorUrbano';
 import { planoMundo } from '../util/geometria';
 import { useMat } from '../util/materiales';
+import { texNombreVial } from '../util/texturas';
 import { propuestaConfig } from '../../config/propuestaConfig';
 import { Bloque, Caja, Cartel, Luminaria } from './Elementos';
 
@@ -75,6 +76,19 @@ function Nomenclador({ x, z, transversal }: { x: number; z: number; transversal:
         <Cartel key={'t' + r} texto={transversal} ancho={1.5} alto={0.24} position={[0, 3.25, 0]} rotation={[0, r, 0]} fondo="#1d5a8a" />
       ))}
     </group>
+  );
+}
+
+/** Nombre de calle pintado sobre la calzada. `giro` = 0 se lee mirando al norte; π/2 corre a lo largo de la transversal. */
+function NombreVial({ texto, x, z, giro = 0, alto = 1.5 }: { texto: string; x: number; z: number; giro?: number; alto?: number }) {
+  const { mat, aspecto } = useMemo(() => {
+    const { t, aspecto } = texNombreVial(texto);
+    return { aspecto, mat: new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }) };
+  }, [texto]);
+  return (
+    <mesh position={[x, 0.008, z]} rotation={[-Math.PI / 2, 0, giro]} material={mat} receiveShadow>
+      <planeGeometry args={[alto * aspecto, alto]} />
+    </mesh>
   );
 }
 
@@ -176,7 +190,6 @@ export function Calle() {
           {c.cruza && <Nomenclador x={bordes(c)[1] + 0.4} z={-H - 0.6} transversal={c.nombre} />}
         </group>
       ))}
-      <Nomenclador x={PLAZA_ASCENSOR.x1 - 0.6} z={-H - 0.6} transversal="ASCENSOR URBANO" />
 
       {/* Vereda norte (balcón sobre la barranca) */}
       {veredaNorte.map((r, i) => (
@@ -190,6 +203,10 @@ export function Calle() {
       <LineaVial z={0} m={m.pinturaBlanca} />
       <LineaVial z={-T.anchoCarril} m={m.pinturaBlanca} ancho={0.08} />
       {[-100, -45, 40, 80, 150].flatMap((x) => [-4.95, -1.65, 1.65].map((z) => <Flecha key={x + '_' + z} x={x} z={z} m={m.pinturaBlanca} />))}
+
+      {/* Nombres de calle pintados sobre el asfalto */}
+      {[-123, -72, 62, 135].map((x) => <NombreVial key={x} texto={propuestaConfig.calles.avenida} x={x} z={T.anchoCarril / 2} />)}
+      {CALLES.map((c) => <NombreVial key={'nv' + c.id} texto={c.nombre} x={c.x} z={H + 12} giro={Math.PI / 2} alto={1.3} />)}
 
       {/* Semáforos en Gral. Lamadrid y Av. Senador Pérez (Fascio corre de Este a Oeste) */}
       {CALLES.filter((c) => c.id !== 'balcarce').map((c) => (

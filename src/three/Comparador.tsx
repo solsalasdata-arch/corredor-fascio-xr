@@ -9,24 +9,36 @@ import { FUENTE_EXTRA } from './util/fuentes';
 
 /**
  * Modo comparador: un plano divisor vertical corta la escena.
- * Lado +X = estado actual, lado -X = propuesta (vista desde la calle: izquierda/derecha).
+ * El estado actual queda siempre a la IZQUIERDA de la pantalla y la propuesta a la derecha,
+ * sea cual sea el lado desde el que mira la cámara (igual que las etiquetas del deslizador).
  */
 export function Comparador() {
   const estado = useEscena((s) => s.estado);
   const activo = estado === 'comparar';
   const planos = useMemo(() => ({ actual: new THREE.Plane(new THREE.Vector3(1, 0, 0), 0), propuesta: new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0) }), []);
   const ref = useRef<THREE.Group>(null);
+  const rotA = useRef<THREE.Group>(null);
+  const rotP = useRef<THREE.Group>(null);
+  const lado = useRef(1);
   useEffect(() => {
     aplicarClipping('actual', activo ? [planos.actual] : null);
     aplicarClipping('propuesta', activo ? [planos.propuesta] : null);
   }, [activo, planos]);
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }) => {
     if (!activo) return;
     const st = useEscena.getState();
-    const x = st.enXR ? Math.sin(clock.elapsedTime * 0.25) * 12 : st.divisor;
-    planos.actual.constant = -x;
-    planos.propuesta.constant = x;
+    // Componente X del vector "derecha" de la cámara: indica hacia qué lado del mundo cae la derecha de la pantalla.
+    const rx = camera.matrixWorld.elements[0];
+    if (Math.abs(rx) > 0.2) lado.current = rx > 0 ? 1 : -1;
+    const sg = lado.current;
+    const x = sg * (st.enXR ? Math.sin(clock.elapsedTime * 0.25) * 12 : st.divisor);
+    planos.actual.normal.set(-sg, 0, 0);
+    planos.actual.constant = sg * x;
+    planos.propuesta.normal.set(sg, 0, 0);
+    planos.propuesta.constant = -sg * x;
     if (ref.current) ref.current.position.x = x;
+    if (rotA.current) rotA.current.position.x = -sg * 5;
+    if (rotP.current) rotP.current.position.x = sg * 5;
   });
   const modoRender = useEscena((s) => s.modoRender);
   if (!activo || modoRender) return null;
@@ -50,12 +62,12 @@ export function Comparador() {
           <meshBasicMaterial color={P.primario} toneMapped={false} />
         </mesh>
       ))}
-      <Billboard position={[5, 7.2, 6]}>
+      <group ref={rotA}><Billboard position={[0, 7.2, 6]}>
         <Text font={FUENTE_EXTRA} fontSize={0.55} color="#ffffff" outlineWidth={0.03} outlineColor={P.alerta} anchorX="center">ESTADO ACTUAL</Text>
-      </Billboard>
-      <Billboard position={[-5, 7.2, 6]}>
+      </Billboard></group>
+      <group ref={rotP}><Billboard position={[0, 7.2, 6]}>
         <Text font={FUENTE_EXTRA} fontSize={0.55} color="#ffffff" outlineWidth={0.03} outlineColor={P.primario} anchorX="center">PROPUESTA</Text>
-      </Billboard>
+      </Billboard></group>
     </group>
   );
 }

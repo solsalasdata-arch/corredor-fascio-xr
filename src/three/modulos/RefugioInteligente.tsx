@@ -92,6 +92,9 @@ export function RefugioInteligente({ paneles, pantalla, soloEnergia = false }: {
       {/* Fascia con color de campaña */}
       <Bloque x={[X0 - 0.02, X1 + 0.02]} y={[hc + HT - 0.05, hc + HT + 0.17]} z={[ZF - 0.06, ZF]} m={m.aceroPintado} />
       <Cartel texto={propuestaConfig.nombreParada.toUpperCase()} ancho={4.2} alto={0.15} position={[0, hc + HT + 0.06, ZF - 0.065]} rotation={[0, Math.PI, 0]} fondo={propuestaConfig.paletaCampana.primario} />
+      {/* Tira LED celeste en la cenefa (iluminación arquitectónica nocturna) */}
+      <Bloque x={[X0, X1]} y={[hc + HT - 0.1, hc + HT - 0.055]} z={[ZF - 0.07, ZF - 0.01]} m={m.ledCeleste} sombra={false} />
+      <Bloque x={[X0, X1]} y={[hc + HT + 0.17, hc + HT + 0.2]} z={[ZF - 0.05, ZF - 0.01]} m={m.ledCalido} sombra={false} />
       {/* Luminaria LED cálida integrada */}
       <Bloque x={[X0 + 0.2, X1 - 0.2]} y={[hc + HT + 0.0, hc + HT + 0.04]} z={[ZF + 0.12, ZF + 0.22]} m={m.ledCalido} sombra={false} />
       <Bloque x={[X0 + 0.4, X1 - 0.4]} y={[hc + HT + 0.0, hc + HT + 0.04]} z={[9.6, 9.75]} m={m.ledCalido} sombra={false} />
