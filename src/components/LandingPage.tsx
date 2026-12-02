@@ -1,40 +1,61 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import './landing.css';
 
-/** Precios de referencia (editables). */
+/** Catálogo escalonado de visores · precios de referencia editables. */
 const VISORES = {
   q2: {
-    gama: '01 · Económico',
-    nombre: 'Meta Quest 2 (128 GB)', marca: 'Meta', nivel: 'Nivel Económico / Entrada', usd: 250, ars: 650_000,
-    lentes: 'Fresnel', resolucion: '1.832 × 1.920 px', chip: 'Snapdragon XR2 Gen 1', mixta: 'VR inmersivo (Passthrough monocromo)',
-    uso: 'Recorrer el modelo 3D con presupuesto ajustado',
-    texto: 'VR inmersivo para recorrer el modelo 3D con presupuesto ajustado.',
+    nombre: 'Meta Quest 2', corto: '128 GB', version: '128 GB · PC Link / SteamVR o standalone básico', usd: 250, ars: 650_000,
+    arquitectura: 'Conectado a PC (USB-C Link / Air Link) para correr la escena desde escritorio, o autónomo básico.',
+    optica: 'Fresnel · 1.832 × 1.920 px por ojo', chip: 'Snapdragon XR2 Gen 1',
+    extra: 'VR inmersivo (Passthrough monocromo)', controles: '2 controles Touch + seguimiento de manos',
   },
   q3s: {
-    gama: '02 · Viable flota (recomendado calle)',
-    nombre: 'Meta Quest 3S (128 GB)', marca: 'Meta', nivel: 'Viable · Recomendado para Flota de Pasajeros', usd: 350, ars: 920_000,
-    lentes: 'Fresnel', resolucion: '1.832 × 1.920 px', chip: 'Snapdragon XR2 Gen 2', mixta: 'Passthrough RGB a todo color + Hand Tracking · ~2,5 hs batería',
-    uso: 'Flota de atención a pasajeros',
-    texto: 'Ideal para adquirir varias unidades en la parada de Av. Fascio.',
+    nombre: 'Meta Quest 3S', corto: '128 GB', version: '128 GB', usd: 350, ars: 920_000,
+    arquitectura: 'Autónomo, sin PC.',
+    optica: 'Fresnel · 1.832 × 1.920 px por ojo', chip: 'Snapdragon XR2 Gen 2',
+    extra: 'Passthrough RGB a todo color: Realidad Mixta sobre la calle real', controles: '2 mandos Touch Plus + Hand Tracking',
   },
   pico: {
-    gama: '03 · Alternativa corporativa',
-    nombre: 'PICO 4 Ultra (ByteDance · 256 GB)', marca: 'PICO (ByteDance)', nivel: 'Alternativa Corporativa de Alta Nitidez', usd: 550, ars: 1_380_000,
-    lentes: 'Pancake', resolucion: '2.160 × 2.160 px', chip: 'Snapdragon XR2 Gen 2', mixta: 'Doble cámara Passthrough 32 MP a todo color',
-    uso: 'Equipos técnicos y corporativos',
-    texto: 'Diseño balanceado, con la batería en la parte trasera.',
+    nombre: 'PICO 4 Ultra', corto: '256 GB', version: 'ByteDance · 256 GB · 12 GB RAM', usd: 550, ars: 1_380_000,
+    arquitectura: 'Autónomo, diseño ergonómico contrapesado.',
+    optica: 'Pancake · 2.160 × 2.160 px por ojo', chip: 'Snapdragon XR2 Gen 2',
+    extra: 'Cámaras duales Passthrough 32 MP a color', controles: '2 mandos + Hand Tracking',
   },
   q3: {
-    gama: '04 · Pro institucional',
-    nombre: 'Meta Quest 3 (512 GB)', marca: 'Meta', nivel: 'Nivel Pro / Institucional · Autoridades y Prensa', usd: 600, ars: 1_490_000,
-    lentes: 'Pancake · 110° FOV', resolucion: '2.064 × 2.208 px', chip: 'Snapdragon XR2 Gen 2', mixta: 'Passthrough RGB + sensor de profundidad 3D',
-    uso: 'Autoridades, prensa y arquitectos',
-    texto: 'Para autoridades y prensa.',
+    nombre: 'Meta Quest 3', corto: '512 GB', version: '512 GB', usd: 600, ars: 1_490_000,
+    arquitectura: 'Autónomo, sin PC.',
+    optica: 'Pancake · 2.064 × 2.208 px por ojo · 110° FOV', chip: 'Snapdragon XR2 Gen 2',
+    extra: 'Passthrough RGB + sensor de profundidad', controles: '2 mandos Touch Plus + Hand Tracking',
   },
-};
+  vive: {
+    nombre: 'HTC Vive XR Elite', corto: '', version: 'Híbrido autónomo / PC', usd: 1_100, ars: 1_670_000,
+    arsNota: 'hasta ~$5.027.800 ARS según importación / pack',
+    arquitectura: 'Autónomo o conectado a PC (USB-C / Wi-Fi 6E).',
+    optica: 'Pancake · 1.920 × 1.920 px por ojo · 110° FOV', chip: '',
+    extra: 'Ajuste dióptrico integrado · batería desmontable en caliente', controles: '2 mandos 6DoF',
+  },
+} as const;
 type ClaveVisor = keyof typeof VISORES;
+type Visor = { nombre: string; corto: string; version: string; usd: number; ars: number; arsNota?: string; arquitectura: string; optica: string; chip: string; extra: string; controles: string };
+const VISOR: Record<ClaveVisor, Visor> = VISORES;
 const CLAVES_VISOR = Object.keys(VISORES) as ClaveVisor[];
-const PRESET: Record<ClaveVisor, number> = { q2: 0, q3s: 3, pico: 0, q3: 1 };
+
+const NIVELES: { id: string; titulo: string; subtitulo: string; uso: string; visores: ClaveVisor[] }[] = [
+  { id: '01', titulo: 'Económico', subtitulo: 'Flota pública con PC · 2 a 3 unidades', visores: ['q2'],
+    uso: 'Alternativa económica para armar un set de 2 o 3 unidades destinadas a rotación ágil del público.' },
+  { id: '02', titulo: 'Intermedio', subtitulo: 'Balanceado · Flota callejera AR/VR', visores: ['q3s', 'pico'],
+    uso: 'Punto intermedio ideal para mostrar el entorno y la propuesta en Realidad Mixta/Virtual con fluidez y comodidad.' },
+  { id: '03', titulo: 'Gama alta', subtitulo: 'Máxima calidad', visores: ['q3', 'vive'],
+    uso: 'Máxima nitidez y prestigio para autoridades, arquitectos, prensa o revisión de detalle en gabinete.' },
+];
+
+const SIN_CERO: Record<ClaveVisor, number> = { q2: 0, q3s: 0, pico: 0, q3: 0, vive: 0 };
+const PRESETS: { id: string; nombre: string; detalle: string; cant: Record<ClaveVisor, number> }[] = [
+  { id: 'eco', nombre: 'Económico', detalle: '3× Quest 2 · Set público PC', cant: { ...SIN_CERO, q2: 3 } },
+  { id: 'calle', nombre: 'Intermedio / Calle', detalle: '2× Quest 3S + 1× Quest 3', cant: { ...SIN_CERO, q3s: 2, q3: 1 } },
+  { id: 'max', nombre: 'Máxima calidad', detalle: '2× Quest 3 512 GB + 1× Vive XR Elite', cant: { ...SIN_CERO, q3: 2, vive: 1 } },
+];
+const PRESET = PRESETS[1].cant;
 const KIT = {
   fundas: { nombre: 'Fundas faciales de silicona lavables', detalle: 'por visor', usd: 25, ars: 35_000, porVisor: true },
   correas: { nombre: 'Correas rígidas con batería externa 10.000 mAh', detalle: 'por visor · jornadas de 5–6 hs', usd: 65, ars: 95_000, porVisor: true },
@@ -82,26 +103,39 @@ function Calculadora() {
   const [kit, setKit] = useState<Record<ClaveKit, boolean>>({ fundas: false, correas: false, router: false });
   const visores = CLAVES_VISOR.reduce((t, k) => t + cant[k], 0);
   const lineas = [
-    ...CLAVES_VISOR.filter((k) => cant[k] > 0).map((k) => ({ k, n: cant[k], nombre: VISORES[k].nombre, usd: cant[k] * VISORES[k].usd, ars: cant[k] * VISORES[k].ars })),
+    ...CLAVES_VISOR.filter((k) => cant[k] > 0).map((k) => ({ k, n: cant[k], nombre: VISOR[k].corto ? `${VISOR[k].nombre} (${VISOR[k].corto})` : VISOR[k].nombre, usd: cant[k] * VISOR[k].usd, ars: cant[k] * VISOR[k].ars })),
     ...(Object.keys(KIT) as ClaveKit[]).filter((k) => kit[k]).map((k) => {
       const n = KIT[k].porVisor ? visores : 1;
       return { k, n, nombre: KIT[k].nombre, usd: n * KIT[k].usd, ars: n * KIT[k].ars };
     }),
   ];
   const total = lineas.reduce((t, l) => ({ usd: t.usd + l.usd, ars: t.ars + l.ars }), { usd: 0, ars: 0 });
-  const preset = () => { setCant(PRESET); setKit({ fundas: true, correas: true, router: true }); };
+  const activo = PRESETS.find((p) => CLAVES_VISOR.every((k) => p.cant[k] === cant[k]))?.id;
 
   return (
     <div className="lp-grilla lp-calc">
       <div className="lp-calc-controles">
-        <p className="lp-micro">Visores</p>
-        {CLAVES_VISOR.map((k) => (
-          <div className="lp-calc-fila" key={k}>
-            <div>
-              <strong>{VISORES[k].nombre}</strong>
-              <span className="lp-mono">{usd(VISORES[k].usd)} / {ars(VISORES[k].ars)} por unidad</span>
-            </div>
-            <Contador etiqueta={VISORES[k].nombre} valor={cant[k]} onChange={(n) => setCant({ ...cant, [k]: n })} />
+        <p className="lp-micro">Presets de inversión</p>
+        <div className="lp-presets" role="group" aria-label="Presets de inversión">
+          {PRESETS.map((p) => (
+            <button key={p.id} className={`lp-preset-btn ${activo === p.id ? 'lp-activo' : ''}`} aria-pressed={activo === p.id} onClick={() => setCant(p.cant)}>
+              <strong>{p.nombre}</strong>
+              <span className="lp-mono">{p.detalle}</span>
+            </button>
+          ))}
+        </div>
+        {NIVELES.map((n) => (
+          <div key={n.id}>
+            <p className="lp-micro lp-micro-sep">Nivel {n.id} · {n.titulo}</p>
+            {n.visores.map((k) => (
+              <div className="lp-calc-fila" key={k}>
+                <div>
+                  <strong>{VISOR[k].nombre} {VISOR[k].corto && <small>{VISOR[k].corto}</small>}</strong>
+                  <span className="lp-mono">{usd(VISOR[k].usd)} / {ars(VISOR[k].ars)} por unidad</span>
+                </div>
+                <Contador etiqueta={VISOR[k].nombre} valor={cant[k]} onChange={(v) => setCant({ ...cant, [k]: v })} />
+              </div>
+            ))}
           </div>
         ))}
         <p className="lp-micro lp-micro-sep">Kit Operativo de Calle</p>
@@ -115,9 +149,6 @@ function Calculadora() {
             </span>
           </label>
         ))}
-        <button className="lp-btn lp-btn-linea lp-preset" onClick={preset}>
-          Restaurar Preset Sugerido: Estación Av. Fascio (3× Quest 3S + 1× Quest 3 + Kit Calle)
-        </button>
       </div>
       <aside className="lp-factura" aria-live="polite">
         <p className="lp-micro">Ficha de inversión · Estación Av. Fascio</p>
@@ -135,7 +166,7 @@ function Calculadora() {
           <b>{usd(total.usd)}</b>
           <b>{ars(total.ars)}</b>
         </div>
-        <p className="lp-nota">Valores de referencia, sujetos a la cotización del día y a la disponibilidad de cada proveedor.</p>
+        <p className="lp-nota">Valores estimativos de referencia, sujetos a la cotización del día, a costos de importación y a la disponibilidad de cada proveedor.</p>
       </aside>
     </div>
   );
@@ -232,23 +263,52 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: () => void }) {
       </section>
 
       <section className="lp-sec lp-oscura" id="visores">
-        <Encabezado indice="02 / HARDWARE XR" titulo={<>Visores autónomos para <em>despliegue inmediato</em> en vía pública.</>} />
-        <div className="lp-visores">
-          {CLAVES_VISOR.map((k) => (
-            <article key={k} className={`lp-visor lp-rev ${k === 'q3s' ? 'lp-destacado' : ''}`}>
-              <p className="lp-micro">{VISORES[k].gama}</p>
-              <h3>{VISORES[k].nombre.replace(/ \(.*\)$/, '')} <small>{VISORES[k].nombre.match(/\((.*)\)$/)?.[1]}</small></h3>
-              <dl>
-                <dt>Lentes</dt><dd>{VISORES[k].lentes}</dd>
-                <dt>Resolución</dt><dd className="lp-mono">{VISORES[k].resolucion}</dd>
-                <dt>Chip</dt><dd>{VISORES[k].chip}</dd>
-                <dt>Realidad Mixta</dt><dd>{VISORES[k].mixta}</dd>
-              </dl>
-              <p className="lp-visor-texto">{VISORES[k].texto}</p>
-              <p className="lp-precio"><span>Ref.</span><b>{usd(VISORES[k].usd)}</b><b>{ars(VISORES[k].ars)}</b></p>
-            </article>
+        <Encabezado indice="02 / HARDWARE XR" titulo={<>Equipamiento XR <em>escalonado</em>, del set público a la máxima calidad.</>}>
+          <p className="lp-lead">Tres niveles de inversión con ficha técnica, arquitectura de uso, controles y precio de referencia por unidad.</p>
+        </Encabezado>
+        <div className="lp-niveles">
+          {NIVELES.map((n) => (
+            <div className="lp-grilla lp-nivel" key={n.id}>
+              <div className="lp-nivel-info lp-rev">
+                <p className="lp-micro">Nivel {n.id}</p>
+                <h3>{n.titulo}<small>{n.subtitulo}</small></h3>
+                <p>{n.uso}</p>
+              </div>
+              <div className={`lp-visores lp-visores-${n.visores.length}`}>
+                {n.visores.map((k) => {
+                  const v = VISOR[k];
+                  return (
+                    <article key={k} className={`lp-visor lp-rev ${k === 'q3s' ? 'lp-destacado' : ''}`}>
+                      <h3>{v.nombre}<small>{v.version}</small></h3>
+                      <dl>
+                        <dt>Arquitectura</dt><dd>{v.arquitectura}</dd>
+                        <dt>Óptica</dt><dd>{v.optica}</dd>
+                        {v.chip && <><dt>Chip</dt><dd>{v.chip}</dd></>}
+                        <dt>{k === 'vive' ? 'Ergonomía' : 'Realidad mixta'}</dt><dd>{v.extra}</dd>
+                        <dt>Controles</dt><dd>{v.controles}</dd>
+                      </dl>
+                      <p className="lp-precio">
+                        <span>Ref. por unidad</span><b>{usd(v.usd)}</b><b>{ars(v.ars)}</b>
+                        {v.arsNota && <small>{v.arsNota}</small>}
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
           ))}
         </div>
+        <aside className="lp-grilla lp-fuera lp-rev">
+          <p className="lp-micro">Fuera de propuesta</p>
+          <div>
+            <p>
+              Equipos de gama ultra-alta o especializada como <strong>Apple Vision Pro</strong>{' '}
+              (<span className="lp-mono">~$3.499 USD / ~$7.703.491 ARS</span> ref.) o visores PCVR dedicados tipo{' '}
+              <strong>Bigscreen Beyond</strong> operan sin mandos tradicionales en la caja base: gestos y seguimiento ocular, o
+              accesorios y estaciones base por separado. En esta propuesta se priorizan visores con interacción simple por manos y mandos.
+            </p>
+          </div>
+        </aside>
       </section>
 
       <section className="lp-sec" id="calculadora">

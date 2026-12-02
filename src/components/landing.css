@@ -85,25 +85,45 @@
 .lp-impacto .lp-micro { color: var(--rojo); margin-bottom: 18px; }
 .lp-impacto p:not(.lp-micro) { margin: 0; max-width: 36rem; opacity: .82; }
 
-/* 02 · Visores */
-.lp-visores { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--filete-osc); border-bottom: 1px solid var(--filete-osc); }
-.lp-visor { display: flex; flex-direction: column; padding: 28px clamp(16px, 2vw, 28px) 32px; border-left: 1px solid var(--filete-osc); }
-.lp-visor:first-child { border-left: 0; }
+/* 02 · Visores por nivel */
+.lp-nivel { padding: 28px 0 0; border-top: 1px solid var(--filete-osc); row-gap: 24px; }
+.lp-nivel + .lp-nivel { margin-top: clamp(40px, 5vw, 64px); }
+.lp-nivel-info { grid-column: 1 / span 3; }
+.lp-nivel-info .lp-micro { color: #ff7a7a; margin-bottom: 14px; }
+.lp-nivel-info h3 { font: 400 clamp(28px, 3vw, 40px)/1.05 'Instrument Serif', Georgia, serif; letter-spacing: -.02em; }
+.lp-nivel-info h3 small { font-family: 'Plus Jakarta Sans', sans-serif; margin-top: 10px; line-height: 1.5; }
+.lp-nivel-info p:not(.lp-micro) { font-size: 14px; opacity: .72; margin: 0; max-width: 22rem; }
+.lp-visores { grid-column: 4 / -1; display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(16px, 2vw, 24px); align-items: stretch; }
+.lp-visores-1 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.lp-visor { display: flex; flex-direction: column; padding: 26px clamp(18px, 2vw, 28px) 28px; border: 1px solid var(--filete-osc); border-radius: 2px; background: rgba(255, 255, 255, .03); }
 .lp-visor.lp-destacado { background: rgba(0, 143, 213, .1); box-shadow: inset 0 2px 0 var(--celeste); }
-.lp-visor .lp-micro { color: #ff7a7a; margin-bottom: 18px; min-height: 2.8em; }
-.lp-visor dl { margin: 6px 0 18px; font-size: 13.5px; }
-.lp-visor dt { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; opacity: .55; margin-top: 12px; }
-.lp-visor dd { margin: 2px 0 0; opacity: .9; }
-.lp-visor-texto { font-size: 14px; opacity: .75; margin: 0 0 22px; }
-.lp-precio { margin: auto 0 0 !important; padding-top: 16px; border-top: 1px solid currentColor; border-top-color: rgba(127, 140, 160, .3); }
+.lp-visor h3 { font-size: 22px; }
+.lp-visor dl { margin: 4px 0 20px; font-size: 13.5px; display: grid; grid-template-columns: 7.5rem 1fr; column-gap: 14px; }
+.lp-visor dt { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; opacity: .55; padding: 10px 0; border-top: 1px solid var(--filete-osc); }
+.lp-visor dd { margin: 0; opacity: .9; padding: 8px 0; border-top: 1px solid var(--filete-osc); }
+.lp-precio { margin: auto 0 0 !important; padding-top: 16px; border-top: 1px solid rgba(127, 140, 160, .3); }
 .lp-precio span { display: block; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; opacity: .55; }
 .lp-precio b { display: block; font: 500 18px/1.4 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+.lp-precio small { display: block; margin-top: 4px; font: 400 12px/1.4 'JetBrains Mono', monospace; opacity: .6; }
+.lp-fuera { margin-top: clamp(48px, 6vw, 72px); padding-top: 22px; border-top: 1px dashed var(--filete-osc); }
+.lp-fuera .lp-micro { grid-column: 1 / span 3; color: #ff7a7a; }
+.lp-fuera div { grid-column: 4 / -1; }
+.lp-fuera p:not(.lp-micro) { margin: 0; font-size: 14px; opacity: .75; max-width: 46rem; }
+.lp-fuera strong { font-weight: 500; }
 
 /* 03 · Calculadora */
 .lp-calc { align-items: start; row-gap: 40px; }
 .lp-calc-controles { grid-column: 1 / span 7; display: flex; flex-direction: column; }
 .lp-calc-controles > .lp-micro { color: var(--rojo); padding-bottom: 14px; border-bottom: 1px solid var(--tinta); }
 .lp-micro-sep { margin-top: 40px !important; }
+.lp-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+.lp-preset-btn { text-align: left; padding: 14px 16px; border: 1px solid rgba(11, 37, 69, .2); border-radius: 2px; background: #fff; color: var(--tinta); cursor: pointer;
+  font: 500 14px/1.3 'Plus Jakarta Sans', sans-serif; transition: border-color .2s, background .2s; }
+.lp-preset-btn:hover { border-color: var(--celeste); }
+.lp-preset-btn.lp-activo { border-color: var(--celeste); background: rgba(0, 143, 213, .07); box-shadow: inset 0 2px 0 var(--celeste); }
+.lp-preset-btn strong { display: block; font-weight: 500; }
+.lp-preset-btn .lp-mono { display: block; margin-top: 6px; font-size: 11.5px; opacity: .65; }
+.lp-calc-fila strong small { font-weight: 400; font-size: 13px; opacity: .6; margin-left: 4px; }
 .lp-calc-fila { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--filete); }
 .lp-calc-fila strong { display: block; font-weight: 500; font-size: 16px; }
 .lp-calc-fila .lp-mono, .lp-toggle .lp-mono { display: block; font-size: 12.5px; opacity: .62; margin-top: 2px; }
@@ -119,7 +139,6 @@
 .lp-toggle input:checked + .lp-toggle-pista::after { transform: translateX(16px); }
 .lp-toggle input:focus-visible + .lp-toggle-pista { outline: 2px solid var(--celeste); outline-offset: 2px; }
 .lp-toggle em { font-style: normal; display: block; font-size: 15px; }
-.lp-preset { margin-top: 28px; align-self: flex-start; font-size: 12.5px; }
 .lp-factura { grid-column: 8 / -1; position: sticky; top: 88px; padding: 28px; background: #fff; border: 1px solid var(--filete); border-radius: 2px;
   font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 .lp-factura .lp-micro { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--rojo); padding-bottom: 14px; border-bottom: 1px dashed rgba(11, 37, 69, .25); }
@@ -162,9 +181,7 @@
 .lp-links a:hover { color: #7cc8ef; border-bottom-color: #7cc8ef; }
 
 @media (max-width: 1080px) {
-  .lp-visores { grid-template-columns: 1fr 1fr; }
-  .lp-visor:nth-child(3) { border-left: 0; }
-  .lp-visor:nth-child(n+3) { border-top: 1px solid var(--filete-osc); }
+  .lp-nivel-info, .lp-visores, .lp-fuera .lp-micro, .lp-fuera div { grid-column: 1 / -1; }
 }
 @media (max-width: 860px) {
   .lp-anclas { display: none; }
@@ -176,9 +193,8 @@
   .lp-specs li:nth-child(even) { border-left: 1px solid var(--filete); padding-left: 16px; }
   .lp-specs li:nth-child(n+3) { border-top: 1px solid var(--filete); }
   .lp-impacto article + article { margin-top: 40px; }
-  .lp-visores, .lp-fases, .lp-modalidades { grid-template-columns: 1fr; }
-  .lp-visor { border-left: 0 !important; border-top: 1px solid var(--filete-osc); }
-  .lp-visor:first-child { border-top: 0; }
+  .lp-visores, .lp-visores-1, .lp-fases, .lp-modalidades, .lp-presets { grid-template-columns: 1fr; }
+  .lp-visor dl { grid-template-columns: 6.5rem 1fr; }
   .lp-fases li { border-left: 0; padding-left: 0; padding-bottom: 20px; border-bottom: 1px solid var(--filete); }
   .lp-factura { position: static; }
   .lp-pie-cta { justify-self: start; }
