@@ -29,6 +29,20 @@ export const RAMPAS_TRANSVERSALES: { r: Rect; baja: '+x' | '-x' }[] = CALLES.fla
   ];
 });
 export const HUECOS_RAMPAS: Rect[] = [...rampasFascio, ...RAMPAS_TRANSVERSALES.map((x) => x.r)];
+/** Rampas sobre la vereda norte ensanchada (cruces de Senador Pérez y Balcarce; Lamadrid llega a la explanada). */
+export const HUECOS_NORTE: Rect[] = CRUCES_FASCIO.filter((c) => c.calle !== 'lamadrid').map((c) => ({ x0: c.x0, x1: c.x1, z0: -T.cordonPropuesta - 1.5, z1: -T.cordonPropuesta }));
+
+/** Guía y alerta podotáctil hasta el punto de ascenso (coordenadas locales del refugio). */
+export function AccesoParada() {
+  const zGuia = 9.25;
+  return (
+    <group>
+      <Solado x0={-1.85} x1={-1.45} z0={T.cordonPropuesta + 0.75} z1={zGuia - 0.2} girar />
+      <Solado x0={-2.65} x1={-0.65} z0={T.cordonPropuesta + 0.15} z1={T.cordonPropuesta + 0.75} alerta />
+      <Solado x0={-6} x1={6} z0={zGuia - 0.2} z1={zGuia + 0.2} />
+    </group>
+  );
+}
 
 function Solado({ x0, x1, z0, z1, alerta = false, girar = false }: { x0: number; x1: number; z0: number; z1: number; alerta?: boolean; girar?: boolean }) {
   const m = materiales('propuesta');
@@ -73,9 +87,12 @@ export function Accesibilidad() {
       {tramos('sur').map(([a, b], i) => (
         <Solado key={i} x0={a + 2.2} x1={b - 2.2} z0={zGuia - 0.2} z1={zGuia + 0.2} />
       ))}
-      {/* Guía transversal hasta el punto de ascenso + alerta junto al cordón (parada principal) */}
-      <Solado x0={-1.85} x1={-1.45} z0={T.cordonPropuesta + 0.75} z1={zGuia - 0.2} girar />
-      <Solado x0={-2.65} x1={-0.65} z0={T.cordonPropuesta + 0.15} z1={T.cordonPropuesta + 0.75} alerta />
+      {HUECOS_NORTE.map((r, i) => (
+        <group key={'n' + i}>
+          <Rampa r={r} baja="+z" />
+          <Solado x0={r.x0} x1={r.x1} z0={r.z0 - 0.6} z1={r.z0} alerta />
+        </group>
+      ))}
       {/* Rampas de los cruces de Av. Fascio */}
       {rampasFascio.map((r, i) => (
         <group key={'f' + i}>

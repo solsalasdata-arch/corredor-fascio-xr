@@ -58,10 +58,11 @@ function Plano({ grande = false, onClick }: { grande?: boolean; onClick?: () => 
       <text x={P.x1 + 2} y={P.z0 + 5} className="mm-hito">ASCENSOR URBANO 2</text>
       <text x={-L + 30} y={1.8} className="mm-av">◄ {NOMBRE_AVENIDA} · sentido único</text>
       {[T.paradaX, T.paradaSecundariaX].map((x, i) => (
-        <rect key={x} x={x - 3.6} y={H - 0.4} width={7.2} height={2.6} fill={i ? '#f4b400aa' : '#f4b400'} />
+        <rect key={x} x={x - 3.6} y={-F + 0.4} width={7.2} height={2.6} fill={i ? '#f4b400aa' : '#f4b400'} />
       ))}
-      <text x={T.paradaX - 4} y={F + 6} className="mm-hito">Nodo educativo</text>
-      <text x={T.paradaSecundariaX - 4} y={F + 6} className="mm-hito">Parada apoyo</text>
+      {[T.paradaX + 6.5 - 9, T.paradaSecundariaX + 6.5 - 9].map((x) => <rect key={'d' + x} x={x} y={-H + 0.2} width={18} height={2.2} fill="#c0392b" stroke="#f4b400" strokeWidth={0.4} />)}
+      <text x={T.paradaX - 4} y={-F - 2} className="mm-hito">Nodo educativo</text>
+      <text x={T.paradaSecundariaX - 4} y={-F - 2} className="mm-hito">Parada apoyo</text>
       <g transform={`translate(${cx} ${cz})`}>
         <line x1={0} y1={0} x2={poseCamara.dx * 9} y2={poseCamara.dz * 9} stroke="#00e5ff" strokeWidth={1.2} />
         <circle r={2.4} fill="#00e5ff" stroke="#fff" strokeWidth={0.6} />

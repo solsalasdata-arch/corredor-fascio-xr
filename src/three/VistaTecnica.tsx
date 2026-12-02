@@ -73,8 +73,8 @@ export function VistaTecnica() {
       {muestraPropuesta(estado) && (
         <>
           <Cota p={[-12, 3.2, 9]} texto={`Vereda propuesta ${(T.lineaFachada - T.cordonPropuesta).toFixed(2).replace('.', ',')} m`} color="#00e5ff" />
-          <Cota p={[-24, 1.2, (T.anchoCarril + T.cordonPropuesta) / 2]} texto={`Carril exclusivo ${(T.cordonPropuesta - T.anchoCarril).toFixed(1).replace('.', ',')} m`} color="#00e5ff" />
-          <Cota p={[0, 4.4, 9.3]} texto="Refugio 7,2 × 3,3 m" color="#00e5ff" />
+          <Cota p={[24, 1.2, -(T.anchoCarril + T.cordonPropuesta) / 2]} texto={`Carril exclusivo ${(T.cordonPropuesta - T.anchoCarril).toFixed(1).replace('.', ',')} m`} color="#00e5ff" />
+          <Cota p={[0, 4.4, -9.3]} texto="Refugio 7,2 × 3,3 m · vereda norte" color="#00e5ff" />
         </>
       )}
     </group>

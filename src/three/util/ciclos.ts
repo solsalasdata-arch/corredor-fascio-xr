@@ -4,9 +4,9 @@ import { MEDIO_LARGO, T } from '../../config/trazado';
 /** Ciclo de un colectivo que llega a la parada, se detiene y sigue (sentido Este → Oeste). */
 export const CICLO_BUS = { llegada: 12, parada: 8, salida: 12, espera: 4 } as const;
 export const DURACION_CICLO = CICLO_BUS.llegada + CICLO_BUS.parada + CICLO_BUS.salida + CICLO_BUS.espera;
-/** Centro del colectivo detenido en la parada principal (puerta delantera junto al refugio). */
-export const X_DETENIDO = T.paradaX + 2.8;
-export const X_DETENIDO_SECUNDARIA = T.paradaSecundariaX + 2.8;
+/** Centro del colectivo detenido (mirando al Oeste, puerta delantera frente al punto de ascenso del refugio). */
+export const X_DETENIDO = T.paradaX + 6.5;
+export const X_DETENIDO_SECUNDARIA = T.paradaSecundariaX + 6.5;
 
 export type FaseBus = 'llegando' | 'detenido' | 'saliendo' | 'fuera';
 

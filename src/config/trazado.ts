@@ -4,8 +4,9 @@
  * Sentido único de circulación: Este → Oeste (de Balcarce hacia Senador Pérez).
  *
  * Eje X: a lo largo de la avenida (+X = Este, hacia Balcarce).
- * Eje Z: transversal (−Z = Norte: balcón sobre la barranca del Parque Xibi Xibi;
- *        +Z = Sur: vereda comercial donde están las paradas).
+ * Eje Z: transversal (−Z = Norte: balcón sobre la barranca del Parque Xibi Xibi, Ascensor Urbano
+ *        y PARADAS — mano única Este → Oeste, puertas del colectivo a la derecha = cordón norte;
+ *        +Z = Sur: vereda comercial).
  * El origen X = 0 es el centro de la parada principal.
  */
 export const TRAZADO = {
@@ -16,7 +17,7 @@ export const TRAZADO = {
   anchoCarril: 3.3,
   /** Línea de fachadas de la vereda sur. */
   lineaFachada: 11.5,
-  /** Cordón de la vereda sur en la PROPUESTA (vereda ensanchada). */
+  /** Cordón de las veredas en la PROPUESTA (veredas ensanchadas, ± desde el eje). */
   cordonPropuesta: 6.6,
   alturaCordon: 0.15,
   /** Ancho de las veredas de las calles transversales. */
@@ -24,8 +25,8 @@ export const TRAZADO = {
   profundidadManzana: 14,
   alturaOjos: 1.65,
   paradaX: 0,
-  /** Parada secundaria de apoyo hacia Balcarce (centro en X). */
-  paradaSecundariaX: 82,
+  /** Parada de apoyo en vereda norte, entre Gral. Lamadrid y Av. Senador Pérez (centro en X). */
+  paradaSecundariaX: -80,
   /** Desnivel de la barranca al norte (m) y distancia horizontal del talud. */
   barranca: { desnivel: 22, talud: 32 },
 } as const;
@@ -74,4 +75,5 @@ export function sobreCalle(x0: number, x1: number, lado: 'sur' | 'norte' = 'sur'
   return CALLES.some((c) => (lado === 'sur' || c.cruza) && x1 > bordes(c)[0] - margen && x0 < bordes(c)[1] + margen);
 }
 
-export const Z_CARRIL_BUS = TRAZADO.cordonPropuesta - TRAZADO.anchoCarril / 2 - 0.1;
+/** Carril de colectivos sobre el cordón NORTE (Z negativo). */
+export const Z_CARRIL_BUS = -(TRAZADO.cordonPropuesta - TRAZADO.anchoCarril / 2 - 0.1);

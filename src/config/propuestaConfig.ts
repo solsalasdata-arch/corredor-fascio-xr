@@ -159,7 +159,7 @@ export const propuestaConfig = {
         'Borde de andén demarcado y baldosas podotáctiles amarillas de guía y alerta.',
         'El colectivo se detiene junto al cordón sin bloquear el carril general.',
       ],
-      posicion: [-2.8, 3.7, 7.2],
+      posicion: [6.5, 3.7, -5.6],
     },
     {
       id: 'conectividad',
@@ -172,7 +172,7 @@ export const propuestaConfig = {
         'Pantalla de arribos en tiempo real con indicador de frecuencia escolar.',
         'Punto de transbordo entre líneas urbanas y recorridos educativos.',
       ],
-      posicion: [-11, 3.2, -1.5],
+      posicion: [-15, 3.4, -12],
     },
     {
       id: 'seguridad',
@@ -185,7 +185,7 @@ export const propuestaConfig = {
         'Luminarias LED de alta eficiencia en todo el corredor y en el refugio.',
         'Baliza lumínica de alerta visible a distancia.',
       ],
-      posicion: [-7, 4.4, 7.3],
+      posicion: [7, 4.4, -7.3],
     },
     {
       id: 'sustentabilidad',
@@ -198,7 +198,7 @@ export const propuestaConfig = {
         'Puertos de carga USB en el banco.',
         'Menor consumo de red y costo de mantenimiento.',
       ],
-      posicion: [1.5, 3.9, 9.6],
+      posicion: [-1.5, 3.9, -9.6],
     },
   ] satisfies Beneficio[] as Beneficio[],
 
@@ -208,19 +208,19 @@ export const propuestaConfig = {
       id: 'vereda-angosta',
       titulo: 'Vereda angosta y deteriorada',
       descripcion: 'Baldosas rotas y poco espacio: quienes esperan el colectivo bloquean el paso.',
-      posicion: [-6, 1.4, 10.3],
+      posicion: [9, 1.4, -10.3],
     },
     {
       id: 'parada-sin-refugio',
       titulo: 'Parada sin refugio ni información',
       descripcion: 'Un poste y un techito mínimo: sin asiento, sin protección y sin saber cuándo llega el colectivo.',
-      posicion: [1.2, 3.3, 10.2],
+      posicion: [-1.2, 3.3, -10.2],
     },
     {
       id: 'colectivo-carril-general',
       titulo: 'Colectivo detenido en el carril general',
       descripcion: 'Por los autos estacionados el colectivo para en medio de la calle: se traba el tránsito y hay que bajar a la calzada.',
-      posicion: [-3, 3.9, 4.9],
+      posicion: [6.5, 3.9, -4.9],
     },
     {
       id: 'iluminacion-escasa',
@@ -241,9 +241,9 @@ export const propuestaConfig = {
     },
     {
       id: 'refugio',
-      titulo: '2. Refugio Inteligente y Dársena de Transporte Educativo',
-      posicion: [-6, 1.7, 8.6],
-      objetivo: [6, 1.4, 7],
+      titulo: '2. Parada Inteligente y Dársena (Vereda Norte · Ascensor)',
+      posicion: [13, 1.7, -10.5],
+      objetivo: [-4, 1.4, -7.5],
       modoSugerido: 'peaton',
     },
     {

@@ -1,5 +1,6 @@
 import { propuestaConfig } from '../../config/propuestaConfig';
-import { T, CALLES, bordes, sobreCalle } from '../../config/trazado';
+import { T, CALLES, bordes, sobreCalle, tramos } from '../../config/trazado';
+import { PLAZA_ASCENSOR } from '../escena/AscensorUrbano';
 import { X_DETENIDO_SECUNDARIA } from '../util/ciclos';
 import { restarHuecos } from '../util/piezas';
 import { useEscena } from '../../store/useEscena';
@@ -11,11 +12,12 @@ import { RefugioInteligente } from '../modulos/RefugioInteligente';
 import { PantallaArribos } from '../modulos/PantallaArribos';
 import { TotemSeguridad } from '../modulos/TotemSeguridad';
 import { DarsenaExclusiva } from '../modulos/DarsenaExclusiva';
-import { Accesibilidad, CRUCES_FASCIO, HUECOS_RAMPAS, SENDA_TRANSVERSAL } from '../modulos/Accesibilidad';
+import { AccesoParada, Accesibilidad, CRUCES_FASCIO, HUECOS_NORTE, HUECOS_RAMPAS, SENDA_TRANSVERSAL } from '../modulos/Accesibilidad';
 import { Arbolado } from '../modulos/Arbolado';
 
 /**
- * PROPUESTA REMODELADA: vereda ensanchada sobre el carril de estacionamiento y
+ * PROPUESTA REMODELADA: veredas ensanchadas sobre los carriles de estacionamiento, paradas en la
+ * vereda NORTE (mano única E → O, puertas a la derecha) y
  * módulos activables desde `propuestaConfig.modulosPropuesta`.
  */
 export function PropuestaRemodelada() {
@@ -38,17 +40,24 @@ export function PropuestaRemodelada() {
           )),
         ])}
 
-        {/* Demarcación nueva */}
-        {mod.darsenaExclusivaColectivos ? (
-          <LineaVial z={T.anchoCarril} m={m.pinturaBlanca} ancho={0.22} trazo={1000} hueco={0} />
-        ) : (
-          <LineaVial z={T.anchoCarril} m={m.pinturaBlanca} />
+        {/* Vereda norte ensanchada (andén de las paradas), salvo frente a la explanada del Ascensor */}
+        {tramos('norte').flatMap(([x0, x1], i) =>
+          restarHuecos({ x0, x1, z0: -H, z1: -C }, [{ x0: PLAZA_ASCENSOR.x0, x1: PLAZA_ASCENSOR.x1, z0: -H - 1, z1: -C + 1 }, ...(mod.accesibilidadUniversal ? HUECOS_NORTE : [])]).map((r, j) => (
+            <group key={`n${i}-${j}`}>
+              <Bloque x={[r.x0, r.x1]} y={[0, hc]} z={[r.z0, Math.min(r.z1, -cz)]} m={solado} esc={1.2} sombra={false} />
+              {r.z1 > -cz && <Bloque x={[r.x0, r.x1]} y={[0, hc]} z={[-cz, r.z1]} m={m.hormigon} sombra={false} />}
+            </group>
+          )),
         )}
+
+        {/* Demarcación nueva */}
+        <LineaVial z={T.anchoCarril} m={m.pinturaBlanca} />
+        {mod.darsenaExclusivaColectivos && <LineaVial z={-T.anchoCarril} m={m.pinturaBlanca} ancho={0.22} trazo={1000} hueco={0} />}
         {/* Sendas peatonales en las 3 esquinas: Senador Pérez, Lamadrid (hacia el Ascensor Urbano) y Balcarce */}
         {CRUCES_FASCIO.map((c) => (
           <group key={c.calle}>
-            <Cebra x0={c.x0} x1={c.x1} z0={-H} z1={C} m={m.pinturaBlanca} />
-            <Caja p={[c.x1 + 0.5, 0.005, C / 2 - 0.1]} s={[0.4, 0.01, C - 0.2]} m={m.pinturaBlanca} sombra={false} />
+            <Cebra x0={c.x0} x1={c.x1} z0={c.calle === 'lamadrid' ? -H : -C} z1={C} m={m.pinturaBlanca} />
+            <Caja p={[c.x1 + 0.5, 0.005, -T.anchoCarril / 2]} s={[0.4, 0.01, T.anchoCarril * 2 - 0.2]} m={m.pinturaBlanca} sombra={false} />
           </group>
         ))}
         {CALLES.map((c) => (
@@ -60,39 +69,42 @@ export function PropuestaRemodelada() {
           <Luminaria key={x} position={[x, hc, C + 0.45]} tipo="led" haciaZ={-1} />
         ))}
 
-        {mod.refugioInteligenteLED && <Aparecer><RefugioInteligente paneles={mod.panelesSolaresYUsb} pantalla={mod.pantallaArribosTiempoReal} /></Aparecer>}
-        {!mod.refugioInteligenteLED && mod.panelesSolaresYUsb && <Aparecer><RefugioInteligente paneles soloEnergia pantalla={false} /></Aparecer>}
-        {/* Parada secundaria de apoyo hacia Balcarce */}
+        {/* PARADA PRINCIPAL — vereda norte, antes de la explanada del Ascensor (grupo girado 180°: el andén mira al sur) */}
+        <group position={[T.paradaX, 0, 0]} rotation={[0, Math.PI, 0]}>
+          {mod.refugioInteligenteLED && <Aparecer><RefugioInteligente paneles={mod.panelesSolaresYUsb} pantalla={mod.pantallaArribosTiempoReal} /></Aparecer>}
+          {!mod.refugioInteligenteLED && mod.panelesSolaresYUsb && <Aparecer><RefugioInteligente paneles soloEnergia pantalla={false} /></Aparecer>}
+          {mod.pantallaArribosTiempoReal && <Aparecer retardo={0.15}><PantallaArribos /></Aparecer>}
+          {mod.totemSeguridad24hs && <Aparecer retardo={0.25}><TotemSeguridad /></Aparecer>}
+          {mod.accesibilidadUniversal && <AccesoParada />}
+          {mod.refugioInteligenteLED ? (
+            <>
+              <Persona position={[-1.7, hc, 10.42]} rotation={Math.PI / 2} sentada />
+              <Persona position={[0.1, hc, 10.42]} rotation={Math.PI / 2} sentada />
+            </>
+          ) : (
+            <Persona position={[-0.5, hc, 10.2]} rotation={Math.PI / 2} />
+          )}
+          <Persona position={[0.8, hc, 7.6]} rotation={Math.PI / 2} />
+          <Persona position={[-4.4, hc, 10.9]} rotation={Math.PI / 1.5} />
+          <Persona position={[-13, hc, 8.6]} rotation={0} />
+          {mod.accesibilidadUniversal && <PersonaSillaRuedas position={[-3.0, hc, 9.7]} rotation={Math.PI / 2} />}
+        </group>
+        {/* PARADA DE APOYO — vereda norte, entre Gral. Lamadrid y Av. Senador Pérez */}
         {(mod.refugioInteligenteLED || mod.panelesSolaresYUsb) && (
-          <Aparecer retardo={0.2}>
-            <group position={[T.paradaSecundariaX, 0, 0]}>
+          <group position={[T.paradaSecundariaX, 0, 0]} rotation={[0, Math.PI, 0]}>
+            <Aparecer retardo={0.2}>
               <RefugioInteligente paneles={mod.panelesSolaresYUsb} pantalla={false} soloEnergia={!mod.refugioInteligenteLED} />
-            </group>
-          </Aparecer>
+            </Aparecer>
+            {mod.accesibilidadUniversal && <AccesoParada />}
+            <Persona position={[-1, hc, 10.42]} rotation={Math.PI / 2} sentada />
+          </group>
         )}
-        {mod.pantallaArribosTiempoReal && <Aparecer retardo={0.15}><PantallaArribos /></Aparecer>}
-        {mod.totemSeguridad24hs && <Aparecer retardo={0.25}><TotemSeguridad /></Aparecer>}
         {mod.darsenaExclusivaColectivos && <DarsenaExclusiva />}
         {mod.accesibilidadUniversal && <Accesibilidad />}
         {mod.arboladoYVeredasNuevas && <Aparecer retardo={0.1} duracion={1.4}><Arbolado proporcionLapachos={propuestaConfig.escena.proporcionLapachos} /></Aparecer>}
 
-        {/* Vecinos usando la parada */}
-        {mod.refugioInteligenteLED ? (
-          <>
-            <Persona position={[-1.7, hc, 10.42]} rotation={Math.PI / 2} sentada />
-            <Persona position={[0.1, hc, 10.42]} rotation={Math.PI / 2} sentada />
-          </>
-        ) : (
-          <Persona position={[-0.5, hc, 10.2]} rotation={Math.PI / 2} />
-        )}
-        <Persona position={[0.8, hc, 7.6]} rotation={Math.PI / 2} />
-        <Persona position={[-4.4, hc, 10.9]} rotation={Math.PI / 1.5} />
-        <Persona position={[-13, hc, 8.6]} rotation={0} />
-        {mod.accesibilidadUniversal && <PersonaSillaRuedas position={[-3.0, hc, 9.7]} rotation={Math.PI / 2} />}
-
         <BusEnParada />
-        <BusEnParada xDetenido={X_DETENIDO_SECUNDARIA} desfase={29.2} linea="18" destino="UNIÓN BUS · B° MALVINAS" color="#12B5A6" />
-        <Persona position={[T.paradaSecundariaX - 1, hc, 10.42]} rotation={Math.PI / 2} sentada />
+        <BusEnParada xDetenido={X_DETENIDO_SECUNDARIA} desfase={10.9} linea="18" destino="UNIÓN BUS · B° MALVINAS" color="#12B5A6" />
       </group>
     </GrupoContext.Provider>
   );

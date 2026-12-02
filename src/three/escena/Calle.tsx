@@ -6,7 +6,7 @@ import { PLAZA_ASCENSOR } from './AscensorUrbano';
 import { planoMundo } from '../util/geometria';
 import { useMat } from '../util/materiales';
 import { propuestaConfig } from '../../config/propuestaConfig';
-import { Auto, Bloque, Cartel, Luminaria } from './Elementos';
+import { Bloque, Cartel, Luminaria } from './Elementos';
 
 /** Tramos de vereda a lo largo de la avenida, interrumpidos por la calle transversal. */
 export const TRAMOS_X: [number, number][] = tramos('sur');
@@ -102,7 +102,7 @@ export function mergeSimple(geos: THREE.BufferGeometry[]): THREE.BufferGeometry 
   return out;
 }
 
-const xLibre = (x: number, lado: 'sur' | 'norte', margen = 2.5) => !sobreCalle(x - margen, x + margen, lado) && (lado === 'sur' || x < PLAZA_ASCENSOR.x0 - margen || x > PLAZA_ASCENSOR.x1 + margen);
+export const xLibre = (x: number, lado: 'sur' | 'norte', margen = 2.5) => !sobreCalle(x - margen, x + margen, lado) && (lado === 'sur' || x < PLAZA_ASCENSOR.x0 - margen || x > PLAZA_ASCENSOR.x1 + margen);
 
 /** Flecha de sentido único pintada en el carril (apunta hacia −X, de Balcarce a Senador Pérez). */
 function Flecha({ x, z, m }: { x: number; z: number; m: THREE.Material }) {
@@ -160,10 +160,6 @@ export function Calle() {
       <LineaVial z={-2 * T.anchoCarril} m={m.pinturaBlanca} ancho={0.1} trazo={1000} hueco={0} />
       {[-100, -45, 40, 80, 150].flatMap((x) => [-4.95, -1.65, 1.65].map((z) => <Flecha key={x + '_' + z} x={x} z={z} m={m.pinturaBlanca} />))}
 
-      {/* Autos estacionados mano norte */}
-      {[-163, -128, -112, -96, -70, -55, -40, 2, 9, 16, 30, 48, 61, 75, 96, 128, 140].filter((x) => xLibre(x, 'norte')).map((x, i) => (
-        <Auto key={x} position={[x, 0, -7.8]} rotation={[0, Math.PI, 0]} pintura={i + 2} />
-      ))}
       {/* Luminarias de sodio existentes en la vereda norte */}
       {[-125, -85, -45, 12, 55, 95, 140].filter((x) => xLibre(x, 'norte', 1)).map((x) => (
         <Luminaria key={x} position={[x, T.alturaCordon, -H - 0.5]} tipo="sodio" haciaZ={1} />

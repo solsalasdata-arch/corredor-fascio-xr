@@ -2,7 +2,7 @@ import { T, CALLES, bordes, sobreCalle } from '../../config/trazado';
 import { CRUCES_FASCIO, SENDA_TRANSVERSAL } from '../modulos/Accesibilidad';
 import { GrupoContext, materiales } from '../util/materiales';
 import { Auto, Arbol, Bloque, Caja, Cartel, Luminaria, Persona } from '../escena/Elementos';
-import { Cebra, CebraX, LineaVial, TRAMOS_X } from '../escena/Calle';
+import { Cebra, CebraX, LineaVial, TRAMOS_X, xLibre } from '../escena/Calle';
 import { BusEnParada } from './BusEnParada';
 
 /**
@@ -32,7 +32,8 @@ export function EstadoActual() {
           <Caja key={i} p={[x, 0.004, z]} s={[w, 0.008, d]} m={m.hormigonOscuro} sombra={false} />
         ))}
 
-        {/* Parada tradicional: poste con cartel + techito mínimo */}
+        {/* Parada tradicional sobre la vereda norte (grupo girado 180°: mismo diseño, lado norte) */}
+        <group rotation={[0, Math.PI, 0]}>
         <group position={[2.2, hc, 9.5]}>
           <mesh position={[0, 1.4, 0]} material={m.aceroOxidado} castShadow>
             <cylinderGeometry args={[0.035, 0.035, 2.8, 8]} />
@@ -54,6 +55,16 @@ export function EstadoActual() {
           <cylinderGeometry args={[0.25, 0.22, 0.8, 12]} />
         </mesh>
 
+        <Persona position={[0.6, hc, 10.4]} rotation={Math.PI / 2} />
+        <Persona position={[1.5, hc, 10.9]} rotation={Math.PI / 2.4} />
+        <Persona position={[3.1, hc, 10.1]} rotation={Math.PI / 1.7} />
+        <Persona position={[-1.4, hc, 10.6]} rotation={Math.PI / 2} escala={0.95} />
+        <Persona position={[-3.4, 0, 8.4]} rotation={Math.PI / 2} />
+        </group>
+        {/* Autos estacionados mano norte (ocupan el cordón de la parada) */}
+        {[-163, -128, -112, -96, -70, -55, -40, -2, 15, 22, 30, 48, 61, 75, 96, 128, 140].filter((x) => xLibre(x, 'norte')).map((x, i) => (
+          <Auto key={'n' + x} position={[x, 0, -7.8]} rotation={[0, Math.PI, 0]} pintura={i + 2} />
+        ))}
         {/* Iluminación escasa (sodio) */}
         {[-118, -48, 12, 52, 92, 140].map((x) => (
           <Luminaria key={x} position={[x, hc, H + 0.45]} tipo="sodio" haciaZ={-1} />
@@ -67,12 +78,6 @@ export function EstadoActual() {
         {[-162, -126, -104, -84, -58, -44, -31, 6.5, 14, 21, 48, 61, 76, 96, 126, 142].filter((x) => !sobreCalle(x - 2.5, x + 2.5) && !CRUCES_FASCIO.some((c) => x + 2.5 > c.x0 && x - 2.5 < c.x1)).map((x, i) => (
           <Auto key={x} position={[x, 0, 7.8]} pintura={i} />
         ))}
-        {/* Vecinos esperando apretados en la vereda angosta */}
-        <Persona position={[0.6, hc, 10.4]} rotation={Math.PI / 2} />
-        <Persona position={[1.5, hc, 10.9]} rotation={Math.PI / 2.4} />
-        <Persona position={[3.1, hc, 10.1]} rotation={Math.PI / 1.7} />
-        <Persona position={[-1.4, hc, 10.6]} rotation={Math.PI / 2} escala={0.95} />
-        <Persona position={[2.6, 0, 8.4]} rotation={Math.PI / 2} />
 
         {/* Colectivo detenido en el carril general con un auto trabado detrás */}
         <BusEnParada autoDetras />

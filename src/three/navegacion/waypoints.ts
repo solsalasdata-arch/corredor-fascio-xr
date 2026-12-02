@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PLAZA_ASCENSOR } from '../escena/AscensorUrbano';
 import { propuestaConfig, type Waypoint } from '../../config/propuestaConfig';
 import { T } from '../../config/trazado';
 import { useEscena, type Estado } from '../../store/useEscena';
@@ -22,10 +23,10 @@ export function yawHacia(desde: THREE.Vector3Like, hacia: THREE.Vector3Like) {
 
 /** Altura del piso en (x,z): vereda o calzada según el estado. */
 export function alturaPiso(x: number, z: number, estado: Estado) {
-  void x;
-  const cordonSur = estado === 'actual' ? T.medioAnchoCalzada : T.cordonPropuesta;
-  if (z > cordonSur || z < -T.medioAnchoCalzada) return T.alturaCordon;
+  const cordon = estado === 'actual' ? T.medioAnchoCalzada : T.cordonPropuesta;
+  const frentePlaza = x > PLAZA_ASCENSOR.x0 && x < PLAZA_ASCENSOR.x1;
+  if (z > cordon || z < -(frentePlaza ? T.medioAnchoCalzada : cordon)) return T.alturaCordon;
   return 0;
 }
 
-export const VISTA_INICIAL = { pos: new THREE.Vector3(-18, 9.5, -7.5), objetivo: new THREE.Vector3(-1, 1.2, 7.5) };
+export const VISTA_INICIAL = { pos: new THREE.Vector3(20, 9.5, 6.5), objetivo: new THREE.Vector3(-4, 1.2, -8.5) };

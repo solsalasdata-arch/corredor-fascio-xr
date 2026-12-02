@@ -1,7 +1,7 @@
 # Esqueleto Paramétrico de Remodelación Urbana — Corredor Av. Fascio
 
 Experiencia WebXR / 3D interactiva del tramo real de **Av. Gdor. José María Fascio entre Av. Senador Pérez
-y Balcarce** (sentido único Este → Oeste), con eje en el **Ascensor Urbano 2 (Gral. Lamadrid)**, San Salvador de Jujuy, con foco en **Transporte Educativo y Remodelación Urbana**.
+y Balcarce** (sentido único Este → Oeste), con eje en el **Ascensor Urbano 2 (Gral. Lamadrid)** y las paradas en la vereda norte, San Salvador de Jujuy, con foco en **Transporte Educativo y Remodelación Urbana**.
 
 Demo: https://solsalasdata-arch.github.io/corredor-fascio-xr/
 

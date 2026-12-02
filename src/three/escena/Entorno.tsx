@@ -76,7 +76,7 @@ export function Entorno() {
         shadow-camera-far={220}
       />
       {/* Luz LED cálida del refugio (propuesta) */}
-      <spotLight position={[T.paradaX, 2.9, 9.2]} angle={1.1} penumbra={0.8} distance={12} decay={1.6} color="#ffd59a" intensity={prop ? pr.spot : 0} target-position={[T.paradaX, 0, 9.2]} />
+      <spotLight position={[T.paradaX, 2.9, -9.2]} angle={1.1} penumbra={0.8} distance={12} decay={1.6} color="#ffd59a" intensity={prop ? pr.spot : 0} target-position={[T.paradaX, 0, -9.2]} />
       {/* Luminaria de sodio existente (estado actual) */}
       <pointLight position={[12, 7.6, 7.6]} distance={18} decay={1.5} color="#ff9a3c" intensity={act ? pr.sodio : 0} />
       <Cerros />
