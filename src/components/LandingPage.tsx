@@ -63,7 +63,6 @@ type ClaveKit = keyof typeof KIT;
 const num = (n: number) => Math.round(n).toLocaleString('es-AR');
 const usd = (n: number) => `$${num(n)} USD`;
 const ars = (n: number) => `$${num(n)} ARS`;
-const FIG_01 = `${import.meta.env.BASE_URL}img/fig01-implantacion.jpg`;
 
 /* ── Cotización USD → ARS en vivo (dolarapi.com, sin clave) ─────────────────────────── */
 type Fuente = 'blue' | 'oficial' | 'manual';
@@ -303,8 +302,17 @@ function Encabezado({ indice, titulo, children }: { indice: string; titulo: Reac
   );
 }
 
-export function LandingPage({ onAbrirVisor }: { onAbrirVisor: () => void }) {
+const IMG = (n: string) => `${import.meta.env.BASE_URL}img/${n}.jpg`;
+/** Ángulos clave del Modo Stand que se previsualizan en la portada (renders del propio modelo 3D). */
+const ANGULOS = [
+  { id: 'nodo', n: '01', tab: 'Modo Stand · Nodo Educativo', titulo: 'Nodo de Transporte Educativo', cota: 'DÁRSENA 18.0 m · VEREDA NORTE', img: IMG('stand-nodo'), alt: 'Render: refugio inteligente, tótem de seguridad y dársena del Nodo Educativo' },
+  { id: 'ascensor', n: '02', tab: 'Ascensor Urbano 2', titulo: 'Explanada del Ascensor Urbano 2', cota: 'CONEXIÓN PEATONAL 10.0 m', img: IMG('stand-ascensor'), alt: 'Render: tótem y pórtico del Ascensor Urbano 2' },
+  { id: 'corredor', n: '03', tab: 'Corredor Completo', titulo: 'Senador Pérez – Lamadrid – Balcarce', cota: '03 CARRILES · SENTIDO ESTE → OESTE', img: IMG('stand-corredor'), alt: 'Render aéreo del corredor completo de Av. Fascio' },
+];
+
+export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) => void }) {
   const raiz = useRevelado();
+  const [angulo, setAngulo] = useState(0);
   const [arriba, setArriba] = useState(true);
   useEffect(() => {
     const el = raiz.current;
@@ -331,27 +339,56 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: () => void }) {
           <a href="#calculadora"><i>03</i> Calculadora</a>
           <a href="#honorarios"><i>04</i> Honorarios</a>
         </div>
-        <button className="lp-btn lp-btn-pral lp-btn-chico" onClick={onAbrirVisor}>EXPLORAR GEMELO 3D ↗</button>
+        <button className="lp-btn lp-btn-pral lp-btn-chico" onClick={() => onAbrirVisor()}>EXPLORAR GEMELO 3D ↗</button>
       </nav>
 
-      <header className="lp-hero">
-        <img className="lp-hero-fondo" src={FIG_01} alt="Render del modelo 3D: explanada y pórtico del Ascensor Urbano 2 sobre la Vereda Norte de Av. Fascio" loading="eager" />
+      <header className="lp-hero lp-stand">
+        {ANGULOS.map((a, i) => (
+          <img key={a.id} className={`lp-hero-fondo ${i === angulo ? 'lp-activo' : ''}`} src={a.img} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} />
+        ))}
         <div className="lp-hero-velo" aria-hidden="true" />
-        <div className="lp-hero-contenido">
-          <span className="lp-figura-badge lp-rev">MODELO BIM / WEBXR EN VIVO</span>
-          <h1 className="lp-rev">La nueva <em>Avenida Fascio</em>, recorrible en escala 1:1 antes de construir.</h1>
-          <p className="lp-hero-bajada lp-rev">
-            Nodo Intermodal de Transporte Educativo junto al Ascensor Urbano 2: Av. Fascio con 3 carriles de sentido único,
-            carril exclusivo bus sobre la Vereda Norte y conexión peatonal directa a <span className="lp-mono">10 m</span> del Ascensor.
-          </p>
-          <div className="lp-ctas lp-rev">
-            <button className="lp-btn lp-btn-pral" onClick={onAbrirVisor}>Abrir Recorrido 3D / VR →</button>
-            <a className="lp-btn lp-btn-linea" href="#honorarios">Ver Inversión y Honorarios ↓</a>
+        <div className="lp-stand-grilla">
+          <div className="lp-stand-texto">
+            <p className="lp-stand-badges lp-rev">
+              <span className="lp-chip lp-chip-vivo"><i />MODO STAND · ESCALA 1:1</span>
+              <span className="lp-chip">WEBXR / AR</span>
+            </p>
+            <h1 className="lp-rev">La nueva <em>Avenida Fascio</em>, lista para mostrar en el stand.</h1>
+            <p className="lp-hero-bajada lp-rev">
+              Nodo de Transporte Educativo junto al Ascensor Urbano 2, sobre Av. Gdor. José María Fascio (900–1100): 3 carriles de sentido único,
+              carril exclusivo bus y conexión peatonal a <span className="lp-mono">10 m</span> del Ascensor. Se recorre en pantalla, en visor VR o en Realidad Mixta.
+            </p>
+            <div className="lp-ctas lp-rev">
+              <button className="lp-btn lp-btn-pral" onClick={() => onAbrirVisor(true)}>Entrar en Modo Stand 3D →</button>
+              <a className="lp-btn lp-btn-linea" href="#visores">Simular Recorrido / Presupuesto ↓</a>
+            </div>
+          </div>
+          <div className="lp-stand-panel lp-rev">
+            <div className="lp-stand-cabecera">
+              <span><i />VISTA PREVIA · MODO STAND</span>
+              <span className="lp-mono">{ANGULOS[angulo].n} / 03</span>
+            </div>
+            <figure className="lp-stand-marco">
+              {ANGULOS.map((a, i) => (
+                <img key={a.id} className={i === angulo ? 'lp-activo' : ''} src={a.img} alt={a.alt} loading={i === 0 ? 'eager' : 'lazy'} />
+              ))}
+              <figcaption>
+                <strong>{ANGULOS[angulo].titulo}</strong>
+                <span className="lp-mono">{ANGULOS[angulo].cota}</span>
+              </figcaption>
+            </figure>
+            <div className="lp-stand-tabs" role="tablist" aria-label="Ángulos del Modo Stand">
+              {ANGULOS.map((a, i) => (
+                <button key={a.id} role="tab" aria-selected={i === angulo} className={i === angulo ? 'lp-activo' : ''} onClick={() => setAngulo(i)}>
+                  <span className="lp-mono">{a.n}</span>{a.tab}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
         <div className="lp-meta">
           <span>SAN SALVADOR DE JUJUY · AV. GDOR. J. M. FASCIO (900–1100)</span>
-          <span className="lp-mono">FIG 01. IMPLANTACIÓN VEREDA NORTE · ASCENSOR URBANO 2 · ESCALA 1:1</span>
+          <span className="lp-mono">RENDERS DEL MODELO 3D · ESCALA 1:1</span>
           <span>PROPUESTA ADRIANO MORONE · LIC. SOL BRENDA SALAS</span>
         </div>
       </header>
@@ -472,7 +509,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: () => void }) {
               <a href="https://www.linkedin.com/in/sol-salas-ds" target="_blank" rel="noreferrer">LinkedIn ↗</a>
             </div>
           </div>
-          <button className="lp-btn lp-btn-pral lp-pie-cta" onClick={onAbrirVisor}>Abrir Gemelo Digital 3D →</button>
+          <button className="lp-btn lp-btn-pral lp-pie-cta" onClick={() => onAbrirVisor()}>Abrir Gemelo Digital 3D →</button>
         </div>
       </footer>
     </div>

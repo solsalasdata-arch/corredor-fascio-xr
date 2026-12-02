@@ -10,19 +10,23 @@ const vistaInicial = (): Vista => (new URLSearchParams(window.location.search).g
 
 export default function App() {
   const [view, setView] = useState<Vista>(vistaInicial);
-  const ir = useCallback((v: Vista) => {
+  const [stand, setStand] = useState(() => new URLSearchParams(window.location.search).get('modo') === 'stand');
+  const ir = useCallback((v: Vista, modoStand = false) => {
     const url = new URL(window.location.href);
     if (v === 'viewer') url.searchParams.set('view', '3d');
     else url.searchParams.delete('view');
+    if (v === 'viewer' && modoStand) url.searchParams.set('modo', 'stand');
+    else url.searchParams.delete('modo');
     url.hash = '';
     window.history.replaceState(null, '', url);
+    setStand(modoStand);
     setView(v);
   }, []);
 
-  if (view === 'landing') return <LandingPage onAbrirVisor={() => ir('viewer')} />;
+  if (view === 'landing') return <LandingPage onAbrirVisor={(modoStand) => ir('viewer', modoStand)} />;
   return (
     <Suspense fallback={<div className="app" />}>
-      <Visor onVolver={() => ir('landing')} />
+      <Visor stand={stand} onVolver={() => ir('landing')} />
     </Suspense>
   );
 }
