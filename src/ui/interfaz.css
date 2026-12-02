@@ -116,3 +116,7 @@
 .mm-norte { font-size: 4.6px; fill: #fff; font-weight: 500; }
 .minimapa-fondo { position: fixed; inset: 0; z-index: 60; background: rgba(4,14,30,.6); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
 .minimapa-fondo .minimapa-grande { width: min(1150px, 94vw); cursor: zoom-out; box-shadow: 0 18px 60px rgba(4,14,30,.5); border: 1px solid rgba(255,255,255,.14); border-radius: 16px; }
+
+.barra-izq { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.barra-izq .volver { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 900px) { .barra-izq .volver { padding: 8px 12px; } }

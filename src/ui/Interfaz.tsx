@@ -122,7 +122,7 @@ function TarjetaHotspot() {
 }
 
 /** Interfaz HTML superpuesta (web y tablet). */
-export function Interfaz() {
+export function Interfaz({ onVolver }: { onVolver?: () => void }) {
   const s = useEscena();
   const [vrDisponible, setVrDisponible] = useState(false);
   const [arDisponible, setArDisponible] = useState(false);
@@ -179,9 +179,12 @@ export function Interfaz() {
       <Cargando />
 
       <header className="barra">
-        <div className="titulo">
-          <span className="titulo-pral">{C.hud.titulo} <i>·</i> {C.hud.lugar}</span>
-          <span className="titulo-firma">{C.hud.firma} <i>|</i> {C.hud.autora}</span>
+        <div className="barra-izq">
+          {onVolver && <button className="pildora volver" onClick={onVolver} title="Volver a la presentación de la propuesta">← Propuesta</button>}
+          <div className="titulo">
+            <span className="titulo-pral">{C.hud.titulo} <i>·</i> {C.hud.lugar}</span>
+            <span className="titulo-firma">{C.hud.firma} <i>|</i> {C.hud.autora}</span>
+          </div>
         </div>
         <div className="acciones">
           <div className="segmentado" role="tablist" aria-label="Estado">
