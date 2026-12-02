@@ -1,21 +1,22 @@
 import * as THREE from 'three';
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { MEDIO_LARGO, T } from '../../config/trazado';
+import { MEDIO_LARGO, Z_CARRIL_CENTRAL, Z_CARRIL_SUR } from '../../config/trazado';
 import { Auto, Colectivo } from './Elementos';
 
 interface Vehiculo { z: number; dir: 1 | -1; v: number; x0: number; tipo: 'auto' | 'bus'; pintura: number }
 
-const C = T.anchoCarril;
+const ZC = Z_CARRIL_CENTRAL, ZS = Z_CARRIL_SUR;
+/** Tránsito particular en los 2 carriles generales (central y sur); misma velocidad por carril para no superponerse. */
 const VEHICULOS: Vehiculo[] = [
-  { z: -C / 2, dir: -1, v: 11, x0: 0, tipo: 'auto', pintura: 0 },
-  { z: -C / 2, dir: -1, v: 11, x0: 70, tipo: 'auto', pintura: 3 },
-  { z: -C / 2, dir: -1, v: 11, x0: 150, tipo: 'auto', pintura: 1 },
-  { z: 1.5 * C, dir: -1, v: 8, x0: 30, tipo: 'bus', pintura: 0 },
-  { z: 1.5 * C, dir: -1, v: 9, x0: 120, tipo: 'auto', pintura: 4 },
-  { z: C / 2, dir: -1, v: 10, x0: 10, tipo: 'auto', pintura: 2 },
-  { z: C / 2, dir: -1, v: 10, x0: 85, tipo: 'auto', pintura: 5 },
-  { z: C / 2, dir: -1, v: 10, x0: 160, tipo: 'auto', pintura: 1 },
+  { z: ZC, dir: -1, v: 11, x0: 0, tipo: 'auto', pintura: 0 },
+  { z: ZC, dir: -1, v: 11, x0: 70, tipo: 'auto', pintura: 3 },
+  { z: ZC, dir: -1, v: 11, x0: 150, tipo: 'auto', pintura: 1 },
+  { z: ZC, dir: -1, v: 11, x0: 245, tipo: 'bus', pintura: 0 },
+  { z: ZS, dir: -1, v: 9, x0: 120, tipo: 'auto', pintura: 4 },
+  { z: ZS, dir: -1, v: 9, x0: 10, tipo: 'auto', pintura: 2 },
+  { z: ZS, dir: -1, v: 9, x0: 50, tipo: 'auto', pintura: 5 },
+  { z: ZS, dir: -1, v: 9, x0: 190, tipo: 'auto', pintura: 1 },
 ];
 
 /** Tránsito general que circula en ambos estados. */

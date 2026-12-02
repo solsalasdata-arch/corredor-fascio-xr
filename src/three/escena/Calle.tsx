@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { T, MEDIO_LARGO, CALLES, bordes, tramos, sobreCalle, NOMBRE_AVENIDA } from '../../config/trazado';
+import { T, MEDIO_LARGO, CALLES, bordes, tramos, sobreCalle, NOMBRE_AVENIDA, LINEA_BUS, LINEA_GENERAL, Z_CARRIL_CENTRAL, Z_CARRIL_SUR } from '../../config/trazado';
 import { restarHuecos } from '../util/piezas';
 import { PLAZA_ASCENSOR } from './AscensorUrbano';
 import { planoMundo } from '../util/geometria';
@@ -199,14 +199,14 @@ export function Calle() {
         </group>
       ))}
 
-      {/* Demarcación de sentido único Este → Oeste: línea discontinua central + flechas */}
-      <LineaVial z={0} m={m.pinturaBlanca} />
-      <LineaVial z={-T.anchoCarril} m={m.pinturaBlanca} ancho={0.08} />
-      {[-100, -45, 40, 80, 150].flatMap((x) => [-4.95, -1.65, 1.65].map((z) => <Flecha key={x + '_' + z} x={x} z={z} m={m.pinturaBlanca} />))}
+      {/* Sentido único Este → Oeste en 3 carriles: 2 líneas blancas discontinuas + flechas en cada carril */}
+      <LineaVial z={LINEA_GENERAL} m={m.pinturaBlanca} />
+      <LineaVial z={LINEA_BUS} m={m.pinturaBlanca} />
+      {[-100, -45, 40, 80, 150].flatMap((x) => [(LINEA_BUS - T.cordonPropuesta) / 2, Z_CARRIL_CENTRAL, Z_CARRIL_SUR].map((z) => <Flecha key={x + '_' + z} x={x} z={z} m={m.pinturaBlanca} />))}
 
       {/* Nombres de calle pintados sobre el asfalto */}
-      {[-123, -72, 62, 135].map((x) => <NombreVial key={x} texto={propuestaConfig.calles.avenida} x={x} z={T.anchoCarril / 2} />)}
-      {CALLES.map((c) => <NombreVial key={'nv' + c.id} texto={c.nombre} x={c.x} z={H + 12} giro={Math.PI / 2} alto={1.3} />)}
+      {[-123, -72, 62, 135].map((x) => <NombreVial key={x} texto={NOMBRE_AVENIDA} x={x} z={Z_CARRIL_SUR} alto={2.3} />)}
+      {CALLES.map((c) => <NombreVial key={'nv' + c.id} texto={c.nombre} x={c.x} z={H + 12} giro={Math.PI / 2} alto={2.4} />)}
 
       {/* Semáforos en Gral. Lamadrid y Av. Senador Pérez (Fascio corre de Este a Oeste) */}
       {CALLES.filter((c) => c.id !== 'balcarce').map((c) => (

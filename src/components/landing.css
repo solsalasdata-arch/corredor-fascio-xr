@@ -43,6 +43,7 @@
 .lp-metricas b { display: block; font: 500 clamp(18px, 2vw, 24px)/1.2 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
 .lp-metricas span { font-size: 13px; opacity: .72; }
 
+.lp-cuatro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 40px; }
 .lp-dos { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 56px); margin-bottom: 40px; }
 .lp-dos article p { margin: 0; opacity: .86; }
 #proyecto .lp-dos article { padding-top: 22px; border-top: 1px solid rgba(11,37,69,.2); }
@@ -101,7 +102,7 @@
 
 @media (max-width: 860px) {
   .lp-anclas { display: none; }
-  .lp-dos, .lp-calc, .lp-etapas { grid-template-columns: 1fr; }
+  .lp-dos, .lp-calc, .lp-etapas, .lp-cuatro { grid-template-columns: 1fr; }
   .lp-metricas { grid-template-columns: 1fr 1fr; }
   .lp-bajada { padding-right: 0; }
   .lp-resumen { position: static; }

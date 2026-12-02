@@ -75,5 +75,16 @@ export function sobreCalle(x0: number, x1: number, lado: 'sur' | 'norte' = 'sur'
   return CALLES.some((c) => (lado === 'sur' || c.cruza) && x1 > bordes(c)[0] - margen && x0 < bordes(c)[1] + margen);
 }
 
+/**
+ * Sección vial: 3 carriles de sentido único Este → Oeste.
+ * Carril 3 (norte, Z < LINEA_BUS): exclusivo de transporte público en la propuesta.
+ * Carril 2 (central) entre LINEA_BUS y LINEA_GENERAL; carril 1 (sur, sobrepaso) entre LINEA_GENERAL y el cordón sur.
+ */
+export const LINEA_BUS = -TRAZADO.anchoCarril;
+export const LINEA_GENERAL = (TRAZADO.cordonPropuesta - TRAZADO.anchoCarril) / 2;
+/** Ejes de los carriles generales (centro y sur), para flechas y tránsito. */
+export const Z_CARRIL_CENTRAL = (LINEA_BUS + LINEA_GENERAL) / 2;
+export const Z_CARRIL_SUR = (LINEA_GENERAL + TRAZADO.cordonPropuesta) / 2;
+
 /** Carril de colectivos sobre el cordón NORTE (Z negativo). */
 export const Z_CARRIL_BUS = -(TRAZADO.cordonPropuesta - TRAZADO.anchoCarril / 2 - 0.1);

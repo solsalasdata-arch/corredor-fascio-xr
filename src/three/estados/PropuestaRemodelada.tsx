@@ -53,13 +53,12 @@ export function PropuestaRemodelada() {
         )}
 
         {/* Demarcación nueva */}
-        <LineaVial z={T.anchoCarril} m={m.pinturaBlanca} />
         {mod.darsenaExclusivaColectivos && <LineaVial z={-T.anchoCarril} m={m.pinturaBlanca} ancho={0.22} trazo={1000} hueco={0} />}
         {/* Sendas peatonales en las 3 esquinas: Senador Pérez, Lamadrid (hacia el Ascensor Urbano) y Balcarce */}
         {CRUCES_FASCIO.map((c) => (
           <group key={c.calle}>
             <Cebra x0={c.x0} x1={c.x1} z0={c.calle === 'lamadrid' ? -H : -C} z1={C} m={m.pinturaBlanca} />
-            <Caja p={[c.x1 + 0.5, 0.005, -T.anchoCarril / 2]} s={[0.4, 0.01, T.anchoCarril * 2 - 0.2]} m={m.pinturaBlanca} sombra={false} />
+            <Caja p={[c.x1 + 0.5, 0.005, (C - T.anchoCarril) / 2]} s={[0.4, 0.01, C + T.anchoCarril - 0.2]} m={m.pinturaBlanca} sombra={false} />
           </group>
         ))}
         {CALLES.map((c) => (

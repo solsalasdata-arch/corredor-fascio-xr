@@ -127,3 +127,4 @@
 .corte-etq { position: absolute; top: 50%; margin-top: 34px; padding: 4px 10px; border-radius: 999px; background: var(--vidrio); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: var(--borde); font-size: 11px; letter-spacing: .14em; white-space: nowrap; color: #fff; }
 .corte-etq.izq { right: 10px; }
 .corte-etq.der { left: 10px; }
+.mm-bus { font-size: 3.4px; fill: #ffd9cf; font-weight: 600; letter-spacing: .12em; }

@@ -3,7 +3,7 @@ import { CRUCES_FASCIO, SENDA_TRANSVERSAL } from '../modulos/Accesibilidad';
 import { GrupoContext, materiales } from '../util/materiales';
 import { useEscena } from '../../store/useEscena';
 import { Auto, Arbol, Bloque, Caja, Cartel, Luminaria, Persona } from '../escena/Elementos';
-import { Cebra, CebraX, LineaVial, TRAMOS_X } from '../escena/Calle';
+import { Cebra, CebraX, TRAMOS_X } from '../escena/Calle';
 import { BusEnParada } from './BusEnParada';
 
 /** Refugios existentes (~944 antes de Lamadrid y ~1026 pasando Lamadrid): son los que la propuesta transforma. */
@@ -29,8 +29,6 @@ export function EstadoActual() {
           </group>
         ))}
         {/* Demarcación gastada */}
-        <LineaVial z={T.anchoCarril} m={m.pinturaGastada} />
-        <LineaVial z={2 * T.anchoCarril} m={m.pinturaGastada} ancho={0.1} trazo={1.2} hueco={4} />
         {CRUCES_FASCIO.map((c) => <Cebra key={c.calle} x0={c.x0} x1={c.x1} z0={-H} z1={H} m={m.pinturaGastada} />)}
         {CALLES.map((c) => <CebraX key={c.id} x0={bordes(c)[0]} x1={bordes(c)[1]} z0={SENDA_TRANSVERSAL.z0} z1={SENDA_TRANSVERSAL.z1} m={m.pinturaGastada} />)}
         {/* Bacheos */}

@@ -3,9 +3,34 @@ import './landing.css';
 
 /** Precios de referencia (editables). */
 const VISORES = {
-  q3s: { nombre: 'Meta Quest 3S (128 GB)', usd: 350, ars: 920_000 },
-  q3: { nombre: 'Meta Quest 3 (512 GB)', usd: 600, ars: 1_490_000 },
+  q2: {
+    nombre: 'Meta Quest 2 (128 GB)', marca: 'Meta', nivel: 'Nivel Económico / Entrada', usd: 250, ars: 650_000,
+    lentes: 'Fresnel', resolucion: '1.832 × 1.920 px', chip: 'Snapdragon XR2 Gen 1', mixta: 'VR inmersivo (Passthrough monocromo)',
+    uso: 'Recorrer el modelo 3D con presupuesto ajustado',
+    texto: 'Ideal para recorrer el modelo 3D con presupuesto ajustado.',
+  },
+  q3s: {
+    nombre: 'Meta Quest 3S (128 GB)', marca: 'Meta', nivel: 'Viable · Recomendado para Flota de Pasajeros', usd: 350, ars: 920_000,
+    lentes: 'Fresnel', resolucion: '1.832 × 1.920 px', chip: 'Snapdragon XR2 Gen 2', mixta: 'Passthrough RGB a todo color + Hand Tracking · ~2,5 hs batería',
+    uso: 'Flota de atención a pasajeros',
+    texto: 'La mejor relación costo-beneficio para comprar varias unidades y que los pasajeros vean el refugio en Realidad Mixta sobre la vereda real de Av. Fascio.',
+  },
+  pico: {
+    nombre: 'PICO 4 Ultra (ByteDance · 256 GB)', marca: 'PICO (ByteDance)', nivel: 'Alternativa Corporativa de Alta Nitidez', usd: 550, ars: 1_380_000,
+    lentes: 'Pancake', resolucion: '2.160 × 2.160 px', chip: 'Snapdragon XR2 Gen 2', mixta: 'Doble cámara Passthrough 32 MP a todo color',
+    uso: 'Equipos técnicos y corporativos',
+    texto: 'Diseño ultraligero y balanceado, con la batería en la parte trasera.',
+  },
+  q3: {
+    nombre: 'Meta Quest 3 (512 GB)', marca: 'Meta', nivel: 'Nivel Pro / Institucional · Autoridades y Prensa', usd: 600, ars: 1_490_000,
+    lentes: 'Pancake · 110° FOV', resolucion: '2.064 × 2.208 px', chip: 'Snapdragon XR2 Gen 2', mixta: 'Passthrough RGB + sensor de profundidad 3D',
+    uso: 'Autoridades, prensa y arquitectos',
+    texto: 'Máxima nitidez para revisar detalles constructivos y para las demostraciones a autoridades y prensa.',
+  },
 };
+type ClaveVisor = keyof typeof VISORES;
+const CLAVES_VISOR = Object.keys(VISORES) as ClaveVisor[];
+const PRESET: Record<ClaveVisor, number> = { q2: 0, q3s: 3, pico: 0, q3: 1 };
 const KIT = {
   fundas: { nombre: 'Fundas faciales de silicona lavables', detalle: 'por visor', usd: 25, ars: 35_000, porVisor: true },
   correas: { nombre: 'Correas rígidas con batería externa 10.000 mAh', detalle: 'por visor · jornadas de 5–6 hs', usd: 65, ars: 95_000, porVisor: true },
@@ -27,11 +52,10 @@ function Contador({ etiqueta, valor, onChange }: { etiqueta: string; valor: numb
 }
 
 function Calculadora() {
-  const [q3s, setQ3s] = useState(3);
-  const [q3, setQ3] = useState(1);
+  const [cant, setCant] = useState<Record<ClaveVisor, number>>(PRESET);
   const [kit, setKit] = useState<Record<ClaveKit, boolean>>({ fundas: false, correas: false, router: false });
-  const visores = q3s + q3;
-  const subV = { usd: q3s * VISORES.q3s.usd + q3 * VISORES.q3.usd, ars: q3s * VISORES.q3s.ars + q3 * VISORES.q3.ars };
+  const visores = CLAVES_VISOR.reduce((t, k) => t + cant[k], 0);
+  const subV = CLAVES_VISOR.reduce((t, k) => ({ usd: t.usd + cant[k] * VISORES[k].usd, ars: t.ars + cant[k] * VISORES[k].ars }), { usd: 0, ars: 0 });
   const subA = (Object.keys(KIT) as ClaveKit[]).reduce(
     (t, k) => {
       if (!kit[k]) return t;
@@ -40,18 +64,18 @@ function Calculadora() {
     },
     { usd: 0, ars: 0 },
   );
-  const preset = () => { setQ3s(3); setQ3(1); setKit({ fundas: true, correas: true, router: true }); };
+  const preset = () => { setCant(PRESET); setKit({ fundas: true, correas: true, router: true }); };
 
   return (
     <div className="lp-calc">
       <div className="lp-calc-controles">
-        {([['q3s', q3s, setQ3s], ['q3', q3, setQ3]] as const).map(([k, v, set]) => (
+        {CLAVES_VISOR.map((k) => (
           <div className="lp-calc-fila" key={k}>
             <div>
               <strong>{VISORES[k].nombre}</strong>
               <span className="lp-mono">{usd(VISORES[k].usd)} / {ars(VISORES[k].ars)} por unidad</span>
             </div>
-            <Contador etiqueta={VISORES[k].nombre} valor={v} onChange={set} />
+            <Contador etiqueta={VISORES[k].nombre} valor={cant[k]} onChange={(n) => setCant({ ...cant, [k]: n })} />
           </div>
         ))}
         <p className="lp-etiqueta">Kit Operativo de Calle</p>
@@ -94,7 +118,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: () => void }) {
         <a className="lp-marca" href="#inicio">CORREDOR AV. FASCIO · XR</a>
         <div className="lp-anclas">
           <a href="#proyecto">Proyecto</a>
-          <a href="#visores">Visores Meta</a>
+          <a href="#visores">Visores VR/AR</a>
           <a href="#calculadora">Calculadora</a>
           <a href="#propuesta">Propuesta</a>
         </div>
@@ -149,36 +173,32 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: () => void }) {
 
       <section className="lp-sec lp-oscura" id="visores">
         <p className="lp-etiqueta">Comparativa de visores</p>
-        <h2>Meta Quest: autónomos, <em>sin PC ni cables</em>.</h2>
+        <h2>Visores standalone: <em>sin PC ni cables</em>.</h2>
         <p className="lp-bajada">
-          Los visores Meta Quest con chip Snapdragon XR2 Gen 2 procesan la escena en el propio casco: no necesitan computadora
-          ni cables, y sus cámaras permiten Realidad Mixta (<i>Passthrough</i> a color) para usarlos en la vía pública.
+          Cuatro visores autónomos, del más económico al más profesional: procesan la escena en el propio casco, sin computadora
+          ni cables. Los modelos con <i>Passthrough</i> a color permiten Realidad Mixta en la vía pública.
         </p>
-        <div className="lp-dos lp-tarjetas">
-          <article className="lp-tarjeta">
-            <p className="lp-etiqueta">Flota de Atención a Pasajeros</p>
-            <h3>Meta Quest 3S <small>128 GB</small></h3>
-            <p>Ideal para adquirir en cantidad para la estación de Av. Fascio.</p>
-            <p className="lp-precio"><b>$350 USD</b> / <b>$920.000 ARS</b> <span>por unidad · precio de referencia</span></p>
-          </article>
-          <article className="lp-tarjeta lp-destacada">
-            <p className="lp-etiqueta">Visor Principal · Autoridades, Prensa y Arquitectos</p>
-            <h3>Meta Quest 3 <small>512 GB</small></h3>
-            <p>Máxima nitidez para revisar detalles constructivos y para las demostraciones a autoridades y prensa.</p>
-            <p className="lp-precio"><b>$600 USD</b> / <b>$1.490.000 ARS</b> <span>por unidad · precio de referencia</span></p>
-          </article>
+        <div className="lp-cuatro lp-tarjetas">
+          {CLAVES_VISOR.map((k) => (
+            <article key={k} className={`lp-tarjeta ${k === 'q3s' ? 'lp-destacada' : ''}`}>
+              <p className="lp-etiqueta">{VISORES[k].nivel}</p>
+              <h3>{VISORES[k].nombre.replace(/ \(.*\)$/, '')} <small>{VISORES[k].nombre.match(/\((.*)\)$/)?.[1]}</small></h3>
+              <p>{VISORES[k].texto}</p>
+              <p className="lp-precio"><b>{usd(VISORES[k].usd)}</b> / <b>{ars(VISORES[k].ars)}</b> <span>por unidad · precio de referencia</span></p>
+            </article>
+          ))}
         </div>
         <div className="lp-tabla-scroll">
           <table className="lp-tabla">
-            <thead><tr><th></th><th>Meta Quest 3S (128 GB)</th><th>Meta Quest 3 (512 GB)</th></tr></thead>
+            <thead><tr><th></th>{CLAVES_VISOR.map((k) => <th key={k}>{VISORES[k].nombre}</th>)}</tr></thead>
             <tbody>
-              <tr><th>Uso sugerido</th><td>Flota de atención a pasajeros</td><td>Autoridades, prensa y arquitectos</td></tr>
-              <tr><th>Lentes</th><td>Fresnel</td><td>Pancake ultra-nítidas</td></tr>
-              <tr><th>Resolución por ojo</th><td className="lp-mono">1.832 × 1.920 px</td><td className="lp-mono">2.064 × 2.208 px</td></tr>
-              <tr><th>Campo visual</th><td className="lp-mono">96°</td><td className="lp-mono">110°</td></tr>
-              <tr><th>Realidad Mixta</th><td>Passthrough RGB a color + Hand Tracking</td><td>Passthrough RGB + sensor de profundidad 3D</td></tr>
-              <tr><th>Autonomía</th><td className="lp-mono">~2,5 hs</td><td className="lp-mono">~2,2 hs</td></tr>
-              <tr><th>Precio de referencia</th><td className="lp-mono">$350 USD / $920.000 ARS</td><td className="lp-mono">$600 USD / $1.490.000 ARS</td></tr>
+              {([
+                ['Marca', 'marca', false], ['Nivel', 'nivel', false], ['Uso sugerido', 'uso', false], ['Lentes', 'lentes', false], ['Resolución por ojo', 'resolucion', true],
+                ['Chip', 'chip', false], ['Realidad Mixta', 'mixta', false],
+              ] as const).map(([titulo, campo, mono]) => (
+                <tr key={campo}><th>{titulo}</th>{CLAVES_VISOR.map((k) => <td key={k} className={mono ? 'lp-mono' : undefined}>{VISORES[k][campo]}</td>)}</tr>
+              ))}
+              <tr><th>Precio de referencia</th>{CLAVES_VISOR.map((k) => <td key={k} className="lp-mono">{usd(VISORES[k].usd)} / {ars(VISORES[k].ars)}</td>)}</tr>
             </tbody>
           </table>
         </div>
