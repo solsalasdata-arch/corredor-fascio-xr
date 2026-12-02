@@ -10,7 +10,7 @@ export function Arbolado({ proporcionLapachos }: { proporcionLapachos: number })
   return (
     <group name="arbolado">
       {POSICIONES.map((x, i) => (
-        <Arbol key={x} position={[x, T.alturaCordon, T.cordonPropuesta + 1.1]} tipo={r() < proporcionLapachos ? 'lapacho' : 'verde'} escala={0.95 + r() * 0.2} semilla={20 + i} cazuela />
+        <Arbol key={x} position={[x, T.alturaCordon, -T.cordonPropuesta - 1.1]} tipo={r() < proporcionLapachos ? 'lapacho' : 'verde'} escala={0.95 + r() * 0.2} semilla={20 + i} cazuela />
       ))}
     </group>
   );

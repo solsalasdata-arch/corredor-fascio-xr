@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { propuestaConfig } from '../../config/propuestaConfig';
 import { T, CALLES, bordes, tramos, LAMADRID } from '../../config/trazado';
 import { aleatorio } from '../util/geometria';
+import { texHormigonPeinado, texLadrilloVisto, texPiedraBola } from '../util/texturas';
 import { useMat } from '../util/materiales';
 import { restarHuecos } from '../util/piezas';
 import { RAMPA, Rampa } from '../modulos/Accesibilidad';
@@ -44,19 +45,23 @@ function geoTalud(ancho: number, segX: number, ruido: number, semilla: number) {
   return g;
 }
 
+const tHormigonPeinado = texHormigonPeinado();
+const tPiedraBola = texPiedraBola();
+const tLadrilloVisto = texLadrilloVisto();
+
 function useMaterialesLocales() {
   return useMemo(
     () => ({
       grafito: new THREE.MeshStandardMaterial({ color: '#33363b', metalness: 0.35, roughness: 0.55 }),
       gris: new THREE.MeshStandardMaterial({ color: '#7f858c', metalness: 0.7, roughness: 0.4 }),
       terracota: new THREE.MeshStandardMaterial({ color: '#a4402c', roughness: 0.7 }),
-      hormigonClaro: new THREE.MeshStandardMaterial({ color: '#c9c5bd', roughness: 0.92 }),
-      piedra: new THREE.MeshStandardMaterial({ color: '#8b8478', roughness: 1 }),
-      ladrillo: new THREE.MeshStandardMaterial({ color: '#9a5236', roughness: 0.95 }),
+      hormigonClaro: new THREE.MeshStandardMaterial({ ...tHormigonPeinado, roughness: 0.9, bumpScale: 0.8 }),
+      piedra: new THREE.MeshStandardMaterial({ ...tPiedraBola, roughness: 0.95 }),
+      ladrillo: new THREE.MeshStandardMaterial({ ...tLadrilloVisto, roughness: 0.9 }),
+      tronco: new THREE.MeshStandardMaterial({ color: '#5a4636', roughness: 1 }),
       pasto: new THREE.MeshStandardMaterial({ color: '#5f7b3b', roughness: 1 }),
       bajo: new THREE.MeshStandardMaterial({ color: '#6d7d4a', roughness: 1 }),
       follajeOscuro: new THREE.MeshStandardMaterial({ color: '#3f5f2c', roughness: 0.95 }),
-      tronco: new THREE.MeshStandardMaterial({ color: '#5a4636', roughness: 1 }),
       led: new THREE.MeshStandardMaterial({ color: '#fff6e0', emissive: '#fff1d0', emissiveIntensity: 1.2 }),
     }),
     [],

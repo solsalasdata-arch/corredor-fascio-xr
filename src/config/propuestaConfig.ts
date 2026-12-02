@@ -123,12 +123,15 @@ export const propuestaConfig = {
   // ─────────────────────── 2. PALETA DE CAMPAÑA ───────────────────────
   // Valores de ejemplo: reemplazar por los colores oficiales de la campaña.
   paletaCampana: {
-    primario: '#0A6CC2', // botones principales, detalles del refugio
-    secundario: '#F4B400', // acentos, estado "propuesta" activo
-    acento: '#12B5A6', // hotspots de beneficios
-    oscuro: '#0E1A2B', // fondos de paneles
-    claro: '#F5F7FA', // textos sobre fondo oscuro
-    alerta: '#E5484D', // hotspots de problemas / botón de emergencia
+    // Paleta de campaña "ADRIANO · Una nueva ciudad" (afiche).
+    primario: '#008FD5', // azul principal: HUD, botones activos, señalética
+    secundario: '#D62828', // rojo acento: etiquetas de propuesta e indicadores clave
+    acento: '#0B2545', // azul marino profundo: fondos del HUD y de paneles 3D
+    oscuro: '#0B2545',
+    claro: '#FFFFFF', // blanco puro sobre fondos oscuros
+    alerta: '#D62828', // rojo de emergencia / problemas
+    profundo: '#0066B3', // azul profundo de apoyo
+    telegrafo: '#12B5A6', // turquesa: solo en la pantalla de arribos (frecuencia escolar)
   },
 
   // ─────────────────── 3. MÓDULOS 3D (true = visible) ───────────────────

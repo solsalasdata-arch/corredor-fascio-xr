@@ -2,20 +2,20 @@
 .ui button, .ui input, .ui label, .ui .panel, .ui .tarjeta, .ui .joystick { pointer-events: auto; }
 .ui button { font-family: inherit; cursor: pointer; }
 
-.cabecera { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); text-align: center; padding: 10px 26px 12px; background: linear-gradient(180deg, rgba(14,26,43,.88), rgba(14,26,43,.7)); border-radius: 14px; border-bottom: 3px solid var(--secundario); backdrop-filter: blur(8px); box-shadow: 0 8px 30px rgba(0,0,0,.3); max-width: min(720px, calc(100vw - 32px)); }
+.cabecera { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); text-align: center; padding: 10px 26px 12px; background: linear-gradient(180deg, rgba(11,37,69,.92), rgba(11,37,69,.78)); border-radius: 14px; border-bottom: 3px solid var(--secundario); backdrop-filter: blur(8px); box-shadow: 0 8px 30px rgba(0,0,0,.3); max-width: min(720px, calc(100vw - 32px)); }
 .cab-cand { font-weight: 800; font-size: 26px; letter-spacing: .5px; text-transform: uppercase; }
 .cab-esl { font-weight: 700; color: var(--secundario); font-size: 15px; margin-top: 2px; }
 .cab-proy { font-size: 11.5px; opacity: .75; margin-top: 3px; }
 
 .lateral { position: absolute; top: 120px; display: flex; flex-direction: column; gap: 10px; width: 230px; }
 .izquierda { left: 16px; } .derecha { right: 16px; }
-.panel { background: rgba(14,26,43,.86); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.panel { background: rgba(11,37,69,.86); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
 .panel-titulo { font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; opacity: .7; padding: 2px 4px 4px; background: none; border: 0; color: inherit; text-align: left; }
 .panel-titulo.plegable { opacity: .9; }
 .btn-modo, .btn-wp, .btn-chico { background: rgba(255,255,255,.06); color: var(--claro); border: 1px solid rgba(255,255,255,.1); border-radius: 9px; padding: 8px 10px; text-align: left; transition: background .15s, border-color .15s; }
 .btn-modo b { display: block; font-size: 13.5px; } .btn-modo small { font-size: 11px; opacity: .7; }
 .btn-modo:hover, .btn-wp:hover, .btn-chico:hover { background: rgba(255,255,255,.13); }
-.btn-modo.activo, .btn-chico.activo { background: var(--primario); border-color: var(--primario); }
+.btn-modo.activo, .btn-chico.activo { background: var(--primario); border-color: #fff; }
 .btn-wp { font-size: 12.5px; font-weight: 600; }
 .btn-wp.activo { border-color: var(--secundario); }
 .fila { display: flex; gap: 6px; } .fila .btn-chico { flex: 1; text-align: center; font-weight: 600; font-size: 12.5px; }
@@ -50,7 +50,7 @@
 
 .btn-menu { display: none; position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 10px; border: 0; background: rgba(14,26,43,.9); color: var(--claro); font-size: 22px; z-index: 3; }
 
-.cargando { position: fixed; inset: 0; background: radial-gradient(circle at 50% 40%, #16304f, #0b1422); display: grid; place-items: center; z-index: 10; pointer-events: auto; }
+.cargando { position: fixed; inset: 0; background: radial-gradient(circle at 50% 40%, #123a66, #07172e); display: grid; place-items: center; z-index: 10; pointer-events: auto; }
 .cargando-caja { text-align: center; width: min(420px, 86vw); }
 .cargando-cand { font-size: 32px; font-weight: 800; text-transform: uppercase; }
 .cargando-titulo { opacity: .8; margin: 6px 0 20px; }

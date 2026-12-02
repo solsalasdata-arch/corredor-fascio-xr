@@ -79,6 +79,22 @@ export function EstadoActual() {
           <Auto key={x} position={[x, 0, 7.8]} pintura={i} />
         ))}
 
+        {/* Refugios metálicos curvos existentes (vereda norte, 940 antes de Lamadrid y 1036 hacia Senador Pérez) */}
+        {[-35, -80].map((x, i) => (
+          <group key={i} position={[x, hc, -9.4]}>
+            {[-2.3, 2.3].map((dx) => (
+              <mesh key={dx} position={[dx, 1.35, 0]} material={m.aceroOscuro} castShadow>
+                <cylinderGeometry args={[0.045, 0.045, 2.7, 8]} />
+              </mesh>
+            ))}
+            <mesh position={[0, 2.6, 0]} rotation={[0, 0, Math.PI / 2]} material={m.aceroOscuro} castShadow>
+              <cylinderGeometry args={[1.05, 1.05, 4.9, 16, 1, true, 0, Math.PI]} />
+            </mesh>
+            <Caja p={[0, 0.45, -0.55]} s={[2.0, 0.06, 0.35]} m={m.aceroOxidado} />
+            <Caja p={[0, 0.2, -0.55]} s={[0.05, 0.4, 0.3]} m={m.aceroOxidado} />
+            <Cartel texto="PARADA" ancho={0.42} alto={0.22} position={[0, 2.15, 0.02]} fondo="#1d5a8a" />
+          </group>
+        ))}
         {/* Colectivo detenido en el carril general con un auto trabado detrás */}
         <BusEnParada autoDetras />
       </group>

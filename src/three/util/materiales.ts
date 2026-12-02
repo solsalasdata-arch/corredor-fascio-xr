@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react';
 import { propuestaConfig } from '../../config/propuestaConfig';
 import type { Horario } from '../../store/useEscena';
 import {
-  texAsfalto, texFollaje, texHormigon, texMadera, texPanelSolar, texPodotactil, texVeredaNueva, texVeredaVieja,
+  texAsfalto, texFollaje, texHormigon, texHormigonPeinado, texLadrilloVisto, texMadera, texPanelSolar, texPiedraBola, texPodotactil, texVeredaNueva, texVeredaVieja,
 } from './texturas';
 
 /**
@@ -22,6 +22,9 @@ function crearTexturas() {
     asfaltoBus: texAsfalto(true),
     hormigon: texHormigon(),
     hormigonOscuro: texHormigon(120),
+    hormigonPeinado: texHormigonPeinado(),
+    piedraBola: texPiedraBola(),
+    ladrilloVisto: texLadrilloVisto(),
     veredaVieja: texVeredaVieja(),
     veredaNueva: texVeredaNueva(),
     podoGuia: texPodotactil('guia'),
@@ -37,8 +40,8 @@ const tex = () => (texCache ??= crearTexturas());
 function crearSet() {
   const t = tex();
   return {
-    asfalto: std({ ...t.asfalto, roughness: 0.92, bumpScale: 1.2, color: '#ffffff' }),
-    asfaltoBus: std({ ...t.asfaltoBus, roughness: 0.85, bumpScale: 1 }),
+    asfalto: std({ ...t.asfalto, roughness: 0.95, bumpScale: 2.0, color: '#ffffff' }),
+    asfaltoBus: std({ ...t.asfaltoBus, roughness: 0.95, bumpScale: 2.0 }),
     hormigon: std({ ...t.hormigon, roughness: 0.85 }),
     hormigonOscuro: std({ ...t.hormigonOscuro, roughness: 0.9 }),
     veredaVieja: std({ ...t.veredaVieja, roughness: 0.95, bumpScale: 1.5 }),

@@ -154,10 +154,9 @@ export function Calle() {
         </group>
       ))}
 
-      {/* Demarcación de sentido único Este → Oeste */}
+      {/* Demarcación de sentido único Este → Oeste: línea discontinua central + flechas */}
       <LineaVial z={0} m={m.pinturaBlanca} />
-      <LineaVial z={-T.anchoCarril} m={m.pinturaBlanca} />
-      <LineaVial z={-2 * T.anchoCarril} m={m.pinturaBlanca} ancho={0.1} trazo={1000} hueco={0} />
+      <LineaVial z={-T.anchoCarril} m={m.pinturaBlanca} ancho={0.08} />
       {[-100, -45, 40, 80, 150].flatMap((x) => [-4.95, -1.65, 1.65].map((z) => <Flecha key={x + '_' + z} x={x} z={z} m={m.pinturaBlanca} />))}
 
       {/* Luminarias de sodio existentes en la vereda norte */}

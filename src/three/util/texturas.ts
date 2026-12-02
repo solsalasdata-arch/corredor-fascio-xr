@@ -224,3 +224,89 @@ export function texTextoVial(texto: string, color = '#f4f1e8') {
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   return t;
 }
+
+/** Explanada de hormigón peinado (la del Ascensor Urbano). */
+export function texHormigonPeinado() {
+  const color = lienzo(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#c6c2ba';
+    ctx.fillRect(0, 0, w, h);
+    granos(ctx, w, h, 14000, 55, (r) => `rgba(${120 + r() * 80},${118 + r() * 78},${112 + r() * 72},0.4)`, 2);
+    ctx.strokeStyle = 'rgba(90,88,82,0.25)';
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i <= 8; i++) {
+      ctx.beginPath(); ctx.moveTo((i * w) / 8 + (aleatorio(i)() - 0.5) * 14, 0); ctx.lineTo((i * w) / 8, h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, (i * h) / 8); ctx.lineTo(w, (i * h) / 8 + (aleatorio(i + 9)() - 0.5) * 14); ctx.stroke();
+    }
+  });
+  const bump = lienzo(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = gris(150);
+    ctx.fillRect(0, 0, w, h);
+    granos(ctx, w, h, 5000, 56, (r) => gris(90 + r() * 120), 3);
+  });
+  return { map: textura(color), bumpMap: textura(bump, false) };
+}
+
+/** Murete de piedra bola rústica con juntas (textura = 2 m). */
+export function texPiedraBola() {
+  const color = lienzo(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#a89c8b';
+    ctx.fillRect(0, 0, w, h);
+    const r = aleatorio(63);
+    for (let y = 0; y < 8; y++)
+      for (let x = 0; x < 8; x++) {
+        const cx = x * 64 + 32 + (r() - 0.5) * 10, cy = y * 64 + 32;
+        const v = 140 + r() * 70;
+        ctx.fillStyle = `rgb(${v},${v * 0.93},${v * 0.82})`;
+        ctx.beginPath(); ctx.arc(cx, cy, 26 + r() * 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,250,240,0.15)';
+        ctx.beginPath(); ctx.arc(cx - 6, cy - 8, 10, 0, Math.PI * 2); ctx.fill();
+      }
+    granos(ctx, w, h, 12000, 65, (r) => gris(90 + r() * 90, 0.35), 2);
+  });
+  const bump = lienzo(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = gris(120);
+    ctx.fillRect(0, 0, w, h);
+    const r = aleatorio(66);
+    for (let y = 0; y < 8; y++)
+      for (let x = 0; x < 8; x++) {
+        const cx = x * 32 + 16, cy = y * 32 + 16;
+        const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 15);
+        g.addColorStop(0, gris(210));
+        g.addColorStop(1, gris(80));
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(cx, cy, 15, 0, Math.PI * 2); ctx.fill();
+      }
+    void r;
+  });
+  return { map: textura(color), bumpMap: textura(bump, false) };
+}
+
+/** Ladrillo visto con juntas (textura = 1 m). */
+export function texLadrilloVisto() {
+  const color = lienzo(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#8d6a52';
+    ctx.fillRect(0, 0, w, h);
+    const r = aleatorio(71);
+    const bh = h / 8, bw = w / 4;
+    for (let j = 0; j < 8; j++)
+      for (let i = -1; i < 5; i++) {
+        const off = j % 2 ? bw / 2 : 0;
+        const v = 130 + r() * 50;
+        ctx.fillStyle = `rgb(${v},${v * 0.62},${v * 0.48})`;
+        ctx.fillRect(i * bw + off + 3, j * bh + 3, bw - 6, bh - 6);
+      }
+    granos(ctx, w, h, 6000, 73, (r) => `rgba(60,35,25,${r() * 0.3})`, 2);
+  });
+  const bump = lienzo(128, 128, (ctx, w, h) => {
+    ctx.fillStyle = gris(90);
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = gris(200);
+    const bh = h / 8, bw = w / 4;
+    for (let j = 0; j < 8; j++)
+      for (let i = -1; i < 5; i++) {
+        const off = j % 2 ? bw / 2 : 0;
+        ctx.fillRect(i * bw + off + 3, j * bh + 3, bw - 6, bh - 6);
+      }
+  });
+  return { map: textura(color), bumpMap: textura(bump, false) };
+}
