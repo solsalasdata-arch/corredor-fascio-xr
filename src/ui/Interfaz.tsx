@@ -45,11 +45,11 @@ function Cargando() {
   return (
     <div className="cargando">
       <div className="cargando-caja">
-        <div className="cargando-cand">{C.encabezado.titulo}</div>
-        <div className="cargando-sub2">{C.encabezado.subtitulo}</div>
-        <div className="cargando-titulo">{C.tituloProyecto}</div>
+        <div className="cargando-sub2">{C.hud.firma}</div>
+        <div className="cargando-cand">{C.hud.titulo}</div>
+        <div className="cargando-titulo">{C.hud.lugar}</div>
         <div className="cargando-barra"><span style={{ width: `${Math.max(5, progress)}%` }} /></div>
-        <div className="cargando-sub">Cargando nodo Av. Fascio y Lamadrid… {Math.round(progress)}%</div>
+        <div className="cargando-sub">Cargando <span className="mono">{Math.round(progress)}%</span></div>
       </div>
     </div>
   );
@@ -92,9 +92,9 @@ function TarjetaHotspot() {
     const b = C.beneficios.find((x) => x.id === h.id);
     if (!b) return null;
     return (
-      <div className="tarjeta" style={{ '--tc': P.acento } as CSSProperties}>
+      <div className="tarjeta" style={{ '--tc': P.primario } as CSSProperties}>
         <button className="tarjeta-cerrar" onClick={() => set(null)} aria-label="Cerrar">×</button>
-        <div className="tarjeta-etiqueta">PROPUESTA · {C.candidato.toUpperCase()}</div>
+        <div className="tarjeta-etiqueta">Propuesta · {C.candidato}</div>
         <h3>{b.titulo}</h3>
         <p className="tarjeta-beneficio">{b.beneficio}</p>
         <ul>{b.detalles.map((d) => <li key={d}>{d}</li>)}</ul>
@@ -117,8 +117,8 @@ function TarjetaHotspot() {
 export function Interfaz() {
   const s = useEscena();
   const [vrDisponible, setVrDisponible] = useState(false);
-  const [panelModulos, setPanelModulos] = useState(false);
-  const [menuMovil, setMenuMovil] = useState(false);
+  const [mas, setMas] = useState(false);
+  const [planta, setPlanta] = useState(false);
 
   useEffect(() => {
     navigator.xr?.isSessionSupported('immersive-vr').then(setVrDisponible).catch(() => setVrDisponible(false));
@@ -138,15 +138,16 @@ export function Interfaz() {
     return () => window.removeEventListener('keydown', kd);
   }, []);
 
-  const estados: { id: Estado; texto: string; color: string }[] = [
-    { id: 'actual', texto: C.etiquetaEstadoActual, color: P.alerta },
-    { id: 'propuesta', texto: C.etiquetaPropuesta, color: P.secundario },
-    { id: 'comparar', texto: C.etiquetaComparador, color: P.acento },
+  const estados: { id: Estado; texto: string }[] = [
+    { id: 'actual', texto: 'Actual' },
+    { id: 'comparar', texto: 'Comparar' },
+    { id: 'propuesta', texto: 'Propuesta' },
   ];
+  const vars = { '--primario': P.primario, '--rojo': P.secundario, '--marino': P.oscuro, '--claro': P.claro } as CSSProperties;
 
   if (s.modoRender && !s.enXR) {
     return (
-      <div className="ui" style={{ '--primario': P.primario, '--secundario': P.secundario, '--oscuro': P.oscuro, '--claro': P.claro } as CSSProperties}>
+      <div className="ui" style={vars}>
         <Cargando />
         <div className="render-barra">
           {HORARIOS.filter((h) => h.id !== 'tarde').map((h) => (
@@ -161,92 +162,93 @@ export function Interfaz() {
 
   if (s.enXR) return <div className="aviso-xr">Sesión VR activa — quitate el casco para volver a la vista web.</div>;
 
-  const ayuda =
-    s.modoNav === 'peaton' ? 'Arrastrá para mirar · WASD / flechas para caminar · Shift corre'
-    : s.modoNav === 'orbital' ? 'Arrastrá para girar · Rueda / pinza para zoom · Clic derecho para desplazar'
-    : 'Recorrido automático: alterna solo entre el Antes y el Después';
-
   return (
-    <div className="ui" style={{ '--primario': P.primario, '--secundario': P.secundario, '--acento': P.acento, '--oscuro': P.oscuro, '--claro': P.claro, '--alerta': P.alerta } as CSSProperties}>
+    <div className="ui" style={vars}>
       <Cargando />
-      <header className="cabecera">
-        <div className="cab-cand">{C.encabezado.titulo}</div>
-        <div className="cab-esl">{C.encabezado.subtitulo}</div>
-        <div className="cab-proy">{C.encabezado.detalle}</div>
+
+      <header className="barra">
+        <div className="titulo">
+          <span className="titulo-pral">{C.hud.titulo} <i>·</i> {C.hud.lugar}</span>
+          <span className="titulo-firma">{C.hud.firma} <i>|</i> {C.hud.autora}</span>
+        </div>
+        <div className="acciones">
+          <div className="segmentado" role="tablist" aria-label="Estado">
+            {estados.map((e) => (
+              <button key={e.id} role="tab" aria-selected={s.estado === e.id} className={s.estado === e.id ? 'activo' : ''} onClick={() => s.setEstado(e.id)}>{e.texto}</button>
+            ))}
+          </div>
+          <button className="pildora" onClick={() => s.setModoRender(true)} title="Ocultar la interfaz (tecla H)">Modo Render <kbd>H</kbd></button>
+          <button className="pildora" disabled={!vrDisponible} onClick={() => xrStore.enterVR()} title={vrDisponible ? 'Entrar en VR' : 'Abrí este link desde el navegador del Meta Quest'}>VR</button>
+        </div>
       </header>
 
-      <button className="btn-render" onClick={() => s.setModoRender(true)} title="Tecla H">Modo Render (Ocultar UI)</button>
-      <button className="btn-menu" onClick={() => setMenuMovil(!menuMovil)} aria-label="Menú">{menuMovil ? '×' : '☰'}</button>
-
-      <div className={`lateral izquierda ${menuMovil ? 'abierto' : ''}`}>
-        <div className="panel">
-          <div className="panel-titulo">Navegación</div>
-          {MODOS.map((m) => (
-            <button key={m.id} className={`btn-modo ${s.modoNav === m.id ? 'activo' : ''}`} onClick={() => s.setModoNav(m.id)}>
-              <b>{m.titulo}</b><small>{m.sub}</small>
-            </button>
+      {s.estado !== 'actual' && (
+        <div className="metricas">
+          {C.hud.metricas.map((m) => (
+            <div key={m.texto}><b className="mono">{m.valor}</b><span>{m.texto}</span></div>
           ))}
-          <button className={`btn-modo ${s.vistaTecnica ? 'activo' : ''}`} onClick={() => s.setVistaTecnica(!s.vistaTecnica)}>
-            <b>Vista técnica BIM</b><small>Wireframe por fase + cotas</small>
-          </button>
-          <div className="fila">
-            {HORARIOS.map((h) => (
-              <button key={h.id} className={`btn-chico ${s.horario === h.id ? 'activo' : ''}`} onClick={() => s.setHorario(h.id)}>{h.texto}</button>
-            ))}
-          </div>
-          <button className="btn-vr" disabled={!vrDisponible} onClick={() => xrStore.enterVR()} title={vrDisponible ? '' : 'Abrí este link desde el navegador del Meta Quest'}>
-            {vrDisponible ? 'Entrar en VR (Meta Quest)' : 'VR: abrir en Meta Quest'}
-          </button>
         </div>
-      </div>
+      )}
 
-      <div className={`lateral derecha ${menuMovil ? 'abierto' : ''}`}>
-        <div className="panel">
-          <div className="panel-titulo">Planta CAD (clic para ampliar)</div>
+      {planta && (
+        <aside className="planta">
+          <div className="micro">Planta CAD <button onClick={() => setPlanta(false)} aria-label="Cerrar planta">×</button></div>
           <Minimapa />
-        </div>
-        <div className="panel">
-          <div className="panel-titulo">Vistas rápidas</div>
-          {C.waypoints.map((w) => (
-            <button key={w.id} className={`btn-wp ${s.waypoint?.id === w.id ? 'activo' : ''}`} onClick={() => { s.irAWaypoint(w.id); setMenuMovil(false); }}>{w.titulo}</button>
-          ))}
-        </div>
-        {C.permitirEditarModulosEnVivo && (
-          <div className="panel">
-            <button className="panel-titulo plegable" onClick={() => setPanelModulos(!panelModulos)}>
-              Módulos de la propuesta {panelModulos ? '▾' : '▸'}
-            </button>
-            {panelModulos && (Object.keys(NOMBRES_MODULO) as ClaveModulo[]).map((k) => (
-              <label key={k} className="modulo">
-                <input type="checkbox" checked={s.modulos[k]} onChange={() => s.toggleModulo(k)} />
-                <span>{NOMBRES_MODULO[k]}</span>
-              </label>
+        </aside>
+      )}
+
+      {mas && (
+        <aside className="mas">
+          <div className="micro">Navegación</div>
+          <div className="mas-fila">
+            {MODOS.map((m) => (
+              <button key={m.id} className={s.modoNav === m.id ? 'activo' : ''} onClick={() => s.setModoNav(m.id)} title={m.sub}>{m.titulo}</button>
             ))}
           </div>
-        )}
-      </div>
+          <div className="mas-fila">
+            <button className={s.vistaTecnica ? 'activo' : ''} onClick={() => s.setVistaTecnica(!s.vistaTecnica)}>Vista técnica BIM</button>
+            <button className={s.horario === 'tarde' ? 'activo' : ''} onClick={() => s.setHorario(s.horario === 'tarde' ? 'dia' : 'tarde')}>Atardecer</button>
+          </div>
+          {C.permitirEditarModulosEnVivo && (
+            <>
+              <div className="micro">Módulos de la propuesta</div>
+              {(Object.keys(NOMBRES_MODULO) as ClaveModulo[]).map((k) => (
+                <label key={k} className="modulo">
+                  <input type="checkbox" checked={s.modulos[k]} onChange={() => s.toggleModulo(k)} />
+                  <span>{NOMBRES_MODULO[k]}</span>
+                </label>
+              ))}
+            </>
+          )}
+        </aside>
+      )}
 
-      <div className="inferior">
+      <div className="pie">
         {s.estado === 'comparar' && (
           <div className="comparador">
-            <span>ESTADO ACTUAL</span>
-            <input type="range" min={-18} max={18} step={0.1} value={-s.divisor} onChange={(e) => s.setDivisor(-Number(e.target.value))} />
-            <span>PROPUESTA</span>
+            <span>Actual</span>
+            <input type="range" min={-18} max={18} step={0.1} value={-s.divisor} onChange={(e) => s.setDivisor(-Number(e.target.value))} aria-label="Comparador Antes / Después" />
+            <span>Propuesta</span>
           </div>
         )}
-        <div className="conmutador" role="tablist">
-          {estados.map((e) => (
-            <button key={e.id} role="tab" aria-selected={s.estado === e.id} className={s.estado === e.id ? 'activo' : ''} style={{ '--c': e.color } as CSSProperties} onClick={() => s.setEstado(e.id)}>
-              {e.texto}
+        <nav className="dock">
+          {C.waypoints.map((w, i) => (
+            <button key={w.id} className={`vista ${s.waypoint?.id === w.id ? 'activo' : ''}`} onClick={() => s.irAWaypoint(w.id)} title={w.titulo}>
+              <em>{String(i + 1).padStart(2, '0')}</em><span>{w.corto}</span>
             </button>
           ))}
-        </div>
-        <div className="ayuda">{ayuda} · Tocá los puntos para ver cada mejora</div>
+          <i className="sep" />
+          <button className={planta ? 'activo' : ''} onClick={() => setPlanta(!planta)}>Planta CAD</button>
+          <div className="dia">
+            <button className={s.horario === 'dia' ? 'activo' : ''} onClick={() => s.setHorario('dia')}>Día</button>
+            <button className={s.horario === 'dorada' ? 'activo' : ''} onClick={() => s.setHorario('dorada')}>Hora dorada</button>
+          </div>
+          <button className={`puntos ${mas ? 'activo' : ''}`} onClick={() => setMas(!mas)} aria-label="Más opciones" title="Navegación y módulos">⋯</button>
+        </nav>
       </div>
 
       {s.modoNav === 'peaton' && <Joystick />}
       <TarjetaHotspot />
-      <footer className="autor">{C.autor}</footer>
     </div>
   );
 }

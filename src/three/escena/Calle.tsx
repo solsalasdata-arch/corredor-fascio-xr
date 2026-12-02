@@ -6,7 +6,7 @@ import { PLAZA_ASCENSOR } from './AscensorUrbano';
 import { planoMundo } from '../util/geometria';
 import { useMat } from '../util/materiales';
 import { propuestaConfig } from '../../config/propuestaConfig';
-import { Bloque, Cartel, Luminaria } from './Elementos';
+import { Bloque, Caja, Cartel, Luminaria } from './Elementos';
 
 /** Tramos de vereda a lo largo de la avenida, interrumpidos por la calle transversal. */
 export const TRAMOS_X: [number, number][] = tramos('sur');
@@ -117,6 +117,38 @@ function Flecha({ x, z, m }: { x: number; z: number; m: THREE.Material }) {
 }
 
 /** Elementos comunes a ambos estados: calzada de sentido único, vereda norte, calles transversales, estacionados. */
+const LUZ = {
+  roja: new THREE.MeshStandardMaterial({ color: '#ff3b30', emissive: '#ff2a1f', emissiveIntensity: 2.2 }),
+  apagada: new THREE.MeshStandardMaterial({ color: '#23201c', roughness: 0.6 }),
+  verde: new THREE.MeshStandardMaterial({ color: '#35d06a', emissive: '#22c05a', emissiveIntensity: 2.2 }),
+};
+
+/** Semáforo de columna con brazo. `giro` orienta las ópticas (0 = miran hacia +X, de donde viene el tránsito de Fascio). */
+function Semaforo({ x, z, giro = 0, brazo = 4.2, verde = false }: { x: number; z: number; giro?: number; brazo?: number; verde?: boolean }) {
+  const m = useMat();
+  const cabezal = (px: number, py: number) => (
+    <group position={[px, py, 0]}>
+      <Caja p={[0, 0, 0]} s={[0.26, 0.95, 0.3]} m={m.aceroOscuro} />
+      {[0.3, 0, -0.3].map((dy, i) => (
+        <mesh key={i} position={[0.14, dy, 0]} rotation={[0, 0, -Math.PI / 2]} material={i === 0 ? (verde ? LUZ.apagada : LUZ.roja) : i === 2 && verde ? LUZ.verde : LUZ.apagada}>
+          <cylinderGeometry args={[0.1, 0.1, 0.03, 16]} />
+        </mesh>
+      ))}
+    </group>
+  );
+  return (
+    <group position={[x, T.alturaCordon, z]} rotation={[0, giro, 0]}>
+      <mesh position={[0, 2.9, 0]} material={m.aceroOscuro} castShadow>
+        <cylinderGeometry args={[0.07, 0.09, 5.8, 10]} />
+      </mesh>
+      {brazo > 0 && <Caja p={[0, 5.7, brazo / 2]} s={[0.09, 0.09, brazo]} m={m.aceroOscuro} />}
+      {brazo > 0 && cabezal(0, 5.25)}
+      {brazo > 0 && <group position={[0, 0, brazo]}>{cabezal(0, 5.25)}</group>}
+      {cabezal(0, 2.7)}
+    </group>
+  );
+}
+
 export function Calle() {
   const m = useMat();
   const H = T.medioAnchoCalzada;
@@ -158,6 +190,14 @@ export function Calle() {
       <LineaVial z={0} m={m.pinturaBlanca} />
       <LineaVial z={-T.anchoCarril} m={m.pinturaBlanca} ancho={0.08} />
       {[-100, -45, 40, 80, 150].flatMap((x) => [-4.95, -1.65, 1.65].map((z) => <Flecha key={x + '_' + z} x={x} z={z} m={m.pinturaBlanca} />))}
+
+      {/* Semáforos en Gral. Lamadrid y Av. Senador Pérez (Fascio corre de Este a Oeste) */}
+      {CALLES.filter((c) => c.id !== 'balcarce').map((c) => (
+        <group key={'sem' + c.id}>
+          <Semaforo x={bordes(c)[1] + 3.6} z={-H - 0.45} />
+          <Semaforo x={bordes(c)[1] + 0.5} z={F - 0.5} giro={-Math.PI / 2} brazo={0} verde />
+        </group>
+      ))}
 
       {/* Luminarias de sodio existentes en la vereda norte */}
       {[-125, -85, -45, 12, 55, 95, 140].filter((x) => xLibre(x, 'norte', 1)).map((x) => (

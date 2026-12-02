@@ -35,19 +35,19 @@ export function Comparador() {
     <group ref={ref}>
       <mesh position={[0, 4, 0]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[26, 8]} />
-        <meshBasicMaterial color={P.secundario} transparent opacity={0.035} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial color={P.primario} transparent opacity={0.035} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
       </mesh>
       {/* Marco del plano de corte */}
       {[0.03, 8].map((y) => (
         <mesh key={y} position={[0, y, 0]}>
           <boxGeometry args={[0.06, 0.06, 26]} />
-          <meshBasicMaterial color={P.secundario} toneMapped={false} />
+          <meshBasicMaterial color={P.primario} toneMapped={false} />
         </mesh>
       ))}
       {[-13, 13].map((z) => (
         <mesh key={z} position={[0, 4, z]}>
           <boxGeometry args={[0.06, 8, 0.06]} />
-          <meshBasicMaterial color={P.secundario} toneMapped={false} />
+          <meshBasicMaterial color={P.primario} toneMapped={false} />
         </mesh>
       ))}
       <Billboard position={[5, 7.2, 6]}>

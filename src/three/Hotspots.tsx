@@ -54,7 +54,7 @@ function TarjetaVR({ h }: { h: HotspotActivo }) {
   const datos = h.tipo === 'beneficio'
     ? (() => { const b = propuestaConfig.beneficios.find((x) => x.id === h.id)!; return { titulo: b.titulo, texto: b.beneficio, pos: b.posicion }; })()
     : (() => { const p = propuestaConfig.problemasEstadoActual.find((x) => x.id === h.id)!; return { titulo: p.titulo, texto: p.descripcion, pos: p.posicion }; })();
-  const color = h.tipo === 'beneficio' ? P.acento : P.alerta;
+  const color = h.tipo === 'beneficio' ? P.primario : P.alerta;
   return (
     <Billboard position={[datos.pos[0], datos.pos[1] + 0.95, datos.pos[2]]}>
       <mesh onClick={(e) => { e.stopPropagation(); setHotspot(null); }} renderOrder={20}>
@@ -94,7 +94,7 @@ export function Hotspots() {
   return (
     <group name="hotspots">
       {muestraPropuesta(estado) && !vistaTecnica && visibles.map(({ b, n }) => (
-        <Hotspot key={b.id} posicion={b.posicion} color={P.acento} simbolo={String(n)}
+        <Hotspot key={b.id} posicion={b.posicion} color={P.primario} simbolo={String(n)}
           activo={hotspot?.id === b.id} onSelect={() => setHotspot({ tipo: 'beneficio', id: b.id })} />
       ))}
       {muestraActual(estado) && !vistaTecnica && propuestaConfig.problemasEstadoActual.map((p) => (

@@ -36,14 +36,14 @@ export function PanelVR() {
         <meshBasicMaterial color={P.oscuro} transparent opacity={0.9} toneMapped={false} />
       </mesh>
       <Text font={FUENTE_EXTRA} fontSize={0.026} color="#fff" anchorX="center" position={[0, 0.18, 0.002]}>{propuestaConfig.encabezado.titulo.toUpperCase()}</Text>
-      <Text font={FUENTE_BOLD} fontSize={0.014} color={P.secundario} anchorX="center" position={[0, 0.153, 0.002]}>{propuestaConfig.encabezado.subtitulo}</Text>
+      <Text font={FUENTE_BOLD} fontSize={0.014} color={P.primario} anchorX="center" position={[0, 0.153, 0.002]}>{propuestaConfig.encabezado.subtitulo}</Text>
       <Boton x={-0.235} y={0.09} w={0.22} texto={propuestaConfig.etiquetaEstadoActual} activo={s.estado === 'actual'} color={P.alerta} onClick={() => s.setEstado('actual')} />
-      <Boton x={0} y={0.09} w={0.24} texto="PROPUESTA REMODELADA" activo={s.estado === 'propuesta'} color={P.secundario} onClick={() => s.setEstado('propuesta')} />
-      <Boton x={0.235} y={0.09} w={0.22} texto={propuestaConfig.etiquetaComparador} activo={s.estado === 'comparar'} color={P.acento} onClick={() => s.setEstado('comparar')} />
+      <Boton x={0} y={0.09} w={0.24} texto="PROPUESTA REMODELADA" activo={s.estado === 'propuesta'} color={P.primario} onClick={() => s.setEstado('propuesta')} />
+      <Boton x={0.235} y={0.09} w={0.22} texto={propuestaConfig.etiquetaComparador} activo={s.estado === 'comparar'} color={P.primario} onClick={() => s.setEstado('comparar')} />
       {wps.map((w, i) => (
         <Boton key={w.id} x={-0.27 + i * 0.18} y={-0.005} w={0.17} h={0.08} texto={w.titulo} onClick={() => s.irAWaypoint(w.id)} />
       ))}
-      <Boton x={-0.18} y={-0.11} w={0.3} texto={s.modoNav === 'recorrido' ? 'DETENER RECORRIDO' : 'RECORRIDO AUTOMÁTICO'} activo={s.modoNav === 'recorrido'} color={P.secundario} onClick={() => s.setModoNav(s.modoNav === 'recorrido' ? 'peaton' : 'recorrido')} />
+      <Boton x={-0.18} y={-0.11} w={0.3} texto={s.modoNav === 'recorrido' ? 'DETENER RECORRIDO' : 'RECORRIDO AUTOMÁTICO'} activo={s.modoNav === 'recorrido'} color={P.primario} onClick={() => s.setModoNav(s.modoNav === 'recorrido' ? 'peaton' : 'recorrido')} />
       <Boton x={0.18} y={-0.11} w={0.3} texto={s.horario === 'dia' ? 'VER HORA DORADA' : s.horario === 'dorada' ? 'VER ATARDECER' : 'VER DE DÍA'} onClick={() => s.setHorario(s.horario === 'dia' ? 'dorada' : s.horario === 'dorada' ? 'tarde' : 'dia')} />
       <Text font={FUENTE_BOLD} fontSize={0.011} color="#9fb3c8" anchorX="center" position={[0, -0.18, 0.002]}>
         Joystick izq.: caminar · Joystick der.: girar · Gatillo: tocar puntos de información

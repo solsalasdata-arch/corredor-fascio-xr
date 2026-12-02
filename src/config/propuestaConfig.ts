@@ -69,6 +69,8 @@ export interface Problema {
 export interface Waypoint {
   id: string;
   titulo: string;
+  /** Nombre corto para el dock inferior del HUD. */
+  corto: string;
   /** Posición de cámara (en modo peatón se usa X/Z y altura de ojos). */
   posicion: Vec3;
   /** Punto al que mira la cámara. */
@@ -104,6 +106,20 @@ export const propuestaConfig = {
     titulo: 'Adriano Morone',
     subtitulo: 'Transporte Educativo y Remodelación Urbana',
     detalle: 'Av. Fascio entre Senador Pérez y Balcarce · Nodo Intermodal Ascensor Urbano 2 (Gral. Lamadrid) · San Salvador de Jujuy',
+  },
+  /**
+   * Barra superior del HUD (título editorial discreto).
+   * `metricas` son las cifras clave de la propuesta que se muestran con acento rojo.
+   */
+  hud: {
+    titulo: 'Corredor Av. Fascio',
+    lugar: 'Nodo Ascensor Urbano 2',
+    firma: 'Propuesta Adriano Morone',
+    autora: 'Lic. Sol Brenda Salas',
+    metricas: [
+      { valor: '18.0 m', texto: 'dársena exclusiva' },
+      { valor: '10 m', texto: 'al Ascensor Urbano' },
+    ],
   },
   candidato: 'Adriano Morone',
   eslogan: 'Transporte Educativo y Remodelación Urbana',
@@ -222,7 +238,7 @@ export const propuestaConfig = {
     {
       id: 'colectivo-carril-general',
       titulo: 'Colectivo detenido en el carril general',
-      descripcion: 'Por los autos estacionados el colectivo para en medio de la calle: se traba el tránsito y hay que bajar a la calzada.',
+      descripcion: 'Sin dársena demarcada el colectivo para sobre el carril general: se traba el tránsito y el ascenso no es accesible.',
       posicion: [6.5, 3.9, -4.9],
     },
     {
@@ -238,6 +254,7 @@ export const propuestaConfig = {
     {
       id: 'ascensor',
       titulo: '1. Vista Peatonal Tótem y Pasarela del Ascensor Urbano',
+      corto: 'Ascensor Urbano',
       posicion: [-11, 1.65, -4.2],
       objetivo: [-17.5, 3.4, -15.5],
       modoSugerido: 'peaton',
@@ -245,6 +262,7 @@ export const propuestaConfig = {
     {
       id: 'refugio',
       titulo: '2. Parada Inteligente y Dársena (Vereda Norte · Ascensor)',
+      corto: 'Nodo Educativo',
       posicion: [13, 1.7, -10.5],
       objetivo: [-4, 1.4, -7.5],
       modoSugerido: 'peaton',
@@ -252,6 +270,7 @@ export const propuestaConfig = {
     {
       id: 'corredor',
       titulo: '3. Corredor Senador Pérez – Lamadrid – Balcarce',
+      corto: 'Corredor Completo',
       posicion: [-178, 42, -52],
       objetivo: [-15, 0, 3],
       modoSugerido: 'orbital',
@@ -259,6 +278,7 @@ export const propuestaConfig = {
     {
       id: 'nodo',
       titulo: '4. Vista Aérea Isométrica del Nodo Intermodal',
+      corto: 'Vista Aérea',
       posicion: [30, 44, 44],
       objetivo: [-10, 0, -5],
       modoSugerido: 'orbital',

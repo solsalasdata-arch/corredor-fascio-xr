@@ -32,11 +32,20 @@ const gris = (v: number, a = 1) => `rgba(${v},${v},${v},${a})`;
 
 // ───────────────────────────── Asfalto ─────────────────────────────
 export function texAsfalto(rojizo = false) {
-  const base = rojizo ? '#7a3a33' : '#3b3c3f';
+  const base = rojizo ? '#7a3a33' : '#2E3238';
   const color = lienzo(512, 512, (ctx, w, h) => {
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, w, h);
-    granos(ctx, w, h, 26000, rojizo ? 7 : 3, (r) => (rojizo ? `rgba(${120 + r() * 60},${50 + r() * 30},${45 + r() * 25},0.55)` : gris(40 + r() * 70, 0.55)));
+    granos(ctx, w, h, 30000, rojizo ? 7 : 3, (r) => (rojizo ? `rgba(${120 + r() * 60},${50 + r() * 30},${45 + r() * 25},0.55)` : `rgba(${30 + r() * 70},${34 + r() * 70},${40 + r() * 72},0.5)`));
+    // huellas de rodadura: dos bandas apenas pulidas a lo largo del carril (eje X de la textura)
+    for (const y of [0.3, 0.7]) {
+      const g = ctx.createLinearGradient(0, (y - 0.11) * h, 0, (y + 0.11) * h);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(0.5, 'rgba(10,12,14,0.2)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, (y - 0.11) * h, w, 0.22 * h);
+    }
     const r = aleatorio(11);
     for (let i = 0; i < 6; i++) {
       ctx.fillStyle = gris(rojizo ? 0 : 20, 0.08);

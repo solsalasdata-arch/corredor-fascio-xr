@@ -2,8 +2,11 @@ import { T, CALLES, bordes, sobreCalle } from '../../config/trazado';
 import { CRUCES_FASCIO, SENDA_TRANSVERSAL } from '../modulos/Accesibilidad';
 import { GrupoContext, materiales } from '../util/materiales';
 import { Auto, Arbol, Bloque, Caja, Cartel, Luminaria, Persona } from '../escena/Elementos';
-import { Cebra, CebraX, LineaVial, TRAMOS_X, xLibre } from '../escena/Calle';
+import { Cebra, CebraX, LineaVial, TRAMOS_X } from '../escena/Calle';
 import { BusEnParada } from './BusEnParada';
+
+/** Refugios existentes (~944 antes de Lamadrid y ~1026 pasando Lamadrid): son los que la propuesta transforma. */
+const REFUGIOS_EXISTENTES = [T.paradaX + 1, T.paradaSecundariaX];
 
 /**
  * ESTADO ACTUAL: vereda angosta y gastada, parada mínima sin tecnología,
@@ -32,39 +35,14 @@ export function EstadoActual() {
           <Caja key={i} p={[x, 0.004, z]} s={[w, 0.008, d]} m={m.hormigonOscuro} sombra={false} />
         ))}
 
-        {/* Parada tradicional sobre la vereda norte (grupo girado 180°: mismo diseño, lado norte) */}
+        {/* Gente esperando en la parada existente (grupo girado 180°: lado norte) */}
         <group rotation={[0, Math.PI, 0]}>
-        <group position={[2.2, hc, 9.5]}>
-          <mesh position={[0, 1.4, 0]} material={m.aceroOxidado} castShadow>
-            <cylinderGeometry args={[0.035, 0.035, 2.8, 8]} />
-          </mesh>
-          <Cartel texto="PARADA" ancho={0.6} alto={0.32} position={[0, 2.55, 0.03]} rotation={[0, Math.PI, 0]} fondo="#2b4e86" />
-          <Cartel texto="PARADA" ancho={0.6} alto={0.32} position={[0, 2.55, -0.03]} fondo="#2b4e86" />
-        </group>
-        <group position={[-0.6, hc, 0]}>
-          {[-1.2, 1.2].map((x) => (
-            <mesh key={x} position={[x, 1.2, 11.25]} material={m.aceroOxidado} castShadow>
-              <cylinderGeometry args={[0.04, 0.04, 2.4, 8]} />
-            </mesh>
-          ))}
-          <Caja p={[0, 2.42, 10.9]} s={[2.8, 0.04, 1.2]} m={m.aceroOxidado} rot={[0.12, 0, 0]} />
-          <Caja p={[0.2, 0.42, 11.15]} s={[1.6, 0.05, 0.25]} m={m.madera} rot={[0, 0, 0.06]} />
-          <Caja p={[-0.4, 0.2, 11.15]} s={[0.06, 0.4, 0.2]} m={m.aceroOxidado} />
-        </group>
-        <mesh position={[4.2, hc + 0.4, 10.9]} material={m.plasticoGris} castShadow>
-          <cylinderGeometry args={[0.25, 0.22, 0.8, 12]} />
-        </mesh>
-
         <Persona position={[0.6, hc, 10.4]} rotation={Math.PI / 2} />
         <Persona position={[1.5, hc, 10.9]} rotation={Math.PI / 2.4} />
         <Persona position={[3.1, hc, 10.1]} rotation={Math.PI / 1.7} />
         <Persona position={[-1.4, hc, 10.6]} rotation={Math.PI / 2} escala={0.95} />
         <Persona position={[-3.4, 0, 8.4]} rotation={Math.PI / 2} />
         </group>
-        {/* Autos estacionados mano norte (ocupan el cordón de la parada) */}
-        {[-163, -128, -112, -96, -70, -55, -40, -2, 15, 22, 30, 48, 61, 75, 96, 128, 140].filter((x) => xLibre(x, 'norte')).map((x, i) => (
-          <Auto key={'n' + x} position={[x, 0, -7.8]} rotation={[0, Math.PI, 0]} pintura={i + 2} />
-        ))}
         {/* Iluminación escasa (sodio) */}
         {[-118, -48, 12, 52, 92, 140].map((x) => (
           <Luminaria key={x} position={[x, hc, H + 0.45]} tipo="sodio" haciaZ={-1} />
@@ -74,25 +52,29 @@ export function EstadoActual() {
         <Arbol position={[19, hc, 9.8]} tipo="verde" escala={0.7} semilla={8} />
         <Arbol position={[-55, hc, 9.8]} tipo="seco" escala={0.8} semilla={9} />
 
-        {/* Autos estacionados sobre el cordón de la parada */}
+        {/* Autos particulares estacionados en fila sobre la vereda SUR (relevamiento Street View) */}
         {[-162, -126, -104, -84, -58, -44, -31, 6.5, 14, 21, 48, 61, 76, 96, 126, 142].filter((x) => !sobreCalle(x - 2.5, x + 2.5) && !CRUCES_FASCIO.some((c) => x + 2.5 > c.x0 && x - 2.5 < c.x1)).map((x, i) => (
           <Auto key={x} position={[x, 0, 7.8]} pintura={i} />
         ))}
 
-        {/* Refugios metálicos curvos existentes (vereda norte, 940 antes de Lamadrid y 1036 hacia Senador Pérez) */}
-        {[-35, -80].map((x, i) => (
-          <group key={i} position={[x, hc, -9.4]}>
-            {[-2.3, 2.3].map((dx) => (
-              <mesh key={dx} position={[dx, 1.35, 0]} material={m.aceroOscuro} castShadow>
-                <cylinderGeometry args={[0.045, 0.045, 2.7, 8]} />
-              </mesh>
-            ))}
-            <mesh position={[0, 2.6, 0]} rotation={[0, 0, Math.PI / 2]} material={m.aceroOscuro} castShadow>
-              <cylinderGeometry args={[1.05, 1.05, 4.9, 16, 1, true, 0, Math.PI]} />
-            </mesh>
-            <Caja p={[0, 0.45, -0.55]} s={[2.0, 0.06, 0.35]} m={m.aceroOxidado} />
-            <Caja p={[0, 0.2, -0.55]} s={[0.05, 0.4, 0.3]} m={m.aceroOxidado} />
-            <Cartel texto="PARADA" ancho={0.42} alto={0.22} position={[0, 2.15, 0.02]} fondo="#1d5a8a" />
+        {/* Refugios metálicos curvos existentes en la vereda norte: sin pantalla ni dársena.
+            El cordón norte es de hormigón gris y solo está pintado de amarillo frente a cada parada. */}
+        {REFUGIOS_EXISTENTES.map((x) => (
+          <group key={x}>
+            <group position={[x, hc, -10.35]}>
+              {[1, -1].map((cara) => (
+                <mesh key={cara} position={[0, 1.2, 0]} rotation={[0, 0, Math.PI / 2]} scale={[1, cara, 1]} material={m.aceroOscuro} castShadow>
+                  <cylinderGeometry args={[1.25, 1.25, 4.6, 20, 1, true, Math.PI * 0.3, Math.PI * 0.7]} />
+                </mesh>
+              ))}
+              {[-2.25, 0, 2.25].map((dx) => <Caja key={dx} p={[dx, 0.6, -1.22]} s={[0.07, 1.2, 0.07]} m={m.aceroOscuro} />)}
+              {[-2.25, 2.25].map((dx) => <Caja key={dx} p={[dx, 1.2, 0.72]} s={[0.06, 2.4, 0.06]} m={m.aceroOscuro} />)}
+              <Caja p={[0, 0.45, -0.75]} s={[3.6, 0.06, 0.38]} m={m.aceroOxidado} />
+              {[-1.5, 1.5].map((dx) => <Caja key={dx} p={[dx, 0.22, -0.75]} s={[0.06, 0.44, 0.34]} m={m.aceroOxidado} />)}
+              <Cartel texto="PARADA" ancho={0.5} alto={0.26} position={[2.25, 2.25, 0.76]} fondo="#2b4e86" />
+            </group>
+            <Caja p={[x, hc / 2, -H + 0.004]} s={[12, hc, 0.01]} m={m.pinturaAmarilla} sombra={false} />
+            <Caja p={[x, hc + 0.003, -H - 0.075]} s={[12, 0.008, 0.15]} m={m.pinturaAmarilla} sombra={false} />
           </group>
         ))}
         {/* Colectivo detenido en el carril general con un auto trabado detrás */}
