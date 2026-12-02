@@ -268,7 +268,7 @@ export const propuestaConfig = {
     { linea: '9', empresa: 'Santa Ana', destino: 'Alto Comedero / Escuelas Técnicas', minutos: 2, nota: 'Unidad accesible', frecuenciaEscolar: true, color: '#E5484D' },
     { linea: '4', empresa: 'Xibi Xibi', destino: 'Centro / B° Los Perales', minutos: 4, frecuenciaEscolar: true, color: '#0A6CC2' },
     { linea: '18', empresa: 'Unión Bus', destino: 'B° Malvinas / Ciudad Cultural', minutos: 6, frecuenciaEscolar: true, color: '#12B5A6' },
-    { linea: 'ASC', empresa: 'Conexión Peatonal', destino: 'Ascensor Urbano (Calle Lamadrid)', minutos: null, textoFijo: 'A 40 metros · Acceso directo', color: '#F4B400' },
+    { linea: 'ASC', empresa: 'Conexión Peatonal', destino: 'Ascensor Urbano (Calle Lamadrid)', minutos: null, textoFijo: 'A 10 metros · Conexión directa en Vereda Norte', color: '#F4B400' },
   ] satisfies LineaColectivo[] as LineaColectivo[],
 
   // ───────────────── 8. RECORRIDO AUTOMÁTICO (Modo Stand / Carpa) ─────────────────
