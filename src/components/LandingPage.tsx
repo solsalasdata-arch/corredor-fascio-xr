@@ -321,11 +321,19 @@ function Encabezado({ indice, titulo, children }: { indice: string; titulo: Reac
 
 export function LandingPage({ onAbrirVisor }: { onAbrirVisor: () => void }) {
   const raiz = useRevelado();
+  const [arriba, setArriba] = useState(true);
+  useEffect(() => {
+    const el = raiz.current;
+    if (!el) return;
+    const alScroll = () => setArriba(el.scrollTop < 40);
+    el.addEventListener('scroll', alScroll, { passive: true });
+    return () => el.removeEventListener('scroll', alScroll);
+  }, [raiz]);
   const cotizacion = useCotizacionEnVivo();
   return (
     <CotizacionCtx.Provider value={cotizacion}>
     <div className="lp" id="inicio" ref={raiz}>
-      <nav className="lp-nav">
+      <nav className={`lp-nav ${arriba ? 'lp-nav-clara' : ''}`}>
         <a className="lp-marca" href="#inicio">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
             <rect x="2.5" y="2.5" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1" />
@@ -342,38 +350,36 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: () => void }) {
         <button className="lp-btn lp-btn-pral lp-btn-chico" onClick={onAbrirVisor}>EXPLORAR GEMELO 3D ↗</button>
       </nav>
 
-      <header className="lp-sec lp-marfil lp-hero">
-        <div className="lp-meta lp-rev">
+      <header className="lp-hero">
+        <img className="lp-hero-fondo" src={FIG_01} alt="Render del modelo 3D: explanada y pórtico del Ascensor Urbano 2 sobre la Vereda Norte de Av. Fascio" loading="eager" />
+        <div className="lp-hero-velo" aria-hidden="true" />
+        <div className="lp-hero-contenido">
+          <span className="lp-figura-badge lp-rev">MODELO BIM / WEBXR EN VIVO</span>
+          <h1 className="lp-rev">La nueva <em>Avenida Fascio</em>, recorrible en escala 1:1 antes de construir.</h1>
+          <p className="lp-hero-bajada lp-rev">
+            Nodo Intermodal de Transporte Educativo junto al Ascensor Urbano 2: Av. Fascio con 3 carriles de sentido único,
+            carril exclusivo bus sobre la Vereda Norte y conexión peatonal directa a <span className="lp-mono">10 m</span> del Ascensor.
+          </p>
+          <div className="lp-ctas lp-rev">
+            <button className="lp-btn lp-btn-pral" onClick={onAbrirVisor}>Abrir Recorrido 3D / VR →</button>
+            <a className="lp-btn lp-btn-linea" href="#honorarios">Ver Inversión y Honorarios ↓</a>
+          </div>
+        </div>
+        <div className="lp-meta">
           <span>SAN SALVADOR DE JUJUY · AV. GDOR. J. M. FASCIO (900–1100)</span>
+          <span className="lp-mono">FIG 01. IMPLANTACIÓN VEREDA NORTE · ASCENSOR URBANO 2 · ESCALA 1:1</span>
           <span>PROPUESTA ADRIANO MORONE · LIC. SOL BRENDA SALAS</span>
         </div>
-        <h1 className="lp-rev">La nueva <em>Avenida Fascio</em>, recorrible en escala 1:1 antes de construir.</h1>
-        <div className="lp-grilla lp-hero-grilla">
-          <div className="lp-hero-texto lp-rev">
-            <p>
-              Nodo Intermodal de Transporte Educativo junto al Ascensor Urbano 2: Av. Fascio con 3 carriles de sentido único,
-              carril exclusivo bus sobre la Vereda Norte y conexión peatonal directa a <span className="lp-mono">10 m</span> del Ascensor.
-            </p>
-            <div className="lp-ctas">
-              <button className="lp-btn lp-btn-pral" onClick={onAbrirVisor}>Abrir Recorrido 3D / VR →</button>
-              <a className="lp-btn lp-btn-linea" href="#honorarios">Ver Inversión y Honorarios ↓</a>
-            </div>
-          </div>
-          <figure className="lp-figura lp-rev">
-            <div className="lp-figura-marco">
-              <img src={FIG_01} alt="Render del modelo 3D: explanada y pórtico del Ascensor Urbano 2 sobre la Vereda Norte de Av. Fascio" loading="eager" />
-              <span className="lp-figura-badge">MODELO BIM / WEBXR EN VIVO</span>
-            </div>
-            <figcaption className="lp-mono">FIG 01. IMPLANTACIÓN VEREDA NORTE · ASCENSOR URBANO 2 · ESCALA 1:1</figcaption>
-          </figure>
-        </div>
+      </header>
+
+      <div className="lp-sec lp-marfil lp-banda-specs">
         <ul className="lp-specs lp-rev">
           <li><b>18.0 m</b><span>Dársena Exclusiva</span></li>
           <li><b>10.0 m</b><span>Conexión Ascensor Urbano 2</span></li>
           <li><b>03 Carriles</b><span>Sentido Único Este → Oeste</span></li>
           <li><b>VR + AR</b><span>WebXR Multiplataforma</span></li>
         </ul>
-      </header>
+      </div>
 
       <section className="lp-sec" id="proyecto">
         <Encabezado indice="01 / VISIÓN Y DOBLE IMPACTO" titulo={<>Validación técnica en gabinete, <em>participación ciudadana</em> en la calle.</>} />
