@@ -40,6 +40,25 @@ const IconoBus = () => (
   </svg>
 );
 
+/** Línea de corte del comparador sobre el visor 3D, con tirador arrastrable. */
+function LineaCorte() {
+  const divisor = useEscena((s) => s.divisor);
+  const setDivisor = useEscena((s) => s.setDivisor);
+  const mover = (e: React.PointerEvent) => setDivisor(Math.min(1, Math.max(0, e.clientX / window.innerWidth)));
+  return (
+    <div className="corte" style={{ left: `${divisor * 100}%` }}>
+      <span className="corte-etq izq">PROPUESTA</span>
+      <span className="corte-etq der">ESTADO ACTUAL</span>
+      <button
+        className="corte-tirador"
+        aria-label="Arrastrar el corte del comparador"
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); mover(e); }}
+        onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) mover(e); }}
+      >‹ ›</button>
+    </div>
+  );
+}
+
 function Cargando() {
   const { progress, active } = useProgress();
   const [visible, setVisible] = useState(true);
@@ -240,11 +259,12 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
         </aside>
       )}
 
+      {s.estado === 'comparar' && <LineaCorte />}
       <div className="pie">
         {s.estado === 'comparar' && (
           <div className="comparador">
             <span>Actual</span>
-            <input type="range" min={-18} max={18} step={0.1} value={s.divisor} onChange={(e) => s.setDivisor(Number(e.target.value))} aria-label="Comparador Antes / Después" />
+            <input type="range" min={0} max={1} step={0.001} value={s.divisor} onChange={(e) => s.setDivisor(Number(e.target.value))} aria-label="Comparador Antes / Después" />
             <span>Propuesta</span>
           </div>
         )}

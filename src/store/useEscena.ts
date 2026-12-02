@@ -19,7 +19,7 @@ interface EstadoEscena {
   hotspot: HotspotActivo | null;
   /** Pedido de salto a waypoint (n cambia en cada pedido para re-disparar). */
   waypoint: { id: string; n: number } | null;
-  /** Posición X del plano divisor del comparador. */
+  /** Posición del corte del comparador en pantalla: 0 = borde izquierdo (100% Actual), 1 = borde derecho (100% Propuesta). */
   divisor: number;
   /** Joystick táctil del modo peatón (-1..1). */
   joystick: { x: number; y: number };
@@ -56,7 +56,7 @@ export const useEscena = create<EstadoEscena>((set, get) => ({
   modulos: { ...propuestaConfig.modulosPropuesta },
   hotspot: null,
   waypoint: null,
-  divisor: 0,
+  divisor: 0.5,
   joystick: { x: 0, y: 0 },
   enXR: false,
   enAR: false,
