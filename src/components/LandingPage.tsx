@@ -166,37 +166,21 @@ function Precio({ monto, etiqueta, grande }: { monto: number; etiqueta?: string;
   );
 }
 
-/* ── Ilustraciones técnicas de los cascos ───────────────────────────────────────────── */
+/* ── Fotos de producto de los visores (public/headsets) ─────────────────────── */
+const FOTOS: Record<Tarjeta['dibujo'], { archivo: string; alt: string }[]> = {
+  q2: [{ archivo: 'quest2.jpg', alt: 'Meta Quest 2 con sus dos controles Touch' }],
+  q3s: [{ archivo: 'quest3s.jpg', alt: 'Meta Quest 3S visto de frente' }],
+  pico: [{ archivo: 'pico4ultra.jpg', alt: 'PICO 4 Ultra' }],
+  q3: [{ archivo: 'quest3.jpg', alt: 'Meta Quest 3 visto de frente' }, { archivo: 'vive-xr-elite.jpg', alt: 'HTC Vive XR Elite con sus dos mandos' }],
+};
+
 function Casco({ tipo }: { tipo: Tarjeta['dibujo'] }) {
-  const l = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
-  const fino = { ...l, strokeWidth: 0.7, opacity: 0.55 };
-  const pancake = tipo === 'pico' || tipo === 'q3';
   return (
-    <svg className="lp-casco" viewBox="0 0 200 110" role="img" aria-label={`Ilustración técnica del visor ${tipo}`}>
-      {/* correa */}
-      <path {...fino} d="M38 52 C20 50 12 60 12 70 M162 52 C180 50 188 60 188 70 M12 70 C12 92 40 100 100 100 S188 92 188 70" />
-      <path {...fino} d="M100 100 V88" />
-      {/* cuerpo */}
-      {pancake
-        ? <path {...l} d="M40 40 Q40 32 50 32 H150 Q160 32 160 40 V66 Q160 76 148 76 H118 Q108 76 104 68 Q100 62 96 68 Q92 76 82 76 H52 Q40 76 40 66 Z" />
-        : <path {...l} d="M36 38 Q36 26 50 26 H150 Q164 26 164 38 V68 Q164 82 148 82 H120 Q108 82 104 72 Q100 64 96 72 Q92 82 80 82 H52 Q36 82 36 68 Z" />}
-      {/* sensores frontales por modelo */}
-      {tipo === 'q2' && [[48, 36], [152, 36], [50, 72], [150, 72]].map(([x, y]) => <circle key={`${x}${y}`} {...l} cx={x} cy={y} r="3" />)}
-      {tipo === 'q3s' && [62, 138].map((x) => (
-        <g key={x}><circle {...l} cx={x - 6} cy="48" r="3.2" /><circle {...l} cx={x + 6} cy="48" r="3.2" /><circle {...l} cx={x} cy="59" r="3.2" /></g>
+    <div className="lp-fotos">
+      {FOTOS[tipo].map((f) => (
+        <img key={f.archivo} src={`${import.meta.env.BASE_URL}headsets/${f.archivo}`} alt={f.alt} loading="lazy" />
       ))}
-      {tipo === 'pico' && <>
-        <circle {...l} cx="72" cy="52" r="6" /><circle {...l} cx="72" cy="52" r="2" />
-        <circle {...l} cx="128" cy="52" r="6" /><circle {...l} cx="128" cy="52" r="2" />
-        <circle {...l} cx="100" cy="44" r="2.4" />
-      </>}
-      {tipo === 'q3' && <>
-        {[72, 100, 128].map((x) => <rect key={x} {...l} x={x - 6} y="41" width="12" height="24" rx="6" />)}
-        <circle {...l} cx="100" cy="53" r="2" />
-      </>}
-      {/* cotas */}
-      <path {...fino} d="M36 14 H164 M36 10 V18 M164 10 V18" />
-    </svg>
+    </div>
   );
 }
 
@@ -432,6 +416,10 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: () => void }) {
               Fuera de esta propuesta quedan equipos sin mandos físicos como <strong>Apple Vision Pro</strong>{' '}
               (<span className="lp-mono">$3.499 USD</span> ref., control ocular y gestual) y sistemas PCVR cableados
               (<strong>Valve Index</strong> / <strong>Bigscreen Beyond</strong>).
+            </p>
+            <p className="lp-creditos">
+              Fotos: Quest 2, M. Prandstätter (CC BY 2.0) · Quest 3S, WiiBoi (CC BY 4.0) · PICO 4 Ultra, Kachi-lan (CC BY-SA 4.0) ·
+              Quest 3, Kyu3a (CC BY-SA 4.0), vía Wikimedia Commons · Vive XR Elite, imagen oficial de HTC.
             </p>
           </div>
         </aside>

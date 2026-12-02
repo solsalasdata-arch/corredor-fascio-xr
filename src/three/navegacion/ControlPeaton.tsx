@@ -12,6 +12,9 @@ import type { Waypoint } from '../../config/propuestaConfig';
  * Modo 1: peatón a escala 1:1. Arrastrar para mirar, WASD / flechas para caminar
  * (Shift = correr). En tablet se usa el joystick en pantalla.
  */
+/** En el simulador de visor la cámara va a 1,68 m, la altura de ojos de un pasajero de pie. */
+const alturaOjos = () => (useEscena.getState().simVR ? 1.68 : T.alturaOjos);
+
 export function ControlPeaton() {
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
@@ -27,7 +30,7 @@ export function ControlPeaton() {
     );
     const obj = new THREE.Vector3(...w.objetivo);
     const yaw1 = yawHacia(p1, obj);
-    const ojo = T.alturaOjos + alturaPiso(p1.x, p1.z, useEscena.getState().estado);
+    const ojo = alturaOjos() + alturaPiso(p1.x, p1.z, useEscena.getState().estado);
     const pitch1 = Math.atan2(obj.y - ojo, Math.hypot(obj.x - p1.x, obj.z - p1.z));
     const s = st.current;
     if (instantaneo) { s.pos.copy(p1); s.yaw = yaw1; s.pitch = pitch1; return; }
@@ -116,7 +119,7 @@ export function ControlPeaton() {
       }
     }
     const piso = alturaPiso(s.pos.x, s.pos.z, useEscena.getState().estado);
-    const objetivoY = T.alturaOjos + piso;
+    const objetivoY = alturaOjos() + piso;
     camera.position.set(s.pos.x, camera.position.y + (objetivoY - camera.position.y) * Math.min(1, dt * 8), s.pos.z);
     if (a) camera.position.y = objetivoY;
     camera.rotation.set(s.pitch, s.yaw, 0, 'YXZ');

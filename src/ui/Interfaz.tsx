@@ -160,7 +160,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
       if (e.code === 'Space') { e.preventDefault(); st.alternarEstado(); }
       if (/^Digit[1-4]$/.test(e.code)) st.irAWaypoint(C.waypoints[Number(e.code.slice(5)) - 1].id);
       if (e.code === 'KeyC') st.setEstado('comparar');
-      if (e.code === 'Escape') st.setHotspot(null);
+      if (e.code === 'Escape') { st.setHotspot(null); if (st.simVR) st.setSimVR(false); }
       if (e.code === 'KeyH') st.setModoRender(!st.modoRender);
       if (e.code === 'KeyV') st.setVehiculos(!st.vehiculos);
       if (e.code === 'KeyN') st.setHorario(st.horario === 'noche' ? 'dia' : 'noche');
@@ -191,6 +191,21 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
     );
   }
 
+  if (s.simVR && !s.enXR) {
+    return (
+      <div className="ui sim" style={vars}>
+        <Cargando />
+        <div className="sim-marco" aria-hidden="true" />
+        <div className="sim-barra">
+          <span className="sim-rotulo"><i />SIMULADOR WEBXR · VISTA DENTRO DEL CASCO META QUEST{s.simAR ? ' · PASSTHROUGH SIMULADO' : ''}</span>
+          <button className="pildora sim-salir" onClick={() => s.setSimVR(false)} title="Tecla Esc">Salir de Simulación VR</button>
+        </div>
+        {s.simAR && <div className="sim-nota">La calle del Estado Actual representa el entorno real; la parada nueva se superpone donde iría en el visor.</div>}
+        <Joystick />
+      </div>
+    );
+  }
+
   if (s.enXR) return <div className="aviso-xr">Sesión {s.enAR ? 'de realidad mixta' : 'VR'} activa — quitate el casco para volver a la vista web.</div>;
 
   return (
@@ -213,6 +228,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
           </div>
           <button className="pildora" onClick={() => s.setModoRender(true)} title="Ocultar la interfaz (tecla H)">Modo Render <kbd>H</kbd></button>
           <button className="pildora" disabled={!vrDisponible} onClick={() => xrStore.enterVR()} title={vrDisponible ? 'Entrar en VR' : 'Abrí este link desde el navegador del Meta Quest'}>VR</button>
+          <button className="pildora" onClick={() => s.setSimVR(true)} title="Ver en este monitor lo que verá un pasajero con el visor puesto">Simular Visor VR</button>
           {arDisponible && <button className="pildora" onClick={() => xrStore.enterAR()} title="Realidad mixta (passthrough) en Meta Quest 3 / 3S">AR</button>}
         </div>
       </header>

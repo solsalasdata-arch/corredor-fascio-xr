@@ -22,7 +22,7 @@ import { Arbolado } from '../modulos/Arbolado';
  */
 export function PropuestaRemodelada() {
   const mod = useEscena((s) => s.modulos);
-  const ar = useEscena((s) => s.enAR);
+  const ar = useEscena((s) => s.enAR || (s.simVR && s.simAR));
   const m = materiales('propuesta');
   const H = T.medioAnchoCalzada, F = T.lineaFachada, hc = T.alturaCordon, C = T.cordonPropuesta;
   const solado = mod.arboladoYVeredasNuevas ? m.veredaNueva : m.hormigon;

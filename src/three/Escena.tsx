@@ -18,6 +18,7 @@ import { VistaTecnica } from './VistaTecnica';
 import { PostEfectos } from './PostEfectos';
 import { ControlesCamara } from './navegacion/ControlesCamara';
 import { OrigenXR } from './xr/OrigenXR';
+import { PanelSimulador } from './xr/PanelSimulador';
 
 export { xrStore };
 
@@ -26,6 +27,9 @@ export function Escena() {
   const estado = useEscena((s) => s.estado);
   // Realidad mixta (passthrough): solo se dibujan la parada y el Ascensor sobre la calle real.
   const ar = useEscena((s) => s.enAR);
+  const sim = useEscena((s) => s.simVR && !s.enXR);
+  // Passthrough simulado: la calle del Estado Actual hace de «mundo real» y la parada nueva se superpone.
+  const simAR = useEscena((s) => s.simVR && s.simAR && !s.enXR);
   return (
     <Canvas
       shadows="percentage"
@@ -42,9 +46,9 @@ export function Escena() {
           {!ar && <Fachadas />}
           {!ar && <Trafico />}
           <AscensorUrbano soloNodo={ar} />
-          {muestraActual(estado) && <EstadoActual />}
+          {(muestraActual(estado) || simAR) && <EstadoActual sinNodo={simAR && estado === 'propuesta'} />}
           {muestraPropuesta(estado) && <PropuestaRemodelada />}
-          <Hotspots />
+          {!sim && <Hotspots />}
           {!ar && <Comparador />}
           <VistaTecnica />
           <PostEfectos />
@@ -52,6 +56,7 @@ export function Escena() {
         <PoseCamara />
         </Suspense>
         <ControlesCamara />
+        {sim && <PanelSimulador />}
         <OrigenXR />
       </XR>
     </Canvas>

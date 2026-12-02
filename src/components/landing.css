@@ -105,7 +105,10 @@
 .lp-visor.lp-destacado { border-color: var(--celeste); background: rgba(0, 143, 213, .1); }
 .lp-visor-nivel { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; min-height: 52px; align-content: flex-start; }
 .lp-visor-nivel .lp-badge { margin: 0; }
-.lp-casco { width: 100%; height: auto; margin: 6px 0 14px; color: #cfe6f5; }
+.lp-fotos { display: flex; gap: 6px; margin: 6px 0 18px; }
+.lp-fotos img { flex: 1; min-width: 0; aspect-ratio: 16 / 10; object-fit: contain; background: #fff; padding: 16px; border-radius: 2px; display: block; }
+.lp-fotos img + img, .lp-fotos img:has(+ img) { aspect-ratio: 8 / 10; padding: 8px; }
+.lp-creditos { margin-top: 14px !important; font-size: 11.5px; opacity: .55; }
 .lp-visor h3 { font-size: 20px; margin-bottom: 16px; }
 .lp-visor h3 small { letter-spacing: .1em; font-size: 11px; line-height: 1.5; }
 .lp-chips { list-style: none; margin: 0 0 6px; padding: 0; font-size: 13px; }
@@ -230,7 +233,6 @@
   .lp-specs li:nth-child(n+3) { border-top: 1px solid var(--filete); }
   .lp-impacto article + article { margin-top: 40px; }
   .lp-visores, .lp-fases, .lp-modalidades, .lp-presets { grid-template-columns: 1fr; }
-  .lp-casco { max-width: 240px; }
   .lp-fases li { border-left: 0; padding-left: 0; padding-bottom: 20px; border-bottom: 1px solid var(--filete); }
   .lp-factura { position: static; }
   .lp-pie-cta { justify-self: start; }

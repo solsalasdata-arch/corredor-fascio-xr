@@ -7,7 +7,7 @@ import { cambiarModoXR } from './xrStore';
 
 const P = propuestaConfig.paletaCampana;
 
-function Boton({ x, y, w, h = 0.1, texto, activo, onClick, color = P.primario }: { x: number; y: number; w: number; h?: number; texto: string; activo?: boolean; onClick: () => void; color?: string }) {
+export function Boton({ x, y, w, h = 0.1, texto, activo, onClick, color = P.primario }: { x: number; y: number; w: number; h?: number; texto: string; activo?: boolean; onClick: () => void; color?: string }) {
   const [hover, setHover] = useState(false);
   return (
     <group position={[x, y, 0]}>

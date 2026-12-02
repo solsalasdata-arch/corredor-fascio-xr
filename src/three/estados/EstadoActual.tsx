@@ -13,7 +13,7 @@ const REFUGIOS_EXISTENTES = [T.paradaX + 1, T.paradaSecundariaX];
  * ESTADO ACTUAL: vereda angosta y gastada, parada mínima sin tecnología,
  * iluminación escasa de sodio y colectivo detenido sobre el carril general.
  */
-export function EstadoActual() {
+export function EstadoActual({ sinNodo = false }: { sinNodo?: boolean }) {
   const m = materiales('actual');
   const ar = useEscena((s) => s.enAR);
   const H = T.medioAnchoCalzada, F = T.lineaFachada, hc = T.alturaCordon;
@@ -38,13 +38,13 @@ export function EstadoActual() {
 
         </>}
         {/* Gente esperando en la parada existente (grupo girado 180°: lado norte) */}
-        <group rotation={[0, Math.PI, 0]}>
+        {!sinNodo && <group rotation={[0, Math.PI, 0]}>
         <Persona position={[0.6, hc, 10.4]} rotation={Math.PI / 2} />
         <Persona position={[1.5, hc, 10.9]} rotation={Math.PI / 2.4} />
         <Persona position={[3.1, hc, 10.1]} rotation={Math.PI / 1.7} />
         <Persona position={[-1.4, hc, 10.6]} rotation={Math.PI / 2} escala={0.95} />
         <Persona position={[-3.4, 0, 8.4]} rotation={Math.PI / 2} />
-        </group>
+        </group>}
         {!ar && <>
         {/* Iluminación escasa (sodio) */}
         {[-118, -48, 12, 52, 92, 140].map((x) => (
@@ -63,7 +63,7 @@ export function EstadoActual() {
         </>}
         {/* Refugios metálicos curvos existentes en la vereda norte: sin pantalla ni dársena.
             El cordón norte es de hormigón gris y solo está pintado de amarillo frente a cada parada. */}
-        {REFUGIOS_EXISTENTES.slice(0, ar ? 1 : 2).map((x) => (
+        {REFUGIOS_EXISTENTES.slice(sinNodo ? 1 : 0, ar ? 1 : 2).map((x) => (
           <group key={x}>
             <group position={[x, hc, -10.35]}>
               {[1, -1].map((cara) => (
@@ -82,7 +82,7 @@ export function EstadoActual() {
           </group>
         ))}
         {/* Colectivo detenido en el carril general con un auto trabado detrás */}
-        <BusEnParada autoDetras />
+        {!sinNodo && <BusEnParada autoDetras />}
       </group>
     </GrupoContext.Provider>
   );

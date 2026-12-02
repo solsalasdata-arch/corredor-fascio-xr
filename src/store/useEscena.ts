@@ -32,6 +32,13 @@ interface EstadoEscena {
   modoRender: boolean;
   /** Contador de pedidos de captura PNG. */
   capturaN: number;
+  /** Simulador de visor en la computadora: primera persona con marco óptico y panel espacial. */
+  simVR: boolean;
+  /** Passthrough simulado: la calle actual hace de «mundo real» y la parada nueva se superpone. */
+  simAR: boolean;
+  navPrevia: ModoNav;
+  setSimVR: (v: boolean) => void;
+  setSimAR: (v: boolean) => void;
   setEstado: (e: Estado) => void;
   alternarEstado: () => void;
   setModoNav: (m: ModoNav) => void;
@@ -63,6 +70,16 @@ export const useEscena = create<EstadoEscena>((set, get) => ({
   vehiculos: true,
   modoRender: false,
   capturaN: 0,
+  simVR: false,
+  simAR: false,
+  navPrevia: propuestaConfig.escena.modoInicial,
+  setSimVR: (v) => {
+    const st = get();
+    if (!v) { set({ simVR: false, simAR: false, modoNav: st.navPrevia }); return; }
+    set({ simVR: true, simAR: false, navPrevia: st.simVR ? st.navPrevia : st.modoNav, modoNav: 'peaton', estado: st.estado === 'comparar' ? 'propuesta' : st.estado, modoRender: false, vistaTecnica: false, hotspot: null });
+    get().irAWaypoint('refugio');
+  },
+  setSimAR: (simAR) => set({ simAR }),
   setEstado: (estado) => set({ estado, hotspot: null }),
   alternarEstado: () => set({ estado: get().estado === 'propuesta' ? 'actual' : 'propuesta', hotspot: null }),
   setModoNav: (modoNav) => set({ modoNav }),
