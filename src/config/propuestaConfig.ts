@@ -256,8 +256,8 @@ export const propuestaConfig = {
     {
       id: 'corredor',
       titulo: '4. Corredor Vial, Dársena y Ascensor Urbano',
-      posicion: [-14, 17, 6],
-      objetivo: [22, 3, -6],
+      posicion: [-20, 14, 8],
+      objetivo: [24, 8, -10],
       modoSugerido: 'orbital',
     },
   ] satisfies Waypoint[] as Waypoint[],
