@@ -1,7 +1,7 @@
 # Esqueleto Paramétrico de Remodelación Urbana — Corredor Av. Fascio
 
-Experiencia WebXR / 3D interactiva del **Nodo Intermodal Av. Gral. Fascio y calle Lamadrid
-(Ascensor Urbano)**, San Salvador de Jujuy, con foco en **Transporte Educativo y Remodelación Urbana**.
+Experiencia WebXR / 3D interactiva del tramo real de **Av. Gdor. José María Fascio entre Av. Senador Pérez
+y Balcarce** (sentido único Este → Oeste), con eje en el **Ascensor Urbano 2 (Gral. Lamadrid)**, San Salvador de Jujuy, con foco en **Transporte Educativo y Remodelación Urbana**.
 
 Demo: https://solsalasdata-arch.github.io/corredor-fascio-xr/
 
@@ -66,4 +66,6 @@ public/fonts        Inter (OFL)
 - **VR (Meta Quest)**: joystick izquierdo camina, derecho gira; gatillo para tocar botones y hotspots.
   En VR el "Recorrido automático" salta entre waypoints y alterna Antes/Después.
 
-> El Ascensor Urbano y la geometría de la esquina son una representación estilizada de referencia, no un relevamiento.
+> Traza de 2 cuadras (Senador Pérez – Lamadrid en T – Balcarce) definida en `src/config/trazado.ts` (`CALLES`).
+> Borde norte abierto sobre la barranca del Parque Xibi Xibi; el Ascensor Urbano 2 se modeló a partir de Street View
+> (tótem grafito, explanada con bolardos, pórtico terracota y torre). Las medidas son aproximadas, no un relevamiento topográfico.

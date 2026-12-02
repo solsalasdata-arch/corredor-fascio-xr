@@ -2,7 +2,7 @@ import { T } from '../../config/trazado';
 import { aleatorio } from '../util/geometria';
 import { Arbol } from '../escena/Elementos';
 
-const POSICIONES = [-60, -46, -30, -17, 18, 44, 56, 68];
+const POSICIONES = [-136, -120, -100, -80, -60, -46, -30, 18, 44, 56, 68, 98, 128, 150];
 
 /** Arbolado nuevo con cazuelas: lapachos y especies nativas. */
 export function Arbolado({ proporcionLapachos }: { proporcionLapachos: number }) {

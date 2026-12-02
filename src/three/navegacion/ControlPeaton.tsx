@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { T, MEDIO_LARGO } from '../../config/trazado';
+import { PLAZA_ASCENSOR } from '../escena/AscensorUrbano';
 import { useEscena } from '../../store/useEscena';
 import { suave } from '../util/geometria';
 import { alturaPiso, waypointPendiente, waypointPorId, yawHacia } from './waypoints';
@@ -22,7 +23,7 @@ export function ControlPeaton() {
   const irA = (w: Waypoint, instantaneo = false) => {
     const lim = T.lineaFachada - 0.35;
     const p1 = new THREE.Vector3(
-      Math.max(-MEDIO_LARGO + 5, Math.min(MEDIO_LARGO - 5, w.posicion[0])), 0, Math.max(-lim, Math.min(lim, w.posicion[2])),
+      Math.max(-MEDIO_LARGO + 5, Math.min(MEDIO_LARGO - 5, w.posicion[0])), 0, Math.max(PLAZA_ASCENSOR.z0 + 0.6, Math.min(lim, w.posicion[2])),
     );
     const obj = new THREE.Vector3(...w.objetivo);
     const yaw1 = yawHacia(p1, obj);
@@ -37,7 +38,7 @@ export function ControlPeaton() {
   };
 
   useEffect(() => {
-    const w = waypointPendiente() ?? waypointPorId('peatonal');
+    const w = waypointPendiente() ?? waypointPorId('refugio');
     const s = st.current;
     s.pos.set(camera.position.x, 0, camera.position.z);
     const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
@@ -110,7 +111,8 @@ export function ControlPeaton() {
         s.pos.x += (-sy * fwd + cy * der) * v;
         s.pos.z += (-cy * fwd - sy * der) * v;
         s.pos.x = Math.max(-MEDIO_LARGO + 5, Math.min(MEDIO_LARGO - 5, s.pos.x));
-        s.pos.z = Math.max(-T.lineaFachada + 0.35, Math.min(T.lineaFachada - 0.35, s.pos.z));
+        const enPlaza = s.pos.x > PLAZA_ASCENSOR.x0 + 0.5 && s.pos.x < PLAZA_ASCENSOR.x1 - 0.5;
+        s.pos.z = Math.max(enPlaza ? PLAZA_ASCENSOR.z0 + 0.6 : -T.lineaFachada + 0.35, Math.min(T.lineaFachada - 0.35, s.pos.z));
       }
     }
     const piso = alturaPiso(s.pos.x, s.pos.z, useEscena.getState().estado);

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Billboard, Text } from '@react-three/drei';
-import { T } from '../config/trazado';
+import { PLAZA_ASCENSOR } from './escena/AscensorUrbano';
+import { T, CALLES, NOMBRE_AVENIDA } from '../config/trazado';
 import { muestraActual, muestraPropuesta, useEscena } from '../store/useEscena';
 import { materialTecnico, type Grupo } from './util/materiales';
 import { FUENTE_BOLD } from './util/fuentes';
@@ -60,7 +61,13 @@ export function VistaTecnica() {
   const H = T.medioAnchoCalzada;
   return (
     <group>
-      <gridHelper args={[240, 120, '#1f4f7a', '#12304d']} position={[0, 0.02, 0]} />
+      <gridHelper args={[360, 180, '#1f4f7a', '#12304d']} position={[0, 0.02, 0]} />
+      {/* Rótulos de planta CAD con los nombres reales de las calles */}
+      <Text font={FUENTE_BOLD} fontSize={2.4} color="#ffe08a" rotation={[-Math.PI / 2, 0, 0]} position={[60, 0.08, -3]} anchorX="center">{NOMBRE_AVENIDA + '  ◄ SENTIDO ÚNICO'}</Text>
+      {CALLES.map((c) => (
+        <Text key={c.id} font={FUENTE_BOLD} fontSize={2} color="#ffe08a" rotation={[-Math.PI / 2, 0, Math.PI / 2]} position={[c.x, 0.08, H + 22]} anchorX="center">{c.nombre}</Text>
+      ))}
+      <Cota p={[PLAZA_ASCENSOR.x0 + 15, 7, PLAZA_ASCENSOR.z0]} texto="Ascensor Urbano 2 · Δ 22 m a calle Storni" color="#ffe08a" />
       <Cota p={[-20, 0.8, 0]} texto={`Calzada ${(2 * H).toFixed(1).replace('.', ',')} m`} color="#cfe3ff" />
       {muestraActual(estado) && <Cota p={[-12, 2.4, 10.2]} texto={`Vereda actual ${(T.lineaFachada - H).toFixed(2).replace('.', ',')} m`} color="#ff8a3d" />}
       {muestraPropuesta(estado) && (

@@ -20,7 +20,7 @@
  *  `src/config/trazado.ts`.
  *
  *  Coordenadas 3D (metros): X = a lo largo de Av. Fascio, Y = altura,
- *  Z = transversal (Z positivo = vereda de la parada).
+ *  Z = transversal (Z positivo = vereda sur, de las paradas; Z negativo = balcón norte).
  * ============================================================================
  */
 
@@ -103,15 +103,15 @@ export const propuestaConfig = {
   encabezado: {
     titulo: 'Adriano Morone',
     subtitulo: 'Transporte Educativo y Remodelación Urbana',
-    detalle: 'Nodo Intermodal Av. Gral. Fascio y Lamadrid · Ascensor Urbano · San Salvador de Jujuy',
+    detalle: 'Av. Fascio entre Senador Pérez y Balcarce · Nodo Intermodal Ascensor Urbano 2 (Gral. Lamadrid) · San Salvador de Jujuy',
   },
   candidato: 'Adriano Morone',
   eslogan: 'Transporte Educativo y Remodelación Urbana',
   autor: 'Lic. Sol Brenda Salas',
   tituloProyecto: 'Esqueleto Paramétrico de Remodelación Urbana',
-  ubicacion: 'Av. Gral. Fascio y calle Lamadrid · Nodo Intermodal Ascensor Urbano · San Salvador de Jujuy',
+  ubicacion: 'Av. Gdor. José María Fascio entre Av. Senador Pérez y Balcarce · Nodo Intermodal Ascensor Urbano 2 (Gral. Lamadrid) · San Salvador de Jujuy',
   /** Nombres de calles (carteles nomencladores de la esquina). */
-  calles: { avenida: 'AV. GRAL. FASCIO', transversal: 'LAMADRID' },
+  calles: { avenida: 'AV. GDOR. J. M. FASCIO', transversal: 'GRAL. LAMADRID' },
   /** Cartel de la torre del ascensor (referencia de conectividad multimodal). */
   nombreAscensor: 'ASCENSOR URBANO',
   etiquetaEstadoActual: 'ESTADO ACTUAL',
@@ -172,7 +172,7 @@ export const propuestaConfig = {
         'Pantalla de arribos en tiempo real con indicador de frecuencia escolar.',
         'Punto de transbordo entre líneas urbanas y recorridos educativos.',
       ],
-      posicion: [31.5, 3.2, 9.6],
+      posicion: [-11, 3.2, -1.5],
     },
     {
       id: 'seguridad',
@@ -233,31 +233,31 @@ export const propuestaConfig = {
   // ───────────────────── 6. WAYPOINTS (4 vistas rápidas) ─────────────────────
   waypoints: [
     {
-      id: 'peatonal',
-      titulo: '1. Vista Peatonal Nodo Fascio y Lamadrid',
-      posicion: [-10, 1.65, 10.2],
-      objetivo: [1, 1.7, 8.6],
+      id: 'ascensor',
+      titulo: '1. Vista Peatonal Tótem y Pasarela del Ascensor Urbano',
+      posicion: [-11, 1.65, -4.2],
+      objetivo: [-17.5, 3.4, -15.5],
       modoSugerido: 'peaton',
     },
     {
       id: 'refugio',
-      titulo: '2. Interior Refugio Educativo y Pantallas',
-      posicion: [-1.8, 1.6, 10.1],
-      objetivo: [5, 1.9, 7.6],
-      modoSugerido: 'peaton',
-    },
-    {
-      id: 'seguridad',
-      titulo: '3. Tótem de Seguridad y Accesibilidad',
-      posicion: [-13.5, 1.75, 10.4],
-      objetivo: [-7, 1.6, 7.3],
+      titulo: '2. Refugio Inteligente y Dársena de Transporte Educativo',
+      posicion: [-6, 1.7, 8.6],
+      objetivo: [6, 1.4, 7],
       modoSugerido: 'peaton',
     },
     {
       id: 'corredor',
-      titulo: '4. Corredor Vial, Dársena y Ascensor Urbano',
-      posicion: [-20, 14, 8],
-      objetivo: [24, 8, -10],
+      titulo: '3. Corredor Senador Pérez – Lamadrid – Balcarce',
+      posicion: [-178, 42, -52],
+      objetivo: [-15, 0, 3],
+      modoSugerido: 'orbital',
+    },
+    {
+      id: 'nodo',
+      titulo: '4. Vista Aérea Isométrica del Nodo Intermodal',
+      posicion: [30, 44, 44],
+      objetivo: [-10, 0, -5],
       modoSugerido: 'orbital',
     },
   ] satisfies Waypoint[] as Waypoint[],

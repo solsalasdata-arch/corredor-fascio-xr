@@ -33,7 +33,7 @@ export function OrigenXR() {
 
   useEffect(() => {
     setEnXR(enXR);
-    if (enXR) colocar(waypointPendiente() ?? waypointPorId('peatonal'));
+    if (enXR) colocar(waypointPendiente() ?? waypointPorId('refugio'));
   }, [enXR]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

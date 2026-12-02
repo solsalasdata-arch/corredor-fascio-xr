@@ -5,6 +5,7 @@ import type { Horario } from '../store/useEscena';
 import { useEscena, type Estado, type ModoNav } from '../store/useEscena';
 import { xrStore } from '../three/Escena';
 import './interfaz.css';
+import { Minimapa } from './Minimapa';
 
 const C = propuestaConfig;
 const P = C.paletaCampana;
@@ -200,6 +201,10 @@ export function Interfaz() {
       </div>
 
       <div className={`lateral derecha ${menuMovil ? 'abierto' : ''}`}>
+        <div className="panel">
+          <div className="panel-titulo">Planta CAD (clic para ampliar)</div>
+          <Minimapa />
+        </div>
         <div className="panel">
           <div className="panel-titulo">Vistas rápidas</div>
           {C.waypoints.map((w) => (

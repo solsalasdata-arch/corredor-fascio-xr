@@ -8,6 +8,7 @@ import { Fachadas } from './escena/Fachadas';
 import { Trafico } from './escena/Trafico';
 import { AscensorUrbano } from './escena/AscensorUrbano';
 import { Captura } from './Captura';
+import { PoseCamara } from './PoseCamara';
 import { EstadoActual } from './estados/EstadoActual';
 import { PropuestaRemodelada } from './estados/PropuestaRemodelada';
 import { Hotspots } from './Hotspots';
@@ -51,6 +52,7 @@ export function Escena() {
           <VistaTecnica />
           <PostEfectos />
           <Captura />
+        <PoseCamara />
         </Suspense>
         <ControlesCamara />
         <OrigenXR />

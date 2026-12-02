@@ -1,89 +1,343 @@
 import * as THREE from 'three';
-import { useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { propuestaConfig } from '../../config/propuestaConfig';
-import { T, ESQUINA_OESTE } from '../../config/trazado';
+import { T, CALLES, bordes, tramos, LAMADRID } from '../../config/trazado';
+import { aleatorio } from '../util/geometria';
 import { useMat } from '../util/materiales';
-import { Arbol, Bloque, Caja, Cartel } from './Elementos';
-
-/** Plaza sin edificios en la vereda norte, junto a calle Lamadrid, donde se ubica la torre. */
-export const PLAZA_ASCENSOR = { x0: 12, x1: ESQUINA_OESTE - T.calleTransversal.veredas } as const;
-
-const TX = 19.5, TZ = -19.5; // centro de la torre
-const LADO = 5, ALTO = 24;
-const Z_BARRANCA = -62, ALTO_BARRANCA = 23;
+import { restarHuecos } from '../util/piezas';
+import { RAMPA, Rampa } from '../modulos/Accesibilidad';
+import { Bloque, Caja, Cartel } from './Elementos';
 
 /**
- * Silueta estilizada del Ascensor Urbano (torre vidriada + pasarela) como referencia
- * de conectividad multimodal, hacia el sector del parque Xibi Xibi.
+ * ASCENSOR URBANO 2 — frente a la desembocadura de calle Gral. Lamadrid (vereda norte).
+ * Explanada de hormigón con bolardos, tótem grafito, pórtico rojo terracota y torre que baja
+ * por la barranca hacia calle Storni / B° Belgrano. El borde norte es un balcón abierto (sin edificios).
  */
-export function AscensorUrbano() {
-  const m = useMat();
-  const cabina = useRef<THREE.Group>(null);
-  const matBarranca = useMemo(() => new THREE.MeshStandardMaterial({ color: '#77735a', roughness: 1, flatShading: true }), []);
-  useFrame(({ clock }) => {
-    // Sube y baja con pausas en cada nivel (ciclo de 24 s).
-    const u = (clock.elapsedTime % 24) / 24;
-    const k = u < 0.2 ? 0 : u < 0.5 ? (u - 0.2) / 0.3 : u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3;
-    const e = k * k * (3 - 2 * k);
-    if (cabina.current) cabina.current.position.y = 0.4 + e * (ALTO - 3.4);
-  });
-  const h = LADO / 2;
-  const x0 = TX - h, x1 = TX + h, z0 = TZ - h, z1 = TZ + h;
-  const zPas0 = z0, zPas1 = Z_BARRANCA;
-  const largoPas = zPas0 - zPas1;
-  const diagonales = Math.floor(largoPas / 4);
+export const PLAZA_ASCENSOR = { x0: LAMADRID.x - 12, x1: LAMADRID.x + 12, z0: -21, z1: -T.medioAnchoCalzada } as const;
+const CX = LAMADRID.x + 3; // eje de la pasarela/pórtico
+const Z_MURO = -T.lineaFachada - 0.2;
+const { desnivel: DESNIVEL, talud: TALUD } = T.barranca;
+const Z_PIE = Z_MURO - TALUD;
+
+/** Cota del terreno al norte (balcón → talud → bajo de B° Belgrano). */
+export function cotaNorte(z: number) {
+  if (z >= Z_MURO) return 0;
+  if (z <= Z_PIE) return -DESNIVEL;
+  const k = (Z_MURO - z) / TALUD;
+  return -DESNIVEL * (k * k * (3 - 2 * k));
+}
+
+function geoTalud(ancho: number, segX: number, ruido: number, semilla: number) {
+  const g = new THREE.PlaneGeometry(ancho, 1, segX, 18);
+  g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const r = aleatorio(semilla);
+  for (let i = 0; i < p.count; i++) {
+    const t = p.getZ(i) + 0.5; // 0 = norte (pie), 1 = borde superior
+    const z = Z_PIE + t * TALUD - 0.01;
+    const n = t > 0.02 && t < 0.98 ? (r() - 0.5) * ruido : 0;
+    p.setZ(i, z);
+    p.setY(i, cotaNorte(z) + n);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+function useMaterialesLocales() {
+  return useMemo(
+    () => ({
+      grafito: new THREE.MeshStandardMaterial({ color: '#33363b', metalness: 0.35, roughness: 0.55 }),
+      gris: new THREE.MeshStandardMaterial({ color: '#7f858c', metalness: 0.7, roughness: 0.4 }),
+      terracota: new THREE.MeshStandardMaterial({ color: '#a4402c', roughness: 0.7 }),
+      hormigonClaro: new THREE.MeshStandardMaterial({ color: '#c9c5bd', roughness: 0.92 }),
+      piedra: new THREE.MeshStandardMaterial({ color: '#8b8478', roughness: 1 }),
+      ladrillo: new THREE.MeshStandardMaterial({ color: '#9a5236', roughness: 0.95 }),
+      pasto: new THREE.MeshStandardMaterial({ color: '#5f7b3b', roughness: 1 }),
+      bajo: new THREE.MeshStandardMaterial({ color: '#6d7d4a', roughness: 1 }),
+      follajeOscuro: new THREE.MeshStandardMaterial({ color: '#3f5f2c', roughness: 0.95 }),
+      tronco: new THREE.MeshStandardMaterial({ color: '#5a4636', roughness: 1 }),
+      led: new THREE.MeshStandardMaterial({ color: '#fff6e0', emissive: '#fff1d0', emissiveIntensity: 1.2 }),
+    }),
+    [],
+  );
+}
+
+/** Textura del tótem: logo circular arriba y "ASCENSOR URBANO" en letras blancas apiladas. */
+function useTexturaTotem(texto: string) {
+  return useMemo(() => {
+    const W = 128, Hh = 1216;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = Hh;
+    const x = c.getContext('2d')!;
+    x.fillStyle = '#33363b'; x.fillRect(0, 0, W, Hh);
+    x.strokeStyle = '#ffffff'; x.lineWidth = 7;
+    x.beginPath(); x.arc(W / 2, 80, 40, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = '#ffffff';
+    x.beginPath(); x.moveTo(W / 2, 52); x.lineTo(W / 2 + 18, 76); x.lineTo(W / 2 - 18, 76); x.fill();
+    x.beginPath(); x.moveTo(W / 2, 108); x.lineTo(W / 2 + 18, 84); x.lineTo(W / 2 - 18, 84); x.fill();
+    x.font = '700 62px Inter, Arial, sans-serif';
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    const letras = texto.split('');
+    const paso = (Hh - 200) / letras.length;
+    letras.forEach((l, i) => l.trim() && x.fillText(l, W / 2, 170 + paso * (i + 0.5)));
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, metalness: 0.2 });
+  }, [texto]);
+}
+
+function Baranda({ desde, hasta, m }: { desde: [number, number]; hasta: [number, number]; m: THREE.Material }) {
+  const dx = hasta[0] - desde[0], dz = hasta[1] - desde[1];
+  const L = Math.hypot(dx, dz), ang = Math.atan2(-dz, dx);
+  const n = Math.max(1, Math.round(L / 1.5));
+  const y0 = T.alturaCordon;
   return (
-    <group name="ascensor-urbano">
-      {/* Plaza de acceso */}
-      <Bloque x={[PLAZA_ASCENSOR.x0, PLAZA_ASCENSOR.x1]} y={[0, T.alturaCordon]} z={[-T.lineaFachada - 14, -T.lineaFachada]} m={m.veredaNueva} esc={1.2} sombra={false} />
-      <Bloque x={[x0 - 0.6, x1 + 0.6]} y={[T.alturaCordon, 0.6]} z={[z0 - 0.6, z1 + 0.6]} m={m.hormigon} />
-      {/* Columnas y anillos de la torre */}
-      {[[x0, z0], [x1, z0], [x0, z1], [x1, z1]].map(([x, z], i) => (
-        <Caja key={i} p={[x, ALTO / 2 + 0.6, z]} s={[0.4, ALTO, 0.4]} m={m.aceroOscuro} />
+    <group position={[desde[0], y0, desde[1]]} rotation={[0, ang, 0]}>
+      {Array.from({ length: n + 1 }, (_, i) => (
+        <Caja key={i} p={[(i * L) / n, 0.5, 0]} s={[0.05, 1, 0.05]} m={m} />
       ))}
-      {Array.from({ length: 6 }, (_, i) => 0.6 + (i + 1) * (ALTO / 6)).map((y) => (
-        <group key={y}>
-          <Caja p={[TX, y, z0]} s={[LADO, 0.2, 0.22]} m={m.aceroOscuro} />
-          <Caja p={[TX, y, z1]} s={[LADO, 0.2, 0.22]} m={m.aceroOscuro} />
-          <Caja p={[x0, y, TZ]} s={[0.22, 0.2, LADO]} m={m.aceroOscuro} />
-          <Caja p={[x1, y, TZ]} s={[0.22, 0.2, LADO]} m={m.aceroOscuro} />
+      <Caja p={[L / 2, 1.0, 0]} s={[L, 0.06, 0.06]} m={m} />
+      <Caja p={[L / 2, 0.55, 0]} s={[L, 0.03, 0.03]} m={m} />
+    </group>
+  );
+}
+
+function Farola({ x, z, haciaX = 1, m }: { x: number; z: number; haciaX?: 1 | -1; m: ReturnType<typeof useMaterialesLocales> }) {
+  return (
+    <group position={[x, T.alturaCordon, z]}>
+      <Caja p={[0, 3, 0]} s={[0.14, 6, 0.14]} m={m.gris} />
+      <Caja p={[haciaX * 0.9, 5.95, 0]} s={[1.8, 0.1, 0.12]} m={m.gris} />
+      <Caja p={[haciaX * 1.6, 5.87, 0]} s={[0.6, 0.08, 0.28]} m={m.gris} />
+      <Caja p={[haciaX * 1.6, 5.82, 0]} s={[0.5, 0.02, 0.22]} m={m.led} sombra={false} />
+    </group>
+  );
+}
+
+/** Bosque instanciado (arboleda densa de la barranca y del Parque Xibi Xibi). */
+function Bosque() {
+  const m = useMat();
+  const ml = useMaterialesLocales();
+  const troncos = useRef<THREE.InstancedMesh>(null);
+  const copasA = useRef<THREE.InstancedMesh>(null);
+  const copasB = useRef<THREE.InstancedMesh>(null);
+  const N = 320;
+  const arboles = useMemo(() => {
+    const r = aleatorio(77);
+    const out: { x: number; z: number; y: number; s: number }[] = [];
+    const calles = CALLES.filter((c) => c.cruza).map(bordes);
+    while (out.length < N) {
+      const x = -230 + r() * 460;
+      const z = Z_MURO - 1.8 - Math.pow(r(), 1.6) * 130;
+      if (calles.some(([a, b]) => x > a - 3 && x < b + 3)) continue;
+      if (x > CX - 5 && x < CX + 5 && z > Z_MURO - 22) continue;
+      out.push({ x, z, y: cotaNorte(z), s: 0.8 + r() * 0.9 });
+    }
+    return out;
+  }, []);
+  useLayoutEffect(() => {
+    const o = new THREE.Object3D();
+    arboles.forEach((a, i) => {
+      o.position.set(a.x, a.y + 2 * a.s, a.z); o.scale.set(a.s, a.s, a.s); o.rotation.set(0, 0, 0); o.updateMatrix();
+      troncos.current!.setMatrixAt(i, o.matrix);
+      o.position.set(a.x, a.y + 5.2 * a.s, a.z); o.scale.set(3.2 * a.s, 2.7 * a.s, 3.2 * a.s); o.rotation.set(0, i, 0); o.updateMatrix();
+      (i % 2 ? copasA : copasB).current!.setMatrixAt(i >> 1, o.matrix);
+    });
+    [troncos, copasA, copasB].forEach((r) => (r.current!.instanceMatrix.needsUpdate = true));
+  }, [arboles]);
+  return (
+    <group name="arboleda-barranca">
+      <instancedMesh ref={troncos} args={[undefined, ml.tronco, N]} castShadow>
+        <cylinderGeometry args={[0.18, 0.28, 4, 6]} />
+      </instancedMesh>
+      <instancedMesh ref={copasA} args={[undefined, m.follaje, N / 2]} castShadow receiveShadow>
+        <icosahedronGeometry args={[1, 1]} />
+      </instancedMesh>
+      <instancedMesh ref={copasB} args={[undefined, ml.follajeOscuro, N / 2]} castShadow receiveShadow>
+        <icosahedronGeometry args={[1, 1]} />
+      </instancedMesh>
+    </group>
+  );
+}
+
+/** Viviendas bajas de B° Belgrano al pie de la barranca (silueta de fondo). */
+function BarrioBajo() {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const N = 140;
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#d9d2c4', roughness: 0.9 }), []);
+  useLayoutEffect(() => {
+    const r = aleatorio(31);
+    const o = new THREE.Object3D();
+    const col = new THREE.Color();
+    const tonos = ['#d9d2c4', '#c9b8a0', '#e6dfd2', '#b9a48a', '#cfc6b8'];
+    for (let i = 0; i < N; i++) {
+      const w = 7 + r() * 6, h = 3 + Math.floor(r() * 3) * 2.8, d = 8 + r() * 5;
+      o.position.set(-260 + r() * 520, -DESNIVEL + h / 2, Z_PIE - 40 - r() * 160);
+      o.scale.set(w, h, d); o.updateMatrix();
+      ref.current!.setMatrixAt(i, o.matrix);
+      ref.current!.setColorAt(i, col.set(tonos[i % tonos.length]));
+    }
+    ref.current!.instanceMatrix.needsUpdate = true;
+    if (ref.current!.instanceColor) ref.current!.instanceColor.needsUpdate = true;
+  }, []);
+  return (
+    <instancedMesh ref={ref} args={[undefined, mat, N]} receiveShadow>
+      <boxGeometry />
+    </instancedMesh>
+  );
+}
+
+/** Borde norte: murete de piedra bola y ladrillo con pilares, talud verde y calles que bajan. */
+export function BordeNorte() {
+  const m = useMat();
+  const ml = useMaterialesLocales();
+  const talud = useMemo(() => geoTalud(900, 120, 1.2, 5), []);
+  const tramosMuro = tramos('norte').flatMap(([a, b]) => restarHuecos({ x0: a, x1: b, z0: Z_MURO - 0.35, z1: Z_MURO }, [{ x0: PLAZA_ASCENSOR.x0, x1: PLAZA_ASCENSOR.x1, z0: -50, z1: 0 }]));
+  const pilares = useRef<THREE.InstancedMesh>(null);
+  const posPilares = useMemo(() => tramosMuro.flatMap((r) => {
+    const out: number[] = [];
+    for (let x = r.x0 + 0.3; x <= r.x1 - 0.2; x += 4) out.push(x);
+    out.push(r.x1 - 0.25);
+    return out;
+  }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const o = new THREE.Object3D();
+    posPilares.forEach((x, i) => { o.position.set(x, 0.6, Z_MURO - 0.17); o.updateMatrix(); pilares.current!.setMatrixAt(i, o.matrix); });
+    pilares.current!.instanceMatrix.needsUpdate = true;
+  }, [posPilares]);
+  return (
+    <group name="borde-norte">
+      <mesh geometry={talud} material={ml.pasto} receiveShadow />
+      <mesh position={[0, -DESNIVEL - 0.02, Z_PIE - 200]} rotation={[-Math.PI / 2, 0, 0]} material={ml.bajo} receiveShadow>
+        <planeGeometry args={[900, 400]} />
+      </mesh>
+      {/* Calles que bajan por la barranca (Senador Pérez y Balcarce) */}
+      {CALLES.filter((c) => c.cruza).map((c) => (
+        <TaludCalle key={c.id} x={c.x} ancho={c.ancho} m={m.asfalto} />
+      ))}
+      {/* Murete bajo de piedra bola con pilares cuadrados de ladrillo visto */}
+      {tramosMuro.map((r, i) => (
+        <group key={i}>
+          <Bloque x={[r.x0, r.x1]} y={[0, 0.75]} z={[r.z0, r.z1]} m={ml.piedra} />
+          <Bloque x={[r.x0, r.x1]} y={[0.75, 0.85]} z={[r.z0 - 0.03, r.z1 + 0.03]} m={ml.ladrillo} />
         </group>
       ))}
-      {/* Piel de vidrio */}
-      <Bloque x={[x0 + 0.1, x1 - 0.1]} y={[0.6, ALTO + 0.6]} z={[z1 - 0.02, z1]} m={m.vidrio} sombra={false} />
-      <Bloque x={[x0 + 0.1, x1 - 0.1]} y={[0.6, ALTO + 0.6]} z={[z0, z0 + 0.02]} m={m.vidrio} sombra={false} />
-      <Bloque x={[x0, x0 + 0.02]} y={[0.6, ALTO + 0.6]} z={[z0 + 0.1, z1 - 0.1]} m={m.vidrio} sombra={false} />
-      <Bloque x={[x1 - 0.02, x1]} y={[0.6, ALTO + 0.6]} z={[z0 + 0.1, z1 - 0.1]} m={m.vidrio} sombra={false} />
-      {/* Cabina en movimiento */}
-      <group ref={cabina} position={[TX, 0.4, TZ]}>
-        <Caja p={[0, 1.4, 0]} s={[2.2, 2.6, 2.2]} m={m.aceroPintado} />
-        <Caja p={[0, 1.5, 1.11]} s={[1.8, 2, 0.02]} m={m.ledCalido} sombra={false} />
+      <instancedMesh ref={pilares} args={[undefined, ml.ladrillo, posPilares.length]} castShadow receiveShadow>
+        <boxGeometry args={[0.45, 1.2, 0.45]} />
+      </instancedMesh>
+      <Bosque />
+      <BarrioBajo />
+    </group>
+  );
+}
+
+function TaludCalle({ x, ancho, m }: { x: number; ancho: number; m: THREE.Material }) {
+  const geo = useMemo(() => {
+    const g = geoTalud(ancho, 2, 0, 1);
+    g.translate(x, 0.03, 0);
+    return g;
+  }, [x, ancho]);
+  return <mesh geometry={geo} material={m} receiveShadow />;
+}
+
+/** Ascensor Urbano 2 con su explanada, frente a calle Gral. Lamadrid. */
+export function AscensorUrbano() {
+  const m = useMat();
+  const ml = useMaterialesLocales();
+  const cabina = useRef<THREE.Group>(null);
+  const matTotem = useTexturaTotem(propuestaConfig.nombreAscensor);
+  const P = PLAZA_ASCENSOR, hc = T.alturaCordon;
+  const huecoRampa = { x0: RAMPA.x0, x1: RAMPA.x1, z0: P.z1 - 1.5, z1: P.z1 };
+  const losas = restarHuecos({ x0: P.x0, x1: P.x1, z0: P.z0, z1: P.z1 }, [huecoRampa]);
+  const bolardos = useMemo(() => {
+    const out: number[] = [];
+    for (let x = P.x0 + 0.7; x < P.x1 - 0.5; x += 1.5) if (x < RAMPA.x0 - 0.3 || x > RAMPA.x1 + 0.3) out.push(x);
+    return out;
+  }, [P.x0, P.x1]);
+  useFrame(({ clock }) => {
+    if (!cabina.current) return;
+    const k = (Math.sin(clock.elapsedTime * 0.25) + 1) / 2;
+    cabina.current.position.y = -DESNIVEL + 0.2 + k * (DESNIVEL + hc);
+  });
+  const zTorre0 = P.z0 - 6, zTorre1 = zTorre0 - 4.2;
+  const xT = -21.5 + (LAMADRID.x + 18), zT = P.z1 - 3.8;
+  return (
+    <group name="ascensor-urbano">
+      <BordeNorte />
+      {/* Explanada de hormigón claro (con rampa en la senda que viene de Lamadrid) */}
+      {losas.map((r, i) => (
+        <Bloque key={i} x={[r.x0, r.x1]} y={[0, hc]} z={[r.z0, r.z1]} m={ml.hormigonClaro} sombra={false} />
+      ))}
+      <Rampa r={huecoRampa} baja="+z" mat={ml.hormigonClaro} />
+      <Bloque x={[P.x0 - 0.3, P.x1 + 0.3]} y={[-DESNIVEL * 0.3, 0]} z={[P.z0 - 0.3, P.z1]} m={m.hormigonOscuro} sombra={false} />
+      {/* Bolardos metálicos cilíndricos sobre el cordón */}
+      {bolardos.map((x) => (
+        <mesh key={x} position={[x, hc + 0.45, P.z1 - 0.35]} material={m.acero} castShadow>
+          <cylinderGeometry args={[0.1, 0.1, 0.9, 14]} />
+        </mesh>
+      ))}
+      {/* 3 cubos de hormigón como asientos */}
+      {[[-24.6, -12.4], [-26.0, -13.9], [-24.2, -15.4]].map(([x, z], i) => (
+        <Caja key={i} p={[x + (LAMADRID.x + 18), hc + 0.25, z]} s={[0.55, 0.5, 0.55]} m={ml.hormigonClaro} />
+      ))}
+      {/* Tótem grafito con texto vertical y logo */}
+      <group position={[xT, hc, zT]}>
+        <Caja p={[0, 3.8, 0]} s={[1.0, 7.6, 0.55]} m={ml.grafito} />
       </group>
-      {/* Sala de máquinas y cartel */}
-      <Bloque x={[x0 - 0.4, x1 + 0.4]} y={[ALTO + 0.6, ALTO + 3.6]} z={[z0 - 0.4, z1 + 0.4]} m={m.aceroOscuro} />
-      <Cartel texto={propuestaConfig.nombreAscensor} ancho={5.2} alto={0.7} position={[TX, ALTO + 2.1, z1 + 0.42]} fondo={propuestaConfig.paletaCampana.primario} />
-      {/* Pasarela peatonal hacia la barranca */}
-      <group position={[TX, ALTO - 2.4, (zPas0 + zPas1) / 2]}>
-        <Caja p={[0, 0, 0]} s={[3, 0.35, largoPas]} m={m.aceroOscuro} />
-        <Caja p={[0, 3, 0]} s={[3.2, 0.25, largoPas]} m={m.aceroOscuro} />
-        {[-1.5, 1.5].map((x) => (
-          <group key={x}>
-            <Caja p={[x, 1.5, 0]} s={[0.02, 2.7, largoPas]} m={m.vidrio} sombra={false} />
-            <Caja p={[x, 0.25, 0]} s={[0.16, 0.16, largoPas]} m={m.acero} />
-            <Caja p={[x, 2.85, 0]} s={[0.16, 0.16, largoPas]} m={m.acero} />
-            {Array.from({ length: diagonales }, (_, i) => -largoPas / 2 + 2 + i * 4).map((z, i) => (
-              <Caja key={z} p={[x, 1.55, z]} s={[0.1, 0.1, 3.4]} m={m.acero} rot={[i % 2 ? 0.62 : -0.62, 0, 0]} />
-            ))}
+      {[1, -1].map((s) => (
+        <mesh key={s} position={[xT, hc + 3.9, zT + s * 0.281]} rotation={[0, s > 0 ? 0 : Math.PI, 0]} material={matTotem}>
+          <planeGeometry args={[0.86, 7.2]} />
+        </mesh>
+      ))}
+      {/* Farolas grises de brazo horizontal */}
+      <Farola x={P.x0 + 1.2} z={P.z1 - 1.0} m={ml} />
+      <Farola x={P.x1 - 1.2} z={P.z0 + 2.5} haciaX={-1} m={ml} />
+      <Farola x={P.x0 + 1.2} z={P.z0 + 2.5} m={ml} />
+      {/* Barandas laterales y del borde de la barranca */}
+      <Baranda desde={[P.x0 + 0.1, P.z1 - 0.8]} hasta={[P.x0 + 0.1, P.z0 + 0.1]} m={ml.gris} />
+      <Baranda desde={[P.x1 - 0.1, P.z1 - 0.8]} hasta={[P.x1 - 0.1, P.z0 + 0.1]} m={ml.gris} />
+      <Baranda desde={[P.x0 + 0.1, P.z0 + 0.1]} hasta={[CX - 2.2, P.z0 + 0.1]} m={ml.gris} />
+      <Baranda desde={[CX + 2.2, P.z0 + 0.1]} hasta={[P.x1 - 0.1, P.z0 + 0.1]} m={ml.gris} />
+      {/* Pórtico de acceso: marco metálico gris oscuro + portal interior rojo terracota + puertas vidriadas */}
+      <group position={[CX, hc, P.z0 + 1.0]}>
+        <Caja p={[-2.6, 2.3, 0]} s={[0.35, 4.6, 1.6]} m={ml.grafito} />
+        <Caja p={[2.6, 2.3, 0]} s={[0.35, 4.6, 1.6]} m={ml.grafito} />
+        <Caja p={[0, 4.75, -0.2]} s={[5.6, 0.4, 2.4]} m={ml.grafito} />
+        <Caja p={[-1.75, 1.9, -0.35]} s={[1.4, 3.8, 0.9]} m={ml.terracota} />
+        <Caja p={[1.75, 1.9, -0.35]} s={[1.4, 3.8, 0.9]} m={ml.terracota} />
+        <Caja p={[0, 4.15, -0.35]} s={[4.9, 0.8, 0.9]} m={ml.terracota} />
+        <Caja p={[0, 1.4, -0.6]} s={[2.1, 2.8, 0.04]} m={m.vidrio} sombra={false} />
+        <Caja p={[0, 1.4, -0.6]} s={[0.05, 2.8, 0.07]} m={ml.grafito} />
+        <Cartel texto={propuestaConfig.nombreAscensor + ' 2'} ancho={3.2} alto={0.42} position={[0, 4.15, 0.11]} fondo="#a4402c" />
+      </group>
+      {/* Pasarela cubierta hasta la torre */}
+      <group>
+        <Bloque x={[CX - 1.6, CX + 1.6]} y={[hc - 0.3, hc]} z={[zTorre0, P.z0]} m={ml.hormigonClaro} />
+        <Bloque x={[CX - 1.75, CX + 1.75]} y={[hc + 3.1, hc + 3.3]} z={[zTorre0, P.z0]} m={ml.grafito} />
+        {[-1, 1].map((s) => (
+          <group key={s}>
+            <Bloque x={[CX + s * 1.6 - 0.04, CX + s * 1.6 + 0.04]} y={[hc, hc + 3.1]} z={[zTorre0, P.z0]} m={m.vidrio} sombra={false} />
+            <Baranda desde={[CX + s * 1.5, P.z0]} hasta={[CX + s * 1.5, zTorre0]} m={ml.gris} />
           </group>
         ))}
       </group>
-      {/* Barranca / sector alto con arbolado */}
-      <Bloque x={[-30, 70]} y={[0, ALTO_BARRANCA]} z={[Z_BARRANCA - 40, Z_BARRANCA]} m={matBarranca} />
-      <Bloque x={[TX - 3, TX + 3]} y={[ALTO_BARRANCA, ALTO_BARRANCA + 3.2]} z={[Z_BARRANCA - 5, Z_BARRANCA]} m={m.hormigon} />
-      {[-18, -6, 6, 34, 46, 58].map((x, i) => (
-        <Arbol key={x} position={[x, ALTO_BARRANCA, Z_BARRANCA - 4 - (i % 3) * 3]} tipo={i % 3 === 1 ? 'lapacho' : 'verde'} escala={1.3} semilla={40 + i} />
-      ))}
+      {/* Torre vertical del ascensor que baja a calle Storni / B° Belgrano */}
+      <group>
+        <Bloque x={[CX - 2.3, CX + 2.3]} y={[-DESNIVEL, hc + 4.6]} z={[zTorre1, zTorre0]} m={m.vidrio} sombra={false} />
+        {[[-2.3, zTorre0], [2.3, zTorre0], [-2.3, zTorre1], [2.3, zTorre1]].map(([dx, z], i) => (
+          <Caja key={i} p={[CX + dx, (-DESNIVEL + hc + 4.6) / 2, z]} s={[0.25, DESNIVEL + hc + 4.6, 0.25]} m={ml.grafito} />
+        ))}
+        {Array.from({ length: 8 }, (_, i) => (
+          <Bloque key={i} x={[CX - 2.35, CX + 2.35]} y={[-DESNIVEL + i * 3.4, -DESNIVEL + i * 3.4 + 0.18]} z={[zTorre1 - 0.05, zTorre0 + 0.05]} m={ml.grafito} />
+        ))}
+        <Bloque x={[CX - 2.5, CX + 2.5]} y={[hc + 4.6, hc + 5.6]} z={[zTorre1 - 0.2, zTorre0 + 0.2]} m={ml.grafito} />
+        <Bloque x={[CX - 2.6, CX + 2.6]} y={[-DESNIVEL, -DESNIVEL + 0.2]} z={[zTorre1 - 3, zTorre0 + 0.4]} m={ml.hormigonClaro} />
+        <group ref={cabina} position={[CX, 0, (zTorre0 + zTorre1) / 2]}>
+          <Caja p={[0, 1.25, 0]} s={[2.4, 2.5, 2.4]} m={m.vidrioOscuro} />
+          <Caja p={[0, 2.55, 0]} s={[2.5, 0.12, 2.5]} m={ml.terracota} />
+        </group>
+      </group>
     </group>
   );
 }

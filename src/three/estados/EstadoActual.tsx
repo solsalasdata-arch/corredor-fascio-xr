@@ -1,5 +1,5 @@
-import { T, ESQUINA_OESTE, ESQUINA_ESTE } from '../../config/trazado';
-import { RAMPA, SENDA_LAMADRID } from '../modulos/Accesibilidad';
+import { T, CALLES, bordes, sobreCalle } from '../../config/trazado';
+import { CRUCES_FASCIO, SENDA_TRANSVERSAL } from '../modulos/Accesibilidad';
 import { GrupoContext, materiales } from '../util/materiales';
 import { Auto, Arbol, Bloque, Caja, Cartel, Luminaria, Persona } from '../escena/Elementos';
 import { Cebra, CebraX, LineaVial, TRAMOS_X } from '../escena/Calle';
@@ -25,8 +25,8 @@ export function EstadoActual() {
         {/* Demarcación gastada */}
         <LineaVial z={T.anchoCarril} m={m.pinturaGastada} />
         <LineaVial z={2 * T.anchoCarril} m={m.pinturaGastada} ancho={0.1} trazo={1.2} hueco={4} />
-        <Cebra x0={RAMPA.x0} x1={RAMPA.x1} z0={-H} z1={H} m={m.pinturaGastada} />
-        <CebraX x0={ESQUINA_OESTE} x1={ESQUINA_ESTE} z0={SENDA_LAMADRID.z0} z1={SENDA_LAMADRID.z1} m={m.pinturaGastada} />
+        {CRUCES_FASCIO.map((c) => <Cebra key={c.calle} x0={c.x0} x1={c.x1} z0={-H} z1={H} m={m.pinturaGastada} />)}
+        {CALLES.map((c) => <CebraX key={c.id} x0={bordes(c)[0]} x1={bordes(c)[1]} z0={SENDA_TRANSVERSAL.z0} z1={SENDA_TRANSVERSAL.z1} m={m.pinturaGastada} />)}
         {/* Bacheos */}
         {[[-14, 5.5, 2.4, 1.6], [8, 2.1, 1.8, 1.2], [-37, 7.4, 3, 1.4]].map(([x, z, w, d], i) => (
           <Caja key={i} p={[x, 0.004, z]} s={[w, 0.008, d]} m={m.hormigonOscuro} sombra={false} />
@@ -55,16 +55,16 @@ export function EstadoActual() {
         </mesh>
 
         {/* Iluminación escasa (sodio) */}
-        {[-48, 12, 52].map((x) => (
+        {[-118, -48, 12, 52, 92, 140].map((x) => (
           <Luminaria key={x} position={[x, hc, H + 0.45]} tipo="sodio" haciaZ={-1} />
         ))}
         {/* Arbolado escaso */}
-        <Arbol position={[-17, hc, 9.8]} tipo="seco" escala={0.75} semilla={5} />
+        <Arbol position={[-30, hc, 9.8]} tipo="seco" escala={0.75} semilla={5} />
         <Arbol position={[19, hc, 9.8]} tipo="verde" escala={0.7} semilla={8} />
         <Arbol position={[-55, hc, 9.8]} tipo="seco" escala={0.8} semilla={9} />
 
         {/* Autos estacionados sobre el cordón de la parada */}
-        {[-58, -44, -31, -21, -12, 6.5, 14, 21, 48, 61].map((x, i) => (
+        {[-162, -126, -104, -84, -58, -44, -31, 6.5, 14, 21, 48, 61, 76, 96, 126, 142].filter((x) => !sobreCalle(x - 2.5, x + 2.5) && !CRUCES_FASCIO.some((c) => x + 2.5 > c.x0 && x - 2.5 < c.x1)).map((x, i) => (
           <Auto key={x} position={[x, 0, 7.8]} pintura={i} />
         ))}
         {/* Vecinos esperando apretados en la vereda angosta */}

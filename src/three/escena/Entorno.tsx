@@ -57,7 +57,7 @@ export function Entorno() {
   return (
     <>
       <Environment key={horario} files={HDRI[horario]} background={!vistaTecnica} environmentIntensity={pr.env} backgroundIntensity={pr.fondo} />
-      <fog attach="fog" args={[pr.niebla, 120, 520]} />
+      <fog attach="fog" args={[pr.niebla, 220, 950]} />
       <directionalLight
         ref={sol}
         position={pr.sol}

@@ -1,9 +1,8 @@
 import * as THREE from 'three';
 import { useEffect, useMemo } from 'react';
-import { T, MEDIO_LARGO, ESQUINA_OESTE, ESQUINA_ESTE } from '../../config/trazado';
+import { T, MEDIO_LARGO, LAMADRID, tramos as tramosVereda } from '../../config/trazado';
 import { useEscena } from '../../store/useEscena';
 import { aleatorio } from '../util/geometria';
-import { PLAZA_ASCENSOR } from './AscensorUrbano';
 import { lienzo, textura } from '../util/texturas';
 
 const COLORES = ['#d8cfc0', '#c9b9a3', '#b9b3aa', '#e2ddd3', '#a89482', '#cfc6b8', '#9fa4a6', '#c7a98b', '#e6e1d6'];
@@ -92,26 +91,21 @@ function texturasFachada(e: Edificio) {
 function generar(): Edificio[] {
   const r = aleatorio(2024);
   const lista: Edificio[] = [];
-  const tramos: [number, number][] = [
-    [-MEDIO_LARGO, ESQUINA_OESTE - T.calleTransversal.veredas],
-    [ESQUINA_ESTE + T.calleTransversal.veredas, MEDIO_LARGO],
-  ];
+  // Solo vereda SUR: el borde norte es un balcón abierto sobre la barranca (sin edificios).
+  const v = T.veredasTransversales;
+  const tramos = tramosVereda('sur').map(([a, b]) => [a > -MEDIO_LARGO ? a + v : a, b < MEDIO_LARGO ? b - v : b] as [number, number]);
+  const xGastro = LAMADRID.x + 72; // referencia: frente gastronómico de Av. Fascio 1076
   let n = 0;
-  for (const lado of [1, -1] as const)
+  for (const lado of [1] as const)
     for (const [a, b] of tramos) {
       let x = a;
       while (x < b - 3) {
         let ancho = Math.min(b - x, 7 + Math.floor(r() * 7));
-        // Plaza del Ascensor Urbano (vereda norte, junto a calle Lamadrid): sin edificios.
-        if (lado < 0 && x < PLAZA_ASCENSOR.x1 && x + ancho > PLAZA_ASCENSOR.x0) {
-          if (x < PLAZA_ASCENSOR.x0) ancho = PLAZA_ASCENSOR.x0 - x;
-          else { x = PLAZA_ASCENSOR.x1; continue; }
-        }
         const pisos = 1 + Math.floor(r() * (lado > 0 ? 3 : 4));
         lista.push({
           x: x + ancho / 2, ancho, pisos, alto: 4.2 + pisos * 3.1 + 0.6, lado,
-          color: COLORES[Math.floor(r() * COLORES.length)], rubro: RUBROS[n % RUBROS.length],
-          toldo: r() < 0.45 ? TOLDOS[Math.floor(r() * TOLDOS.length)] : null, semilla: 100 + n,
+          color: COLORES[Math.floor(r() * COLORES.length)], rubro: x <= xGastro && x + ancho > xGastro ? 'GASTRONOMÍA · FASCIO 1076' : RUBROS[n % RUBROS.length],
+          toldo: x <= xGastro && x + ancho > xGastro ? TOLDOS[0] : r() < 0.45 ? TOLDOS[Math.floor(r() * TOLDOS.length)] : null, semilla: 100 + n,
         });
         n++;
         x += ancho;
