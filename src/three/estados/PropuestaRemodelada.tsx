@@ -5,7 +5,7 @@ import { X_DETENIDO_SECUNDARIA } from '../util/ciclos';
 import { restarHuecos } from '../util/piezas';
 import { useEscena } from '../../store/useEscena';
 import { GrupoContext, materiales } from '../util/materiales';
-import { Aparecer, Bloque, Caja, Luminaria, Persona, PersonaSillaRuedas } from '../escena/Elementos';
+import { Aparecer, Bloque, Caja, Luminaria } from '../escena/Elementos';
 import { Cebra, CebraX, LineaVial, TRAMOS_X } from '../escena/Calle';
 import { BusEnParada } from './BusEnParada';
 import { RefugioInteligente } from '../modulos/RefugioInteligente';
@@ -78,18 +78,6 @@ export function PropuestaRemodelada() {
           {mod.pantallaArribosTiempoReal && <Aparecer retardo={0.15}><PantallaArribos /></Aparecer>}
           {mod.totemSeguridad24hs && <Aparecer retardo={0.25}><TotemSeguridad /></Aparecer>}
           {mod.accesibilidadUniversal && <AccesoParada />}
-          {mod.refugioInteligenteLED ? (
-            <>
-              <Persona position={[-1.7, hc, 10.42]} rotation={Math.PI / 2} sentada />
-              <Persona position={[0.1, hc, 10.42]} rotation={Math.PI / 2} sentada />
-            </>
-          ) : (
-            <Persona position={[-0.5, hc, 10.2]} rotation={Math.PI / 2} />
-          )}
-          <Persona position={[0.8, hc, 7.6]} rotation={Math.PI / 2} />
-          <Persona position={[-4.4, hc, 10.9]} rotation={Math.PI / 1.5} />
-          <Persona position={[-13, hc, 8.6]} rotation={0} />
-          {mod.accesibilidadUniversal && <PersonaSillaRuedas position={[-3.0, hc, 9.7]} rotation={Math.PI / 2} />}
         </group>
         {/* PARADA DE APOYO — vereda norte, entre Gral. Lamadrid y Av. Senador Pérez */}
         {!ar && (mod.refugioInteligenteLED || mod.panelesSolaresYUsb) && (
@@ -98,7 +86,6 @@ export function PropuestaRemodelada() {
               <RefugioInteligente paneles={mod.panelesSolaresYUsb} pantalla={false} soloEnergia={!mod.refugioInteligenteLED} />
             </Aparecer>
             {mod.accesibilidadUniversal && <AccesoParada />}
-            <Persona position={[-1, hc, 10.42]} rotation={Math.PI / 2} sentada />
           </group>
         )}
         {!ar && mod.darsenaExclusivaColectivos && <DarsenaExclusiva />}

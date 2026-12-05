@@ -253,11 +253,11 @@ export const propuestaConfig = {
   waypoints: [
     {
       id: 'ascensor',
-      titulo: '1. Vista Peatonal Tótem y Pasarela del Ascensor Urbano',
+      titulo: '1. Conjunto del Ascensor Urbano 2: explanada, tótem, pórtico y torre',
       corto: 'Ascensor Urbano',
-      posicion: [-11, 1.65, -4.2],
-      objetivo: [-17.5, 3.4, -15.5],
-      modoSugerido: 'peaton',
+      posicion: [-8, 8.5, 8],
+      objetivo: [-16, 2, -22],
+      modoSugerido: 'orbital',
     },
     {
       id: 'refugio',

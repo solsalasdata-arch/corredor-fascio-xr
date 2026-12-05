@@ -2,7 +2,7 @@ import { T, CALLES, bordes, sobreCalle } from '../../config/trazado';
 import { CRUCES_FASCIO, SENDA_TRANSVERSAL } from '../modulos/Accesibilidad';
 import { GrupoContext, materiales } from '../util/materiales';
 import { useEscena } from '../../store/useEscena';
-import { Auto, Arbol, Bloque, Caja, Cartel, Luminaria, Persona } from '../escena/Elementos';
+import { Auto, Arbol, Bloque, Caja, Cartel, Luminaria } from '../escena/Elementos';
 import { Cebra, CebraX, TRAMOS_X } from '../escena/Calle';
 import { BusEnParada } from './BusEnParada';
 
@@ -37,14 +37,6 @@ export function EstadoActual({ sinNodo = false }: { sinNodo?: boolean }) {
         ))}
 
         </>}
-        {/* Gente esperando en la parada existente (grupo girado 180°: lado norte) */}
-        {!sinNodo && <group rotation={[0, Math.PI, 0]}>
-        <Persona position={[0.6, hc, 10.4]} rotation={Math.PI / 2} />
-        <Persona position={[1.5, hc, 10.9]} rotation={Math.PI / 2.4} />
-        <Persona position={[3.1, hc, 10.1]} rotation={Math.PI / 1.7} />
-        <Persona position={[-1.4, hc, 10.6]} rotation={Math.PI / 2} escala={0.95} />
-        <Persona position={[-3.4, 0, 8.4]} rotation={Math.PI / 2} />
-        </group>}
         {!ar && <>
         {/* Iluminación escasa (sodio) */}
         {[-118, -48, 12, 52, 92, 140].map((x) => (
