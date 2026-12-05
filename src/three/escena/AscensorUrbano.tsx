@@ -6,10 +6,10 @@ import { propuestaConfig } from '../../config/propuestaConfig';
 import { T, CALLES, bordes, tramos, LAMADRID } from '../../config/trazado';
 import { aleatorio } from '../util/geometria';
 import { texHormigonPeinado, texLadrilloVisto, texPiedraBola } from '../util/texturas';
-import { useMat } from '../util/materiales';
+import { materiales, useMat } from '../util/materiales';
 import { restarHuecos } from '../util/piezas';
 import { RAMPA, Rampa } from '../modulos/Accesibilidad';
-import { Bloque, Caja, Cartel } from './Elementos';
+import { Bloque, Caja, Cartel, geoCopa } from './Elementos';
 
 /**
  * ASCENSOR URBANO 2 — frente a la desembocadura de calle Gral. Lamadrid (vereda norte).
@@ -62,7 +62,7 @@ function useMaterialesLocales() {
       tronco: new THREE.MeshStandardMaterial({ color: '#5a4636', roughness: 1 }),
       pasto: new THREE.MeshStandardMaterial({ color: '#5f7b3b', roughness: 1 }),
       bajo: new THREE.MeshStandardMaterial({ color: '#6d7d4a', roughness: 1 }),
-      follajeOscuro: new THREE.MeshStandardMaterial({ color: '#3f5f2c', roughness: 0.95 }),
+      follajeOscuro: new THREE.MeshStandardMaterial({ color: '#9fb58c', map: materiales('comun').follaje.map, roughness: 0.95 }),
       led: new THREE.MeshStandardMaterial({ color: '#fff6e0', emissive: '#fff1d0', emissiveIntensity: 1.2 }),
       cono: new THREE.MeshBasicMaterial({ color: '#fff0d8', transparent: true, opacity: 0.028, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false, visible: false }),
     }),
@@ -161,11 +161,9 @@ function Bosque() {
       <instancedMesh ref={troncos} args={[undefined, ml.tronco, N]} castShadow>
         <cylinderGeometry args={[0.18, 0.28, 4, 6]} />
       </instancedMesh>
-      <instancedMesh ref={copasA} args={[undefined, m.follaje, N / 2]} castShadow receiveShadow>
-        <icosahedronGeometry args={[1, 1]} />
+      <instancedMesh ref={copasA} args={[geoCopa(0, true), m.follaje, N / 2]} castShadow receiveShadow>
       </instancedMesh>
-      <instancedMesh ref={copasB} args={[undefined, ml.follajeOscuro, N / 2]} castShadow receiveShadow>
-        <icosahedronGeometry args={[1, 1]} />
+      <instancedMesh ref={copasB} args={[geoCopa(1, true), ml.follajeOscuro, N / 2]} castShadow receiveShadow>
       </instancedMesh>
     </group>
   );

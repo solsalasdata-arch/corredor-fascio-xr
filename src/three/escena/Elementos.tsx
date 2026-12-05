@@ -9,6 +9,28 @@ import { desregistrarExtra, registrarExtra, useGrupo, useMat } from '../util/mat
 
 type V3 = [number, number, number];
 
+/** Copa de árbol orgánica: esfera suave deformada con ruido (sin facetas), 3 variantes compartidas. */
+const COPAS: THREE.BufferGeometry[] = [];
+export function geoCopa(variante = 0, lejana = false) {
+  const v = ((variante % 3) + 3) % 3;
+  const k = v + (lejana ? 3 : 0);
+  if (COPAS[k]) return COPAS[k];
+  const g = lejana ? new THREE.SphereGeometry(1, 18, 12) : new THREE.SphereGeometry(1, 32, 22);
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  const a = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    a.fromBufferAttribute(pos, i);
+    const n = Math.sin(a.x * 3.1 + v * 1.7) * Math.sin(a.y * 2.7 + v * 2.3) * Math.sin(a.z * 3.3 + v * 0.9) * 0.2
+      + Math.sin(a.x * 7.3 + v) * Math.sin(a.y * 8.1 + 1.3) * Math.sin(a.z * 6.7 + v * 2) * (lejana ? 0.05 : 0.1);
+    a.multiplyScalar(1 + n);
+    a.y *= 0.82;
+    pos.setXYZ(i, a.x, a.y, a.z);
+  }
+  g.computeVertexNormals();
+  COPAS[k] = g;
+  return g;
+}
+
 /** Caja simple. `esc` = repetición de textura en metros (UV en coordenadas de mundo). */
 export function Caja({
   p, s, m, esc, sombra = true, rot,
@@ -72,9 +94,28 @@ export const Colectivo = forwardRef<THREE.Group, { linea?: string; destino?: str
         {[1, -1].map((s) => (
           <Caja key={s} p={[-0.3, 2.05, s * (W / 2 + 0.005)]} s={[10.6, 1.05, 0.02]} m={m.vidrioOscuro} sombra={false} />
         ))}
+        {/* faldón en el color de la línea, parantes entre ventanas y pasarruedas */}
         {[1, -1].map((s) => (
-          <Caja key={'f' + s} p={[0, 0.95, s * (W / 2 + 0.006)]} s={[L - 0.4, 0.28, 0.02]} m={franja} sombra={false} />
+          <Caja key={'f' + s} p={[0, 0.98, s * (W / 2 + 0.006)]} s={[L - 0.3, 0.95, 0.02]} m={franja} sombra={false} />
         ))}
+        {[1, -1].map((s) => [-4.6, -3.1, -1.6, -0.5, 0.9, 2.4, 3.9].map((x) => (
+          <Caja key={`v${s}${x}`} p={[x, 2.05, s * (W / 2 + 0.012)]} s={[0.09, 1.07, 0.02]} m={m.carroceriaBlanca} sombra={false} />
+        )))}
+        {[1, -1].map((s) => [4.1, -3.4].map((x) => (
+          <mesh key={`a${s}${x}`} position={[x, 0.52, s * (W / 2 + 0.014)]} rotation={[Math.PI / 2, 0, 0]} material={m.goma}>
+            <cylinderGeometry args={[0.62, 0.62, 0.02, 20, 1, false, Math.PI / 2, Math.PI]} />
+          </mesh>
+        )))}
+        {[1, -1].map((s) => (
+          <group key={'e' + s} position={[L / 2 + 0.18, 2.55, s * (W / 2 + 0.16)]}>
+            <Caja p={[-0.12, 0.12, -s * 0.08]} s={[0.3, 0.04, 0.04]} m={m.goma} sombra={false} />
+            <Caja p={[0, -0.12, 0]} s={[0.06, 0.42, 0.2]} m={m.goma} sombra={false} />
+          </group>
+        ))}
+        <Caja p={[L / 2 + 0.03, 0.5, 0]} s={[0.12, 0.3, W - 0.06]} m={m.plasticoGris} sombra={false} />
+        <Caja p={[-L / 2 - 0.03, 0.5, 0]} s={[0.12, 0.3, W - 0.06]} m={m.plasticoGris} sombra={false} />
+        <Caja p={[L / 2 + 0.01, 1.0, 0]} s={[0.03, 0.42, W - 0.3]} m={franja} sombra={false} />
+        <Caja p={[-L / 2 - 0.01, 1.25, 0]} s={[0.03, 0.9, W - 0.3]} m={franja} sombra={false} />
         {/* puertas lado vereda (+z) */}
         <Caja p={[4.85, 1.45, W / 2 + 0.01]} s={[1.1, 2.1, 0.02]} m={m.vidrioOscuro} sombra={false} />
         <Caja p={[0.2, 1.45, W / 2 + 0.01]} s={[1.1, 2.1, 0.02]} m={m.vidrioOscuro} sombra={false} />
@@ -91,16 +132,7 @@ export const Colectivo = forwardRef<THREE.Group, { linea?: string; destino?: str
           <Caja key={'s' + z} p={[-L / 2 - 0.01, 0.9, z]} s={[0.04, 0.3, 0.22]} m={m.stopBus} sombra={false} />
         ))}
         <Caja p={[-1.5, 3.25, 0]} s={[3, 0.3, 1.8]} m={m.plasticoGris} />
-        {ruedas.map((r, i) => (
-          <group key={i} position={r}>
-            <mesh rotation={[Math.PI / 2, 0, 0]} material={m.goma} castShadow>
-              <cylinderGeometry args={[0.5, 0.5, 0.32, 20]} />
-            </mesh>
-            <mesh position={[0, 0, Math.sign(r[2]) * 0.17]} rotation={[Math.PI / 2, 0, 0]} material={m.llanta}>
-              <cylinderGeometry args={[0.28, 0.28, 0.02, 16]} />
-            </mesh>
-          </group>
-        ))}
+        {ruedas.map((r, i) => <Rueda key={i} p={r} r={0.5} ancho={0.32} />)}
       </group>
     );
   },
@@ -117,6 +149,45 @@ function HazFaros({ x }: { x: number }) {
   );
 }
 
+/** Silueta lateral extruida (sedán): carrocería con pasarruedas y cabina vidriada por separado. */
+function perfil(puntos: [number, number][], ancho: number, bisel: number) {
+  const f = new THREE.Shape();
+  puntos.forEach(([x, y], i) => (i ? f.lineTo(x, y) : f.moveTo(x, y)));
+  f.closePath();
+  const g = new THREE.ExtrudeGeometry(f, { depth: ancho - bisel * 2, bevelEnabled: true, bevelThickness: bisel, bevelSize: bisel * 0.8, bevelSegments: 3, curveSegments: 10 });
+  g.translate(0, 0, -(ancho - bisel * 2) / 2);
+  return g;
+}
+const arco = (cx: number, r: number, n = 7): [number, number][] =>
+  Array.from({ length: n }, (_, i) => { const t = Math.PI - (i / (n - 1)) * Math.PI; return [cx - Math.cos(t) * r, 0.3 + Math.sin(t) * r] as [number, number]; }).reverse();
+let GEO_AUTO: { cuerpo: THREE.BufferGeometry; cabina: THREE.BufferGeometry } | null = null;
+function geoAuto() {
+  if (GEO_AUTO) return GEO_AUTO;
+  const cuerpo = perfil([
+    [2.16, 0.3], ...arco(1.35, 0.4), ...arco(-1.35, 0.4), [-2.14, 0.3], [-2.17, 0.62], [-2.1, 0.94], [-1.62, 1.02], [0.9, 1.0], [1.75, 0.9], [2.1, 0.76], [2.17, 0.5],
+  ], 1.78, 0.09);
+  const cabina = perfil([[-1.6, 1.0], [-1.18, 1.4], [-0.9, 1.47], [0.05, 1.47], [0.3, 1.42], [0.98, 1.0]], 1.56, 0.07);
+  GEO_AUTO = { cuerpo, cabina };
+  return GEO_AUTO;
+}
+
+function Rueda({ p, r, ancho }: { p: V3; r: number; ancho: number }) {
+  const m = useMat();
+  return (
+    <group position={p}>
+      <mesh rotation={[Math.PI / 2, 0, 0]} material={m.goma} castShadow>
+        <cylinderGeometry args={[r, r, ancho, 22]} />
+      </mesh>
+      <mesh position={[0, 0, Math.sign(p[2]) * (ancho / 2 + 0.004)]} rotation={[Math.PI / 2, 0, 0]} material={m.llanta}>
+        <cylinderGeometry args={[r * 0.62, r * 0.62, 0.012, 18]} />
+      </mesh>
+      <mesh position={[0, 0, Math.sign(p[2]) * (ancho / 2 + 0.012)]} rotation={[Math.PI / 2, 0, 0]} material={m.goma}>
+        <cylinderGeometry args={[r * 0.2, r * 0.2, 0.012, 10]} />
+      </mesh>
+    </group>
+  );
+}
+
 export const Auto = forwardRef<THREE.Group, { pintura?: number; position?: V3; rotation?: V3; haz?: boolean }>(function Auto(
   { pintura = 0, position, rotation, haz = true },
   ref,
@@ -124,22 +195,33 @@ export const Auto = forwardRef<THREE.Group, { pintura?: number; position?: V3; r
   const m = useMat();
   const p = m.pinturas[pintura % m.pinturas.length];
   const ver = useEscena((s) => s.vehiculos);
+  const g = geoAuto();
   return (
     <group ref={ref} position={position} rotation={rotation} visible={ver}>
       {haz && <HazFaros x={2.16} />}
-      <RoundedBox args={[4.3, 0.72, 1.78]} radius={0.12} smoothness={2} position={[0, 0.66, 0]} material={p} castShadow receiveShadow />
-      <RoundedBox args={[2.3, 0.56, 1.58]} radius={0.1} smoothness={2} position={[-0.25, 1.28, 0]} material={m.vidrioOscuro} castShadow />
-      <Caja p={[-0.25, 1.57, 0]} s={[1.9, 0.04, 1.5]} m={p} sombra={false} />
-      {[0.6, -0.6].map((z) => (
-        <Caja key={z} p={[2.16, 0.72, z]} s={[0.02, 0.12, 0.34]} m={m.faroBus} sombra={false} />
+      <mesh geometry={g.cuerpo} material={p} castShadow receiveShadow />
+      <mesh geometry={g.cabina} material={m.vidrioOscuro} castShadow />
+      {/* techo y parantes en color de carrocería */}
+      <Caja p={[-0.42, 1.475, 0]} s={[1.0, 0.03, 1.44]} m={p} sombra={false} />
+      {[0.785, -0.785].map((z) => (
+        <Caja key={'p' + z} p={[-0.38, 1.22, z]} s={[0.07, 0.46, 0.012]} m={p} sombra={false} />
       ))}
+      {/* espejos, paragolpes, patentes y ópticas */}
+      {[0.93, -0.93].map((z) => (
+        <Caja key={'e' + z} p={[0.72, 1.06, z]} s={[0.14, 0.1, 0.1]} m={p} sombra={false} />
+      ))}
+      <Caja p={[2.15, 0.44, 0]} s={[0.1, 0.16, 1.66]} m={m.plasticoGris} sombra={false} />
+      <Caja p={[-2.15, 0.46, 0]} s={[0.1, 0.16, 1.66]} m={m.plasticoGris} sombra={false} />
+      <Caja p={[2.21, 0.46, 0]} s={[0.01, 0.11, 0.4]} m={m.carroceriaBlanca} sombra={false} />
+      <Caja p={[-2.21, 0.5, 0]} s={[0.01, 0.11, 0.4]} m={m.carroceriaBlanca} sombra={false} />
       {[0.62, -0.62].map((z) => (
-        <Caja key={'s' + z} p={[-2.16, 0.78, z]} s={[0.02, 0.12, 0.3]} m={m.stopBus} sombra={false} />
+        <Caja key={z} p={[2.15, 0.74, z]} s={[0.06, 0.1, 0.36]} m={m.faroBus} sombra={false} />
       ))}
-      {([[1.35, 0.8], [1.35, -0.8], [-1.35, 0.8], [-1.35, -0.8]] as const).map(([x, z], i) => (
-        <mesh key={i} position={[x, 0.32, z]} rotation={[Math.PI / 2, 0, 0]} material={m.goma} castShadow>
-          <cylinderGeometry args={[0.32, 0.32, 0.22, 16]} />
-        </mesh>
+      {[0.64, -0.64].map((z) => (
+        <Caja key={'s' + z} p={[-2.15, 0.82, z]} s={[0.06, 0.1, 0.34]} m={m.stopBus} sombra={false} />
+      ))}
+      {([[1.35, 0.78], [1.35, -0.78], [-1.35, 0.78], [-1.35, -0.78]] as const).map(([x, z], i) => (
+        <Rueda key={i} p={[x, 0.33, z]} r={0.33} ancho={0.22} />
       ))}
     </group>
   );
@@ -208,11 +290,17 @@ export function Arbol({ position, tipo = 'verde', escala = 1, semilla = 1, cazue
   const copa = tipo === 'lapacho' ? m.follajeLapacho : tipo === 'seco' ? m.follajeSeco : m.follaje;
   const bolas = useMemo(() => {
     const r = aleatorio(semilla * 97 + 3);
-    const n = tipo === 'seco' ? 3 : 6;
-    return Array.from({ length: n }, () => ({
-      p: [(r() - 0.5) * 2.2, 3.6 + r() * 1.4, (r() - 0.5) * 2.2] as V3,
-      s: (tipo === 'seco' ? 0.6 : 1.0) + r() * 0.6,
-    }));
+    const n = tipo === 'seco' ? 4 : 9;
+    return Array.from({ length: n }, (_, i) => {
+      const centro = i < 2;
+      const ang = r() * Math.PI * 2, d = centro ? r() * 0.4 : 0.8 + r() * 1.0;
+      const s = (tipo === 'seco' ? 0.55 : centro ? 1.5 : 0.85) + r() * 0.55;
+      return {
+        p: [Math.cos(ang) * d, (centro ? 4.3 : 3.5) + r() * 1.3, Math.sin(ang) * d] as V3,
+        s: [s * (0.95 + r() * 0.3), s * (0.8 + r() * 0.25), s * (0.95 + r() * 0.3)] as V3,
+        rot: r() * Math.PI * 2, v: Math.floor(r() * 3),
+      };
+    });
   }, [semilla, tipo]);
   return (
     <group position={position}>
@@ -223,16 +311,16 @@ export function Arbol({ position, tipo = 'verde', escala = 1, semilla = 1, cazue
         </>
       )}
       <group scale={escala}>
-        <mesh position={[0, 1.6, 0]} material={m.tronco} castShadow>
-          <cylinderGeometry args={[0.1, 0.17, 3.2, 8]} />
+        <mesh position={[0, 1.6, 0]} rotation={[0.03, 0, 0.04]} material={m.tronco} castShadow>
+          <cylinderGeometry args={[0.09, 0.19, 3.3, 10]} />
         </mesh>
-        <mesh position={[0.3, 3.2, 0.1]} rotation={[0.2, 0, -0.6]} material={m.tronco} castShadow>
-          <cylinderGeometry args={[0.05, 0.08, 1.4, 6]} />
-        </mesh>
-        {bolas.map((b, i) => (
-          <mesh key={i} position={b.p} scale={b.s} material={copa} castShadow receiveShadow>
-            <icosahedronGeometry args={[1, 1]} />
+        {([[0.32, 3.3, 0.1, 0.2, -0.6], [-0.3, 3.35, -0.15, -0.3, 0.6], [0.05, 3.5, 0.34, 0.75, 0.1]] as const).map(([x, y, z, rx, rz], i) => (
+          <mesh key={i} position={[x, y, z]} rotation={[rx, 0, rz]} material={m.tronco} castShadow>
+            <cylinderGeometry args={[0.035, 0.08, 1.6, 6]} />
           </mesh>
+        ))}
+        {bolas.map((b, i) => (
+          <mesh key={i} position={b.p} scale={b.s} rotation={[0, b.rot, 0]} geometry={geoCopa(b.v)} material={copa} castShadow receiveShadow />
         ))}
       </group>
     </group>

@@ -32,7 +32,7 @@ function Cerros() {
     const r = aleatorio(9);
     return Array.from({ length: 16 }, (_, i) => {
       const lado = i % 2 ? 1 : -1;
-      const g = new THREE.ConeGeometry(60 + r() * 70, 40 + r() * 70, 9, 4);
+      const g = new THREE.ConeGeometry(70 + r() * 80, 38 + r() * 60, 28, 8);
       const pos = g.attributes.position as THREE.BufferAttribute;
       for (let k = 0; k < pos.count; k++) {
         if (pos.getY(k) > -g.parameters.height / 2 + 0.1) {
@@ -45,7 +45,7 @@ function Cerros() {
       return { g, p: [-400 + i * 55 + r() * 30, g.parameters.height / 2 - 8, lado * (230 + r() * 120)] as [number, number, number] };
     });
   }, []);
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#6c7450', roughness: 1, flatShading: true }), []);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#66705a', roughness: 1 }), []);
   return <group>{geos.map((c, i) => <mesh key={i} geometry={c.g} position={c.p} material={mat} />)}</group>;
 }
 

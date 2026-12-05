@@ -64,12 +64,69 @@ export function texAsfalto(rojizo = false) {
 
 // ───────────────────────────── Hormigón ─────────────────────────────
 export function texHormigon(tono = 168) {
-  const color = lienzo(256, 256, (ctx, w, h) => {
+  const color = lienzo(512, 512, (ctx, w, h) => {
     ctx.fillStyle = gris(tono);
     ctx.fillRect(0, 0, w, h);
-    granos(ctx, w, h, 7000, 21, (r) => gris(tono - 30 + r() * 60, 0.35));
+    const r = aleatorio(21);
+    // manchas de humedad y desgaste
+    for (let i = 0; i < 40; i++) {
+      const x = r() * w, y = r() * h, rad = 30 + r() * 90;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      g.addColorStop(0, r() < 0.6 ? 'rgba(40,38,34,0.16)' : 'rgba(255,250,240,0.12)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    granos(ctx, w, h, 22000, 21, (rr) => gris(tono - 34 + rr() * 68, 0.35));
+    // fisuras finas
+    ctx.strokeStyle = 'rgba(35,33,30,0.35)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 5; i++) {
+      let x = r() * w, y = r() * h;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      for (let k = 0; k < 9; k++) { x += (r() - 0.5) * 46; y += (r() - 0.3) * 30; ctx.lineTo(x, y); }
+      ctx.stroke();
+    }
   });
-  return { map: textura(color) };
+  const bump = lienzo(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = gris(128);
+    ctx.fillRect(0, 0, w, h);
+    granos(ctx, w, h, 14000, 22, (rr) => gris(70 + rr() * 120, 0.5), 2);
+  });
+  return { map: textura(color), bumpMap: textura(bump, false) };
+}
+
+/** Revoque: relieve de grano fino y fisuras para muros y medianeras (se tiñe con el color del frente). */
+export function texRevoque() {
+  const color = lienzo(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#f2f0ec';
+    ctx.fillRect(0, 0, w, h);
+    const r = aleatorio(77);
+    for (let i = 0; i < 50; i++) {
+      const x = r() * w, y = r() * h, rad = 40 + r() * 100;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      g.addColorStop(0, r() < 0.7 ? 'rgba(70,60,48,0.13)' : 'rgba(255,255,255,0.2)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    // chorreaduras verticales
+    for (let i = 0; i < 26; i++) {
+      const x = r() * w, y = r() * h * 0.6, l = 60 + r() * 200;
+      const g = ctx.createLinearGradient(0, y, 0, y + l);
+      g.addColorStop(0, 'rgba(50,45,38,0.16)');
+      g.addColorStop(1, 'rgba(50,45,38,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, 3 + r() * 9, l);
+    }
+    granos(ctx, w, h, 16000, 78, (rr) => `rgba(${rr() < 0.5 ? 40 : 255},${rr() < 0.5 ? 38 : 255},${rr() < 0.5 ? 34 : 250},${rr() * 0.1})`);
+  });
+  const bump = lienzo(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = gris(128);
+    ctx.fillRect(0, 0, w, h);
+    granos(ctx, w, h, 16000, 79, (rr) => gris(60 + rr() * 140, 0.45), 2);
+  });
+  return { map: textura(color), bumpMap: textura(bump, false) };
 }
 
 // ───────────────────────────── Veredas ─────────────────────────────
@@ -105,11 +162,22 @@ export function texVeredaVieja() {
       }
     granos(ctx, w, h, 9000, 33, (rr) => `rgba(60,55,50,${rr() * 0.25})`);
   });
-  const bump = lienzo(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = gris(160);
+  const bump = lienzo(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = gris(165);
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = gris(40);
-    for (let i = 0; i <= 3; i++) { ctx.fillRect((i * w) / 3 - 2, 0, 4, h); ctx.fillRect(0, (i * h) / 3 - 2, w, 4); }
+    const r = aleatorio(35);
+    const s = w / 3;
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 3; j++) {
+        // baldosas levemente desniveladas entre sí
+        ctx.fillStyle = gris(140 + r() * 50);
+        ctx.fillRect(i * s, j * s, s, s);
+        ctx.fillStyle = gris(105);
+        for (let k = 1; k < 6; k++) ctx.fillRect(i * s + 3, j * s + (k * s) / 6, s - 6, 4);
+      }
+    granos(ctx, w, h, 12000, 36, (rr) => gris(80 + rr() * 120, 0.35), 2);
+    ctx.fillStyle = gris(25);
+    for (let i = 0; i <= 3; i++) { ctx.fillRect((i * w) / 3 - 3, 0, 6, h); ctx.fillRect(0, (i * h) / 3 - 3, w, 6); }
   });
   return { map: textura(color), bumpMap: textura(bump, false) };
 }
@@ -203,16 +271,32 @@ export function texMadera() {
 }
 
 export function texFollaje(base: string, semilla: number) {
-  const color = lienzo(256, 256, (ctx, w, h) => {
+  const color = lienzo(512, 512, (ctx, w, h) => {
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, w, h);
     const c = new THREE.Color(base);
-    granos(ctx, w, h, 5000, semilla, (r) => {
-      const k = 0.55 + r() * 0.9;
-      return `rgba(${Math.min(255, c.r * 255 * k)},${Math.min(255, c.g * 255 * k)},${Math.min(255, c.b * 255 * k)},0.85)`;
-    }, 6);
+    const r = aleatorio(semilla);
+    // manchas amplias de luz y sombra entre ramas
+    for (let i = 0; i < 90; i++) {
+      const x = r() * w, y = r() * h, rad = 30 + r() * 70, osc = r() < 0.55;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      g.addColorStop(0, osc ? 'rgba(8,22,6,0.3)' : 'rgba(190,215,120,0.14)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    // hojas: pequeñas elipses orientadas al azar
+    for (let i = 0; i < 9000; i++) {
+      const k = 0.72 + r() * 0.5;
+      ctx.fillStyle = `rgba(${Math.min(255, c.r * 255 * k)},${Math.min(255, c.g * 255 * k * 1.05)},${Math.min(255, c.b * 255 * k * 0.9)},0.8)`;
+      ctx.beginPath();
+      ctx.ellipse(r() * w, r() * h, 2 + r() * 3.5, 1 + r() * 1.6, r() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
   });
-  return { map: textura(color) };
+  const map = textura(color);
+  map.repeat.set(7, 4);
+  return { map };
 }
 
 /** Textura con texto pintado sobre el asfalto (ej. "SOLO BUS"). */

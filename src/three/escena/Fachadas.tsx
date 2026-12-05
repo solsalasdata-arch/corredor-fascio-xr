@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { T, MEDIO_LARGO, tramos as tramosVereda } from '../../config/trazado';
 import { useEscena } from '../../store/useEscena';
 import { aleatorio } from '../util/geometria';
-import { lienzo, textura } from '../util/texturas';
+import { lienzo, texRevoque, textura } from '../util/texturas';
 import { useMat } from '../util/materiales';
 import { Arbol, Caja } from './Elementos';
 
@@ -24,6 +24,7 @@ interface Edificio {
   detalle?: Detalle;
 }
 
+let REVOQUE: ReturnType<typeof texRevoque> | null = null;
 const PX = 28; // píxeles por metro en las texturas de fachada
 
 function texturasFachada(e: Edificio) {
@@ -147,7 +148,7 @@ function texturasFachada(e: Edificio) {
       ctx.fillRect(0.6 * PX, h - pb + 0.15 * PX, w - 1.2 * PX, 0.95 * PX);
     }
   });
-  return { map: textura(color), emissiveMap: textura(emisivo) };
+  return { map: textura(color), bumpMap: textura(color, false), emissiveMap: textura(emisivo) };
 }
 
 interface Lote { n: number; ancho: number; pisos: number; color: string; rubro?: string; detalle?: Detalle; toldo?: string }
@@ -352,9 +353,11 @@ export function Fachadas() {
   const datos = useMemo(
     () =>
       edificios.map((e) => {
-        const { map, emissiveMap } = texturasFachada(e);
-        const frente = new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: '#ffffff', emissiveIntensity: 0, roughness: 0.85 });
-        const resto = new THREE.MeshStandardMaterial({ color: e.color, roughness: 0.9 });
+        const { map, bumpMap, emissiveMap } = texturasFachada(e);
+        // el propio dibujo del frente da el relieve: vanos y vidrieras hundidos, marcos y molduras salientes
+        const frente = new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: 2.2, emissiveMap, emissive: '#ffffff', emissiveIntensity: 0, roughness: 0.88 });
+        const rev = (REVOQUE ??= texRevoque());
+        const resto = new THREE.MeshStandardMaterial({ color: e.color, map: rev.map, bumpMap: rev.bumpMap, bumpScale: 1.2, roughness: 0.94 });
         const mats = [resto, resto, resto, resto, resto, resto];
         mats[e.lado > 0 ? 5 : 4] = frente;
         return { e, mats, frente };
