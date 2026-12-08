@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { useEffect, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { XROrigin, useXR, useXRControllerLocomotion } from '@react-three/xr';
 import { propuestaConfig } from '../../config/propuestaConfig';
 import { T } from '../../config/trazado';
@@ -8,8 +8,12 @@ import { useEscena } from '../../store/useEscena';
 import { alturaPiso, waypointPendiente, waypointPorId, yawHacia } from '../navegacion/waypoints';
 import type { Waypoint } from '../../config/propuestaConfig';
 import { PanelVR } from './PanelVR';
+import { registrarOrigenXR } from './ajusteAR';
 
-/** Origen del jugador en VR (Meta Quest): joystick para caminar, giro por pasos y saltos a waypoints. */
+/**
+ * Origen del jugador en VR (Meta Quest): joystick para caminar, giro por pasos y saltos a waypoints.
+ * En realidad mixta la persona camina de verdad: sin joystick ni saltos, que despegarían el modelo de la calle real.
+ */
 export function OrigenXR() {
   const ref = useRef<THREE.Group>(null);
   const session = useXR((s) => s.session);
@@ -19,9 +23,16 @@ export function OrigenXR() {
   const enXR = !!session;
   // Modo Render (capturas limpias): sin el menú flotante.
   const modoRender = useEscena((s) => s.modoRender);
+  const ar = enXR && modo === 'immersive-ar';
   const tour = useRef({ t: 0, ultimoWp: 0, ultimoEstado: 0, idx: 0 });
+  const camaraXR = useThree((s) => s.gl.xr.getCamera());
 
-  useXRControllerLocomotion(ref, { speed: 1.8 }, { type: 'snap', degrees: 30 });
+  useXRControllerLocomotion(ref, ar ? false : { speed: 1.8 }, ar ? false : { type: 'snap', degrees: 30 });
+
+  useEffect(() => {
+    registrarOrigenXR(ref.current, camaraXR);
+    return () => registrarOrigenXR(null, null);
+  }, [camaraXR]);
 
   const colocar = (w: Waypoint) => {
     const g = ref.current;
@@ -36,13 +47,15 @@ export function OrigenXR() {
 
   useEffect(() => {
     setEnXR(enXR, modo === 'immersive-ar');
-    if (enXR) colocar(waypointPendiente() ?? waypointPorId('refugio'));
+    // En realidad mixta siempre se arranca en la parada (los otros puntos de vista son aéreos o lejanos).
+    const w = waypointPendiente();
+    if (enXR) colocar(ar ? waypointPorId('refugio') : w ?? waypointPorId('refugio'));
   }, [enXR, modo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!enXR) return;
     const w = waypointPendiente();
-    if (w) colocar(w);
+    if (w && !ar) colocar(w);
   }, [wp, enXR]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useFrame((_, dt) => {
@@ -50,7 +63,7 @@ export function OrigenXR() {
     if (!enXR || !g) return;
     const st = useEscena.getState();
     g.position.y = alturaPiso(g.position.x, g.position.z, st.estado);
-    if (st.modoNav !== 'recorrido') return;
+    if (st.modoNav !== 'recorrido' || ar) return;
     const cfg = propuestaConfig.recorridoAutomatico;
     const r = tour.current;
     r.t += dt;

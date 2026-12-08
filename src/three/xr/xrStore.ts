@@ -12,6 +12,8 @@ const emularQuest = import.meta.env.DEV && typeof location !== 'undefined'
 export const xrStore = createXRStore({
   emulate: false,
   offerSession: false,
+  // Modelos de controles y manos servidos por la propia app (no dependen del CDN de jsDelivr ni del wifi del lugar).
+  baseAssetPath: typeof document === 'undefined' ? undefined : new URL('xr-perfiles/', document.baseURI).href,
   foveation: 0.5,
   controller: { teleportPointer: false },
   hand: { teleportPointer: false },

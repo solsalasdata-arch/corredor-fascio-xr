@@ -1,5 +1,5 @@
-import { Suspense } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Suspense, useEffect } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
 import { XR } from '@react-three/xr';
 import { xrStore } from './xr/xrStore';
 import { muestraActual, muestraPropuesta, useEscena } from '../store/useEscena';
@@ -27,10 +27,18 @@ import { hayEscaneo } from './escaneo/escaneo';
 
 export { xrStore };
 
+/** Solo con `?emular=quest3` (dev): deja la escena a mano del guion de prueba del casco. */
+function ExponerEscena() {
+  const scene = useThree((s) => s.scene);
+  useEffect(() => { Object.assign(window, { __escenaXR: scene }); }, [scene]);
+  return null;
+}
+const conPrueba = import.meta.env.DEV && new URLSearchParams(location.search).get('emular') === 'quest3';
+
 /** Escena 3D completa del corredor Av. Fascio. */
 export function Escena() {
   const estado = useEscena((s) => s.estado);
-  // Realidad mixta (passthrough): solo se dibujan la parada y el Ascensor sobre la calle real.
+  // Realidad mixta (passthrough): solo se dibuja lo nuevo de la propuesta sobre la calle real.
   const ar = useEscena((s) => s.enAR);
   const sim = useEscena((s) => s.simVR && !s.enXR);
   // Passthrough simulado: la calle del Estado Actual hace de «mundo real» y la parada nueva se superpone.
@@ -56,7 +64,8 @@ export function Escena() {
           {!ar && !real && <Fachadas />}
           {!ar && !real && <Tendido />}
           {!ar && !real && <Trafico />}
-          <AscensorUrbano soloNodo={ar || real} />
+          {/* El Ascensor Urbano 2 ya existe: en realidad mixta se ve el real por la cámara, no se superpone el modelo. */}
+          {!ar && <AscensorUrbano soloNodo={real} />}
           {!real && (muestraActual(estado) || simAR) && <EstadoActual sinNodo={simAR && estado === 'propuesta'} />}
           {muestraPropuesta(estado) && <PropuestaRemodelada />}
           {!sim && <Hotspots />}
@@ -70,6 +79,7 @@ export function Escena() {
         <ControlesCamara />
         {sim && <PanelSimulador />}
         <OrigenXR />
+        {conPrueba && <ExponerEscena />}
       </XR>
     </Canvas>
   );
