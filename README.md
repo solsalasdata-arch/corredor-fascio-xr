@@ -42,6 +42,23 @@ AR_URL=https://otro-dominio/ar/ npm run qr-ar   # si el sitio se publica en otra
 Volver a correr `exportar-ar` después de cambiar la escena, para que la maqueta del celular quede al día.
 Los carteles de texto 3D (nombres de calles, pantalla de arribos) no viajan al GLB: en la página se reemplazan por etiquetas.
 
+## Dos ediciones: comercial y pública de campaña
+
+El mismo modelo 3D se publica con dos landings distintas, compiladas por separado:
+
+| Edición | Para quién | Landing | Comandos | Salida |
+|---|---|---|---|---|
+| **Comercial** | Equipo de campaña / cliente | `src/components/LandingPage.tsx`: catálogo de visores, calculadora de inversión, honorarios en USD con cotización (dolarapi) | `npm run dev` · `npm run build` | `dist/` |
+| **Pública de campaña** | Vecinos y prensa | `src/components/LandingCampana.tsx`: cómo está hoy, la propuesta y cómo recorrerla. **Sin precios, honorarios ni cotización** | `npm run dev:campana` · `npm run build:campana` · `npm run preview:campana` | `dist-campana/` |
+
+La edición de campaña arranca desde `src/main-campana.tsx` (modo `campana` en `vite.config.ts`), así que su bundle
+no incluye el código de la landing comercial ni las fotos de los visores. Las piezas compartidas viven en
+`src/components/landingComun.tsx`, que no debe importar nada con precios. Para chequear antes de publicar:
+
+```bash
+npm run build:campana && grep -rlE "dolarapi|[Hh]onorario|[0-9] USD|[Cc]otizaci" dist-campana/assets || echo "OK: sin precios"
+```
+
 ## Dónde se edita cada cosa
 
 | Qué querés cambiar | Archivo |
