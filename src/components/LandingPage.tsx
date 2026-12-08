@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import './landing.css';
+import { ANGULOS, Encabezado, useRevelado } from './landingComun';
 
 /** Honorarios y hardware en USD (moneda principal). El ARS se calcula con la cotización activa. */
 const HONORARIOS = { a: 350, b: 680 };
@@ -183,27 +184,6 @@ function Casco({ tipo }: { tipo: Tarjeta['dibujo'] }) {
   );
 }
 
-/** Revelado vertical suave al entrar en pantalla (IntersectionObserver, sin dependencias). */
-function useRevelado() {
-  const raiz = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const root = raiz.current;
-    if (!root) return;
-    const els = root.querySelectorAll<HTMLElement>('.lp-rev');
-    if (!('IntersectionObserver' in window)) return;
-    const alto = window.innerHeight;
-    els.forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < alto && r.bottom > 0) el.classList.add('lp-visible'); });
-    root.classList.add('lp-anim');
-    const io = new IntersectionObserver(
-      (entradas) => entradas.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('lp-visible'); io.unobserve(e.target); } }),
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-  return raiz;
-}
-
 function Contador({ etiqueta, valor, onChange }: { etiqueta: string; valor: number; onChange: (n: number) => void }) {
   return (
     <div className="lp-contador">
@@ -289,27 +269,6 @@ function Calculadora() {
   );
 }
 
-function Encabezado({ indice, titulo, children }: { indice: string; titulo: ReactNode; children?: ReactNode }) {
-  const [n, resto] = indice.split(' / ');
-  return (
-    <header className="lp-grilla lp-encabezado lp-rev">
-      <p className="lp-indice"><b className="lp-badge">{n} /</b> {resto}</p>
-      <div>
-        <h2>{titulo}</h2>
-        {children}
-      </div>
-    </header>
-  );
-}
-
-const IMG = (n: string) => `${import.meta.env.BASE_URL}img/${n}.jpg`;
-/** Ángulos clave del Modo Stand que se previsualizan en la portada (renders del propio modelo 3D). */
-const ANGULOS = [
-  { id: 'nodo', n: '01', tab: 'Modo Stand · Nodo Educativo', titulo: 'Nodo de Transporte Educativo', cota: 'DÁRSENA 18.0 m · VEREDA NORTE', img: IMG('stand-nodo'), alt: 'Render: refugio inteligente, tótem de seguridad y dársena del Nodo Educativo' },
-  { id: 'ascensor', n: '02', tab: 'Ascensor Urbano 2', titulo: 'Explanada del Ascensor Urbano 2', cota: 'CONEXIÓN PEATONAL 10.0 m', img: IMG('stand-ascensor'), alt: 'Render: tótem y pórtico del Ascensor Urbano 2' },
-  { id: 'corredor', n: '03', tab: 'Corredor Completo', titulo: 'Senador Pérez – Lamadrid – Balcarce', cota: '03 CARRILES · SENTIDO ESTE → OESTE', img: IMG('stand-corredor'), alt: 'Render aéreo del corredor completo de Av. Fascio' },
-];
-
 export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) => void }) {
   const raiz = useRevelado();
   const [angulo, setAngulo] = useState(0);
@@ -324,7 +283,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
   const cotizacion = useCotizacionEnVivo();
   return (
     <CotizacionCtx.Provider value={cotizacion}>
-    <div className="lp" id="inicio" ref={raiz}>
+    <div className="lp" ref={raiz}>
       <nav className={`lp-nav ${arriba ? 'lp-nav-clara' : ''}`}>
         <a className="lp-marca" href="#inicio">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -342,7 +301,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
         <button className="lp-btn lp-btn-pral lp-btn-chico" onClick={() => onAbrirVisor()}>EXPLORAR GEMELO 3D ↗</button>
       </nav>
 
-      <header className="lp-hero lp-stand">
+      <header className="lp-hero lp-stand" id="inicio">
         {ANGULOS.map((a, i) => (
           <img key={a.id} className={`lp-hero-fondo ${i === angulo ? 'lp-activo' : ''}`} src={a.img} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} />
         ))}
@@ -356,10 +315,11 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
             <h1 className="lp-rev">La nueva <em>Avenida Fascio</em>, lista para mostrar en el stand.</h1>
             <p className="lp-hero-bajada lp-rev">
               Nodo de Transporte Educativo junto al Ascensor Urbano 2, sobre Av. Gdor. José María Fascio (900–1100): 3 carriles de sentido único,
-              carril exclusivo bus y conexión peatonal a <span className="lp-mono">10 m</span> del Ascensor. Se recorre en pantalla, en visor VR o en Realidad Mixta.
+              carril exclusivo bus y conexión peatonal a <span className="lp-mono">10 m</span> del Ascensor. Se recorre en pantalla, en visor VR, en Realidad Mixta o como maqueta AR en el celular.
             </p>
             <div className="lp-ctas lp-rev">
               <button className="lp-btn lp-btn-pral" onClick={() => onAbrirVisor(true)}>Entrar en Modo Stand 3D →</button>
+              <a className="lp-btn lp-btn-linea" href="./ar/">Maqueta AR en el celular ↗</a>
               <a className="lp-btn lp-btn-linea" href="#visores">Simular Recorrido / Presupuesto ↓</a>
             </div>
           </div>

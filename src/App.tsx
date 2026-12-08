@@ -1,14 +1,18 @@
-import { lazy, Suspense, useCallback, useState } from 'react';
-import { LandingPage } from './components/LandingPage';
+import { lazy, Suspense, useCallback, useState, type ComponentType } from 'react';
 
 // El visor 3D (Canvas, Three.js, WebXR) se descarga y se monta solo al entrar a `viewer`.
 const Visor = lazy(() => import('./Visor'));
+// Herramienta interna para generar los GLB de la AR en celular (`npm run exportar-ar`); no va al build.
+const ExportarAR = import.meta.env.DEV ? lazy(() => import('./ar/ExportarAR')) : null;
 
 type Vista = 'landing' | 'viewer';
 
+/** La landing se inyecta desde el punto de entrada: comercial (`main.tsx`) o pública de campaña (`main-campana.tsx`). */
+export type LandingProps = { onAbrirVisor: (modoStand?: boolean) => void };
+
 const vistaInicial = (): Vista => (new URLSearchParams(window.location.search).get('view') === '3d' ? 'viewer' : 'landing');
 
-export default function App() {
+export default function App({ Landing }: { Landing: ComponentType<LandingProps> }) {
   const [view, setView] = useState<Vista>(vistaInicial);
   const [stand, setStand] = useState(() => new URLSearchParams(window.location.search).get('modo') === 'stand');
   const ir = useCallback((v: Vista, modoStand = false) => {
@@ -23,7 +27,8 @@ export default function App() {
     setView(v);
   }, []);
 
-  if (view === 'landing') return <LandingPage onAbrirVisor={(modoStand) => ir('viewer', modoStand)} />;
+  if (ExportarAR && new URLSearchParams(window.location.search).get('view') === 'exportar-ar') return <Suspense fallback={null}><ExportarAR /></Suspense>;
+  if (view === 'landing') return <Landing onAbrirVisor={(modoStand) => ir('viewer', modoStand)} />;
   return (
     <Suspense fallback={<div className="app" />}>
       <Visor stand={stand} onVolver={() => ir('landing')} />

@@ -22,6 +22,43 @@ npm run preview   # sirve dist/ → http://localhost:4173
 (Vercel, Netlify, GitHub Pages, un servidor propio). **WebXR exige HTTPS** para entrar en VR
 desde el Meta Quest (abrir el link en el navegador del casco → "Entrar en VR").
 
+## AR en el celular (maqueta sobre la mesa, QR en la parada)
+
+Página liviana en **`/ar/`** (demo: https://solsalasdata-arch.github.io/corredor-fascio-xr/ar/) que no carga la app 3D:
+muestra la maqueta del tramo Senador Pérez → Lamadrid → parada principal a escala **1:200** (~70 cm) y la apoya
+sobre una mesa, un banco o la vereda con la cámara del celular. Botones **Hoy / Propuesta**; `?estado=actual` abre "Hoy".
+
+- **Android** (Chrome con ARCore): AR WebXR con etiquetas. **iPhone** (Safari): AR Quick Look. Sin instalar apps.
+  Scene Viewer queda fuera a propósito: los GLB usan Draco y Scene Viewer no lo garantiza.
+- Usa [`<model-viewer>`](https://modelviewer.dev) 4.4 y el decodificador Draco servidos desde `public/ar/vendor/` (sin CDN).
+- Modelos: `public/ar/maqueta-propuesta.glb` y `maqueta-actual.glb` (~1–1,5 MB c/u, Draco). Se generan desde la misma escena:
+
+```bash
+npm run exportar-ar   # Vite + Chromium sin interfaz → hornea la escena en GLB (recorte y escala en src/ar/arConfig.ts)
+npm run qr-ar         # QR + cartel A5 imprimible: public/ar/qr-ar.svg y public/ar/cartel-parada.svg
+AR_URL=https://otro-dominio/ar/ npm run qr-ar   # si el sitio se publica en otra dirección
+```
+
+Volver a correr `exportar-ar` después de cambiar la escena, para que la maqueta del celular quede al día.
+Los carteles de texto 3D (nombres de calles, pantalla de arribos) no viajan al GLB: en la página se reemplazan por etiquetas.
+
+## Dos ediciones: comercial y pública de campaña
+
+El mismo modelo 3D se publica con dos landings distintas, compiladas por separado:
+
+| Edición | Para quién | Landing | Comandos | Salida |
+|---|---|---|---|---|
+| **Comercial** | Equipo de campaña / cliente | `src/components/LandingPage.tsx`: catálogo de visores, calculadora de inversión, honorarios en USD con cotización (dolarapi) | `npm run dev` · `npm run build` | `dist/` |
+| **Pública de campaña** | Vecinos y prensa | `src/components/LandingCampana.tsx`: cómo está hoy, la propuesta y cómo recorrerla. **Sin precios, honorarios ni cotización** | `npm run dev:campana` · `npm run build:campana` · `npm run preview:campana` | `dist-campana/` |
+
+La edición de campaña arranca desde `src/main-campana.tsx` (modo `campana` en `vite.config.ts`), así que su bundle
+no incluye el código de la landing comercial ni las fotos de los visores. Las piezas compartidas viven en
+`src/components/landingComun.tsx`, que no debe importar nada con precios. Para chequear antes de publicar:
+
+```bash
+npm run build:campana && grep -rlE "dolarapi|[Hh]onorario|[0-9] USD|[Cc]otizaci" dist-campana/assets || echo "OK: sin precios"
+```
+
 ## Dónde se edita cada cosa
 
 | Qué querés cambiar | Archivo |
