@@ -3,7 +3,7 @@ import { propuestaConfig, type ClaveModulo, type ModulosPropuesta } from '../con
 
 export type Estado = 'actual' | 'propuesta' | 'comparar';
 export type ModoNav = 'peaton' | 'recorrido' | 'orbital';
-export type Horario = 'dia' | 'dorada' | 'tarde' | 'noche';
+export type Horario = 'nublado' | 'dia' | 'dorada' | 'tarde' | 'noche';
 
 export interface HotspotActivo {
   tipo: 'beneficio' | 'problema';

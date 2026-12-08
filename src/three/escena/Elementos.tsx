@@ -2,34 +2,13 @@ import * as THREE from 'three';
 import { forwardRef, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
-import { cajaMundo, aleatorio } from '../util/geometria';
+import { cajaMundo } from '../util/geometria';
+import { geoArbol } from '../util/arboles';
 import { lienzo, textura } from '../util/texturas';
 import { useEscena } from '../../store/useEscena';
 import { desregistrarExtra, registrarExtra, useGrupo, useMat } from '../util/materiales';
 
 type V3 = [number, number, number];
-
-/** Copa de árbol orgánica: esfera suave deformada con ruido (sin facetas), 3 variantes compartidas. */
-const COPAS: THREE.BufferGeometry[] = [];
-export function geoCopa(variante = 0, lejana = false) {
-  const v = ((variante % 3) + 3) % 3;
-  const k = v + (lejana ? 3 : 0);
-  if (COPAS[k]) return COPAS[k];
-  const g = lejana ? new THREE.SphereGeometry(1, 18, 12) : new THREE.SphereGeometry(1, 32, 22);
-  const pos = g.attributes.position as THREE.BufferAttribute;
-  const a = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    a.fromBufferAttribute(pos, i);
-    const n = Math.sin(a.x * 3.1 + v * 1.7) * Math.sin(a.y * 2.7 + v * 2.3) * Math.sin(a.z * 3.3 + v * 0.9) * 0.2
-      + Math.sin(a.x * 7.3 + v) * Math.sin(a.y * 8.1 + 1.3) * Math.sin(a.z * 6.7 + v * 2) * (lejana ? 0.05 : 0.1);
-    a.multiplyScalar(1 + n);
-    a.y *= 0.82;
-    pos.setXYZ(i, a.x, a.y, a.z);
-  }
-  g.computeVertexNormals();
-  COPAS[k] = g;
-  return g;
-}
 
 /** Caja simple. `esc` = repetición de textura en metros (UV en coordenadas de mundo). */
 export function Caja({
@@ -288,40 +267,22 @@ export function PersonaSillaRuedas({ position, rotation = 0 }: { position: V3; r
 export function Arbol({ position, tipo = 'verde', escala = 1, semilla = 1, cazuela = false }: { position: V3; tipo?: 'verde' | 'lapacho' | 'seco'; escala?: number; semilla?: number; cazuela?: boolean }) {
   const m = useMat();
   const copa = tipo === 'lapacho' ? m.follajeLapacho : tipo === 'seco' ? m.follajeSeco : m.follaje;
-  const bolas = useMemo(() => {
-    const r = aleatorio(semilla * 97 + 3);
-    const n = tipo === 'seco' ? 4 : 9;
-    return Array.from({ length: n }, (_, i) => {
-      const centro = i < 2;
-      const ang = r() * Math.PI * 2, d = centro ? r() * 0.4 : 0.8 + r() * 1.0;
-      const s = (tipo === 'seco' ? 0.55 : centro ? 1.5 : 0.85) + r() * 0.55;
-      return {
-        p: [Math.cos(ang) * d, (centro ? 4.3 : 3.5) + r() * 1.3, Math.sin(ang) * d] as V3,
-        s: [s * (0.95 + r() * 0.3), s * (0.8 + r() * 0.25), s * (0.95 + r() * 0.3)] as V3,
-        rot: r() * Math.PI * 2, v: Math.floor(r() * 3),
-      };
-    });
-  }, [semilla, tipo]);
+  const geo = geoArbol(tipo, semilla);
+  const giro = (semilla * 2.399) % (Math.PI * 2);
   return (
     <group position={position}>
       {cazuela && (
         <>
-          <Caja p={[0, 0.005, 0]} s={[1.3, 0.02, 1.3]} m={m.aceroOscuro} sombra={false} />
-          <Caja p={[0, 0.012, 0]} s={[1.1, 0.02, 1.1]} m={m.tierra} sombra={false} />
+          {/* Cazuela de hormigón con tierra (como las de la vereda real) */}
+          {([[0, 0.62], [0, -0.62], [0.62, 0], [-0.62, 0]] as const).map(([x, z], i) => (
+            <Caja key={i} p={[x, 0.03, z]} s={x === 0 ? [1.3, 0.1, 0.06] : [0.06, 0.1, 1.18]} m={m.hormigon} sombra={false} />
+          ))}
+          <Caja p={[0, -0.02, 0]} s={[1.18, 0.02, 1.18]} m={m.tierra} sombra={false} />
         </>
       )}
-      <group scale={escala}>
-        <mesh position={[0, 1.6, 0]} rotation={[0.03, 0, 0.04]} material={m.tronco} castShadow>
-          <cylinderGeometry args={[0.09, 0.19, 3.3, 10]} />
-        </mesh>
-        {([[0.32, 3.3, 0.1, 0.2, -0.6], [-0.3, 3.35, -0.15, -0.3, 0.6], [0.05, 3.5, 0.34, 0.75, 0.1]] as const).map(([x, y, z, rx, rz], i) => (
-          <mesh key={i} position={[x, y, z]} rotation={[rx, 0, rz]} material={m.tronco} castShadow>
-            <cylinderGeometry args={[0.035, 0.08, 1.6, 6]} />
-          </mesh>
-        ))}
-        {bolas.map((b, i) => (
-          <mesh key={i} position={b.p} scale={b.s} rotation={[0, b.rot, 0]} geometry={geoCopa(b.v)} material={copa} castShadow receiveShadow />
-        ))}
+      <group scale={escala} rotation={[0, giro, 0]}>
+        <mesh geometry={geo.tronco} material={m.tronco} castShadow receiveShadow />
+        <mesh geometry={geo.hojas} material={copa} castShadow receiveShadow />
       </group>
     </group>
   );

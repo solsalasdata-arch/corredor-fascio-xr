@@ -21,6 +21,7 @@ const NOMBRES_MODULO: Record<ClaveModulo, string> = {
 };
 
 const HORARIOS: { id: Horario; texto: string }[] = [
+  { id: 'nublado', texto: 'Nublado' },
   { id: 'dia', texto: 'Día' },
   { id: 'dorada', texto: 'Hora dorada' },
   { id: 'tarde', texto: 'Atardecer' },
@@ -63,8 +64,9 @@ function Cargando() {
   const { progress, active } = useProgress();
   const [visible, setVisible] = useState(true);
   useEffect(() => {
-    if (!active && progress >= 100) {
-      const t = setTimeout(() => setVisible(false), 400);
+    // Con el cielo nublado procedural puede no haber descargas: si nada está cargando, se oculta igual.
+    if (!active) {
+      const t = setTimeout(() => setVisible(false), progress >= 100 ? 400 : 2500);
       return () => clearTimeout(t);
     }
   }, [active, progress]);
@@ -163,7 +165,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
       if (e.code === 'Escape') { st.setHotspot(null); if (st.simVR) st.setSimVR(false); }
       if (e.code === 'KeyH') st.setModoRender(!st.modoRender);
       if (e.code === 'KeyV') st.setVehiculos(!st.vehiculos);
-      if (e.code === 'KeyN') st.setHorario(st.horario === 'noche' ? 'dia' : 'noche');
+      if (e.code === 'KeyN') st.setHorario(st.horario === 'noche' ? propuestaConfig.escena.horarioInicial : 'noche');
     };
     window.addEventListener('keydown', kd);
     return () => window.removeEventListener('keydown', kd);
@@ -294,7 +296,8 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
           <button className={planta ? 'activo' : ''} onClick={() => setPlanta(!planta)}>Planta CAD</button>
           <button className={s.vehiculos ? 'activo' : ''} onClick={() => s.setVehiculos(!s.vehiculos)} aria-pressed={s.vehiculos} title="Mostrar u ocultar colectivos y autos (tecla V)"><IconoBus /><span>Vehículos</span></button>
           <div className="dia">
-            <button className={s.horario === 'dia' ? 'activo' : ''} onClick={() => s.setHorario('dia')}>Día</button>
+            <button className={s.horario === 'nublado' ? 'activo' : ''} onClick={() => s.setHorario('nublado')} title="Cielo cubierto, como el video de relevamiento">Nublado</button>
+            <button className={s.horario === 'dia' ? 'activo' : ''} onClick={() => s.setHorario('dia')}>Sol</button>
             <button className={s.horario === 'dorada' ? 'activo' : ''} onClick={() => s.setHorario('dorada')}>Hora dorada</button>
             <button className={s.horario === 'noche' ? 'activo' : ''} onClick={() => s.setHorario('noche')}>Noche</button>
           </div>

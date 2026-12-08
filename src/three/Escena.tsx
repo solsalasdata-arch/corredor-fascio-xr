@@ -7,6 +7,7 @@ import { Entorno } from './escena/Entorno';
 import { Calle } from './escena/Calle';
 import { Fachadas } from './escena/Fachadas';
 import { Trafico } from './escena/Trafico';
+import { Tendido } from './escena/Tendido';
 import { AscensorUrbano } from './escena/AscensorUrbano';
 import { Captura } from './Captura';
 import { PoseCamara } from './PoseCamara';
@@ -44,6 +45,7 @@ export function Escena() {
           <Entorno />
           {!ar && <Calle />}
           {!ar && <Fachadas />}
+          {!ar && <Tendido />}
           {!ar && <Trafico />}
           <AscensorUrbano soloNodo={ar} />
           {(muestraActual(estado) || simAR) && <EstadoActual sinNodo={simAR && estado === 'propuesta'} />}
