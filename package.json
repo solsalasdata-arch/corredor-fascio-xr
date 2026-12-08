@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:campana": "vite --mode campana",
     "build": "tsc -b && vite build",
+    "build:campana": "tsc -b && vite build --mode campana",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "preview:campana": "vite preview --mode campana"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

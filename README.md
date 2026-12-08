@@ -22,6 +22,23 @@ npm run preview   # sirve dist/ → http://localhost:4173
 (Vercel, Netlify, GitHub Pages, un servidor propio). **WebXR exige HTTPS** para entrar en VR
 desde el Meta Quest (abrir el link en el navegador del casco → "Entrar en VR").
 
+## Dos ediciones: comercial y pública de campaña
+
+El mismo modelo 3D se publica con dos landings distintas, compiladas por separado:
+
+| Edición | Para quién | Landing | Comandos | Salida |
+|---|---|---|---|---|
+| **Comercial** | Equipo de campaña / cliente | `src/components/LandingPage.tsx`: catálogo de visores, calculadora de inversión, honorarios en USD con cotización (dolarapi) | `npm run dev` · `npm run build` | `dist/` |
+| **Pública de campaña** | Vecinos y prensa | `src/components/LandingCampana.tsx`: cómo está hoy, la propuesta y cómo recorrerla. **Sin precios, honorarios ni cotización** | `npm run dev:campana` · `npm run build:campana` · `npm run preview:campana` | `dist-campana/` |
+
+La edición de campaña arranca desde `src/main-campana.tsx` (modo `campana` en `vite.config.ts`), así que su bundle
+no incluye el código de la landing comercial ni las fotos de los visores. Las piezas compartidas viven en
+`src/components/landingComun.tsx`, que no debe importar nada con precios. Para chequear antes de publicar:
+
+```bash
+npm run build:campana && grep -rlE "dolarapi|Honorario|USD" dist-campana/assets || echo "OK: sin precios"
+```
+
 ## Dónde se edita cada cosa
 
 | Qué querés cambiar | Archivo |
