@@ -131,9 +131,17 @@ function BarraRecorrido() {
   const setTrotar = useEscena((s) => s.setTrotar);
   const pista = useRef<HTMLDivElement>(null);
   const saltar = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('.recorrido-hito')) return;
     const r = pista.current!.getBoundingClientRect();
     const k = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
     caminarHasta(X_MIN + k * (X_MAX - X_MIN));
+  };
+  // flechas: avanzar o retroceder media cuadra; Inicio/Fin: extremos de la avenida
+  const teclado = (e: React.KeyboardEvent) => {
+    const d = { ArrowRight: 50, ArrowUp: 50, ArrowLeft: -50, ArrowDown: -50 }[e.key];
+    if (d) { e.preventDefault(); e.stopPropagation(); caminarHasta(Math.max(X_MIN, Math.min(X_MAX, x + d))); }
+    if (e.key === 'Home') { e.preventDefault(); caminarHasta(X_MIN); }
+    if (e.key === 'End') { e.preventDefault(); caminarHasta(X_MAX); }
   };
   return (
     <div className="recorrido">
@@ -141,10 +149,10 @@ function BarraRecorrido() {
         <span className="micro">Caminar por {NOMBRE_AVENIDA.replace('AV. GDOR. JOSÉ MARÍA ', 'Av. ').replace('FASCIO', 'Fascio')}</span>
         <button className={trotar ? 'activo' : ''} onClick={() => setTrotar(!trotar)} aria-pressed={trotar} title="Paso de trote (Shift)">{trotar ? 'Trotando' : 'Trotar'}</button>
       </div>
-      <div className="recorrido-pista" ref={pista} onPointerDown={saltar} role="slider" aria-label="Posición sobre la avenida" aria-valuemin={Math.round(X_MIN)} aria-valuemax={Math.round(X_MAX)} aria-valuenow={Math.round(x)}>
+      <div className="recorrido-pista" ref={pista} onPointerDown={saltar} tabIndex={0} onKeyDown={teclado} aria-valuetext={`${Math.round(x - X_MIN)} m desde Sen. Pérez`} role="slider" aria-label="Posición sobre la avenida" aria-valuemin={Math.round(X_MIN)} aria-valuemax={Math.round(X_MAX)} aria-valuenow={Math.round(x)}>
         <i className="recorrido-linea" />
         {HITOS.map((h) => (
-          <button key={h.nombre} className={`recorrido-hito ${'arriba' in h ? 'arriba' : ''}`} style={{ left: `${aPct(h.x)}%` }} onPointerDown={(e) => { e.stopPropagation(); caminarHasta(h.x); }}>
+          <button key={h.nombre} className={`recorrido-hito ${'arriba' in h ? 'arriba' : ''}`} style={{ left: `${aPct(h.x)}%` }} onClick={() => caminarHasta(h.x)}>
             <span>{h.nombre}</span>
           </button>
         ))}
@@ -203,8 +211,11 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
 
   useEffect(() => {
     const kd = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT') return;
       const st = useEscena.getState();
+      // Espacio sobre un botón o control enfocado conserva su activación nativa
+      if (e.code === 'Space' && (tag === 'BUTTON' || (e.target as HTMLElement)?.getAttribute?.('role') === 'slider')) return;
       if (e.code === 'Space') { e.preventDefault(); st.alternarEstado(); }
       if (/^Digit[1-4]$/.test(e.code)) st.irAWaypoint(C.waypoints[Number(e.code.slice(5)) - 1].id);
       if (e.code === 'KeyC') st.setEstado('comparar');
@@ -369,7 +380,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
       </div>
 
       {s.modoNav === 'peaton' && <Joystick />}
-      {s.modoNav === 'peaton' && !s.simVR && <BarraRecorrido />}
+      {s.modoNav === 'peaton' && !s.simVR && !mas && !planta && <BarraRecorrido />}
       <TarjetaHotspot />
     </div>
   );

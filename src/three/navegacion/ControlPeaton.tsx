@@ -16,6 +16,12 @@ import type { Waypoint } from '../../config/propuestaConfig';
 /** En el simulador de visor la cámara va a 1,68 m, la altura de ojos de un pasajero de pie. */
 const alturaOjos = () => (useEscena.getState().simVR ? 1.68 : T.alturaOjos);
 
+/** Límite norte del peatón en x: la explanada del Ascensor llega más lejos que la vereda. */
+const zMinEn = (x: number) => (x > PLAZA_ASCENSOR.x0 + 0.5 && x < PLAZA_ASCENSOR.x1 - 0.5 ? PLAZA_ASCENSOR.z0 + 0.6 : -T.lineaFachada + 0.35);
+
+/** Último salto de la barra ya atendido (sobrevive al desmontaje del control). */
+let saltoAtendido = 0;
+
 export function ControlPeaton() {
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
@@ -29,8 +35,9 @@ export function ControlPeaton() {
   const irA = (w: Waypoint, instantaneo = false) => {
     const lim = T.lineaFachada - 0.35;
     const p1 = new THREE.Vector3(
-      Math.max(RECORRIDO_PEATON[0], Math.min(RECORRIDO_PEATON[1], w.posicion[0])), 0, Math.max(PLAZA_ASCENSOR.z0 + 0.6, Math.min(lim, w.posicion[2])),
+      Math.max(RECORRIDO_PEATON[0], Math.min(RECORRIDO_PEATON[1], w.posicion[0])), 0, 0,
     );
+    p1.z = Math.max(zMinEn(p1.x), Math.min(lim, w.posicion[2]));
     const obj = new THREE.Vector3(...w.objetivo);
     const yaw1 = yawHacia(p1, obj);
     const ojo = alturaOjos() + alturaPiso(p1.x, p1.z, useEscena.getState().estado);
@@ -62,10 +69,12 @@ export function ControlPeaton() {
 
   // salto desde la barra de recorrido: vereda sur, mirando hacia el lado al que se avanza
   useEffect(() => {
-    if (!salto) return;
+    if (!salto || salto.n <= saltoAtendido) return;
+    saltoAtendido = salto.n;
     const s = st.current;
     const x = Math.max(RECORRIDO_PEATON[0], Math.min(RECORRIDO_PEATON[1], salto.x));
-    const z = s.pos.z > -T.cordonPropuesta && s.pos.z < T.cordonPropuesta ? T.cordonPropuesta + 1.6 : s.pos.z;
+    // misma vereda (norte o sur) que se venía caminando; desde la calzada, a la vereda sur
+    const z = s.pos.z <= -T.cordonPropuesta ? -T.cordonPropuesta - 1.6 : s.pos.z >= T.cordonPropuesta ? Math.min(s.pos.z, T.lineaFachada - 0.6) : T.cordonPropuesta + 1.6;
     const dir = x >= s.pos.x ? 1 : -1;
     irA({ id: 'salto', titulo: '', corto: '', posicion: [x, 0, z], objetivo: [x + dir * 30, 1.6, z - 2], modoSugerido: 'peaton' });
   }, [salto]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -131,8 +140,7 @@ export function ControlPeaton() {
         s.pos.x += (-sy * fwd + cy * der) * v;
         s.pos.z += (-cy * fwd - sy * der) * v;
         s.pos.x = Math.max(RECORRIDO_PEATON[0], Math.min(RECORRIDO_PEATON[1], s.pos.x));
-        const enPlaza = s.pos.x > PLAZA_ASCENSOR.x0 + 0.5 && s.pos.x < PLAZA_ASCENSOR.x1 - 0.5;
-        s.pos.z = Math.max(enPlaza ? PLAZA_ASCENSOR.z0 + 0.6 : -T.lineaFachada + 0.35, Math.min(T.lineaFachada - 0.35, s.pos.z));
+        s.pos.z = Math.max(zMinEn(s.pos.x), Math.min(T.lineaFachada - 0.35, s.pos.z));
       }
     }
     const piso = alturaPiso(s.pos.x, s.pos.z, useEscena.getState().estado);
