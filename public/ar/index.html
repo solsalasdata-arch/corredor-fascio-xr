@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B2545" />
+  <title>Av. Fascio en tu mesa · Realidad aumentada</title>
+  <meta name="description" content="Maqueta en realidad aumentada del corredor Av. Fascio (Senador Pérez – Balcarce) y el Nodo Ascensor Urbano 2. Apoyala sobre una mesa desde el celular." />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <!-- model-viewer 4.4.0 (Google, BSD-3/Apache-2.0) servido desde el mismo sitio: no depende de CDNs externos. -->
+  <script type="module" src="./vendor/model-viewer.min.js"></script>
+  <style>
+    @font-face { font-family: Inter; src: url(../fonts/Inter-Regular.woff) format('woff'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: Inter; src: url(../fonts/Inter-Bold.woff) format('woff'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: Inter; src: url(../fonts/Inter-ExtraBold.woff) format('woff'); font-weight: 800; font-display: swap; }
+    :root { --tinta: #0B2545; --celeste: #008FD5; --cobalto: #0066B3; --rojo: #D62828; --claro: #F7F8FA; }
+    * { box-sizing: border-box; margin: 0; }
+    html, body { height: 100%; }
+    body { font-family: Inter, system-ui, sans-serif; color: var(--tinta); background: var(--claro); display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+    header { background: var(--tinta); color: #fff; padding: calc(12px + env(safe-area-inset-top)) 18px 12px; }
+    header .firma { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #9fc6e8; font-weight: 700; }
+    header h1 { font-size: 20px; font-weight: 800; line-height: 1.15; margin-top: 2px; }
+    header h1 b { color: var(--celeste); }
+    header p { font-size: 13px; color: #c9d6e0; margin-top: 2px; }
+    main { flex: 1; position: relative; min-height: 0; }
+    model-viewer { width: 100%; height: 100%; background: linear-gradient(180deg, #e9eef3 0%, #f7f8fa 70%); --poster-color: transparent; --progress-bar-color: var(--celeste); }
+    .estado { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; background: #fff; border-radius: 999px; padding: 4px; box-shadow: 0 4px 18px rgba(11, 37, 69, .16); z-index: 2; }
+    .estado button { border: 0; background: none; font: 700 14px Inter, system-ui, sans-serif; padding: 9px 16px; border-radius: 999px; color: var(--tinta); cursor: pointer; }
+    .estado button[aria-pressed="true"] { background: var(--celeste); color: #fff; }
+    .estado button[data-estado="actual"][aria-pressed="true"] { background: var(--rojo); }
+    .boton-ar { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); border: 0; border-radius: 999px; padding: 15px 26px; font: 800 16px Inter, system-ui, sans-serif; color: #fff; background: linear-gradient(135deg, var(--celeste), var(--cobalto)); box-shadow: 0 8px 24px rgba(0, 102, 179, .4); white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+    .boton-ar svg { width: 22px; height: 22px; }
+    .hotspot { border: 0; background: var(--tinta); color: #fff; border-radius: 6px; padding: 4px 8px; font: 700 11px Inter, system-ui, sans-serif; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); transform: translateY(-50%); pointer-events: none; }
+    .hotspot.prop { background: var(--celeste); }
+    .hotspot.calle { background: rgba(255, 255, 255, .92); color: var(--tinta); }
+    model-viewer[data-estado="actual"] .hotspot.prop { display: none; }
+    .guia { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; }
+    model-viewer[ar-status="session-started"] .guia { display: flex; }
+    .guia div { background: rgba(11, 37, 69, .82); color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 15px; font-weight: 700; text-align: center; max-width: 80%; }
+    model-viewer[ar-tracking="tracking"] .guia, model-viewer[ar-status="object-placed"] .guia { display: none; }
+    .ayuda { padding: 14px 18px calc(14px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid rgba(11, 37, 69, .1); font-size: 14px; line-height: 1.45; }
+    .ayuda ol { padding-left: 20px; } .ayuda li + li { margin-top: 3px; }
+    .ayuda .pie { margin-top: 10px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #52637a; }
+    .ayuda a { color: var(--cobalto); font-weight: 700; }
+    .sin-ar { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #fff4e5; color: #7a4a00; font-size: 13px; }
+    .sin-ar.visible { display: block; }
+    .escritorio { display: none; }
+    @media (min-width: 900px) and (hover: hover) {
+      body { flex-direction: row; flex-wrap: wrap; }
+      header { width: 100%; }
+      main { height: calc(100% - 82px); flex: 1 1 60%; }
+      .ayuda { flex: 0 0 360px; border-top: 0; border-left: 1px solid rgba(11, 37, 69, .1); overflow: auto; }
+      .escritorio { display: block; margin-top: 14px; text-align: center; }
+      .escritorio img { width: 200px; height: 200px; }
+      .escritorio p { font-size: 13px; color: #52637a; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="firma">Propuesta Adriano Morone</div>
+    <h1>Av. Fascio <b>en tu mesa</b></h1>
+    <p>Senador Pérez – Balcarce · Nodo Ascensor Urbano 2</p>
+  </header>
+
+  <main>
+    <model-viewer id="maqueta" data-estado="propuesta"
+      src="./maqueta-propuesta.glb"
+      alt="Maqueta 3D del corredor Av. Fascio con la parada remodelada y el Ascensor Urbano 2"
+      ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="auto"
+      camera-controls touch-action="pan-y" interaction-prompt="auto"
+      camera-orbit="-20deg 48deg auto" min-camera-orbit="auto 10deg auto" max-camera-orbit="auto 85deg auto"
+      shadow-intensity="1" shadow-softness="0.8" exposure="1.05" tone-mapping="neutral"
+      environment-image="neutral">
+      <!-- Etiquetas: se ven en la vista 3D y en la AR de Chrome (WebXR). Posición en metros reales, ver script abajo. -->
+      <button class="hotspot prop" slot="hotspot-parada" data-metros="0 4.2 -9" data-position="0.1250m 0.0210m -0.0250m" data-normal="0m 1m 0m">Parada Educativa nueva</button>
+      <button class="hotspot" slot="hotspot-ascensor" data-metros="-15 13 -19" data-position="0.0500m 0.0650m -0.0750m" data-normal="0m 1m 0m">Ascensor Urbano 2</button>
+      <button class="hotspot prop" slot="hotspot-apoyo" data-metros="-80 4.2 -9" data-position="-0.2750m 0.0210m -0.0250m" data-normal="0m 1m 0m">Parada de apoyo</button>
+      <button class="hotspot calle" slot="hotspot-lamadrid" data-metros="-18 0.4 19" data-position="0.0350m 0.0020m 0.1150m" data-normal="0m 1m 0m">Gral. Lamadrid</button>
+      <button class="hotspot calle" slot="hotspot-fascio" data-metros="30 0.4 1.5" data-position="0.2750m 0.0020m 0.0275m" data-normal="0m 1m 0m">Av. Fascio →  sentido Oeste</button>
+
+      <button slot="ar-button" class="boton-ar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
+        Ver en mi mesa
+      </button>
+      <div class="guia"><div>Mové el celular despacio apuntando a una mesa o al piso</div></div>
+    </model-viewer>
+
+    <div class="estado" role="group" aria-label="Qué querés ver">
+      <button type="button" data-estado="actual" aria-pressed="false">Hoy</button>
+      <button type="button" data-estado="propuesta" aria-pressed="true">Propuesta</button>
+    </div>
+  </main>
+
+  <section class="ayuda">
+    <ol>
+      <li>Tocá <b>Ver en mi mesa</b> y apuntá a una superficie plana: una mesa, un banco o la vereda.</li>
+      <li>Cuando aparezca la maqueta, arrastrala con un dedo y girala con dos.</li>
+      <li>Pellizcá para agrandarla: podés llevarla hasta tamaño real.</li>
+    </ol>
+    <p class="sin-ar" id="sin-ar">Este navegador no abre la realidad aumentada. Podés mirar la maqueta en 3D acá arriba, o abrir este link desde Chrome (Android) o Safari (iPhone).</p>
+    <div class="escritorio">
+      <img src="./qr-ar.svg" alt="Código QR para abrir esta página en el celular" />
+      <p>Escaneá con el celular para verla en realidad aumentada.</p>
+    </div>
+    <div class="pie">
+      <a href="../?view=3d">Recorrido 3D completo →</a>
+      <span>Maqueta esquemática 1:200 · medidas aproximadas</span>
+    </div>
+  </section>
+
+  <script type="module">
+    // Debe coincidir con src/ar/arConfig.ts (recorte y escala con que se exportó el GLB).
+    const RECORTE = { x: [-95, 45], z: [-34, 26] }, ESCALA = 200;
+    const cx = (RECORTE.x[0] + RECORTE.x[1]) / 2, cz = (RECORTE.z[0] + RECORTE.z[1]) / 2;
+
+    await customElements.whenDefined('model-viewer');
+    const MV = customElements.get('model-viewer');
+    MV.dracoDecoderLocation = new URL('./vendor/draco/', location.href).href;
+
+    const mv = document.getElementById('maqueta');
+    // data-position ya viene escrito en el HTML; si se cambia el recorte o la escala, se recalcula acá.
+    for (const h of mv.querySelectorAll('[data-metros]')) {
+      const [x, y, z] = h.dataset.metros.split(' ').map(Number);
+      mv.updateHotspot({ name: h.slot, position: `${(x - cx) / ESCALA}m ${y / ESCALA}m ${(z - cz) / ESCALA}m`, normal: '0m 1m 0m' });
+    }
+
+    // ?estado=actual abre directamente la situación de hoy (útil para un segundo QR).
+    const inicial = new URLSearchParams(location.search).get('estado') === 'actual' ? 'actual' : 'propuesta';
+    const botones = document.querySelectorAll('.estado button');
+    const elegir = (estado) => {
+      mv.src = `./maqueta-${estado}.glb`;
+      mv.dataset.estado = estado;
+      botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.estado === estado)));
+    };
+    botones.forEach((b) => b.addEventListener('click', () => elegir(b.dataset.estado)));
+    if (inicial !== 'propuesta') elegir(inicial);
+
+    mv.addEventListener('load', () => {
+      if (!mv.canActivateAR && matchMedia('(hover: none)').matches) document.getElementById('sin-ar').classList.add('visible');
+    });
+  </script>
+</body>
+</html>

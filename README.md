@@ -22,6 +22,25 @@ npm run preview   # sirve dist/ → http://localhost:4173
 (Vercel, Netlify, GitHub Pages, un servidor propio). **WebXR exige HTTPS** para entrar en VR
 desde el Meta Quest (abrir el link en el navegador del casco → "Entrar en VR").
 
+## AR en el celular (maqueta sobre la mesa, QR en la parada)
+
+Página liviana en **`/ar/`** (demo: https://solsalasdata-arch.github.io/corredor-fascio-xr/ar/) que no carga la app 3D:
+muestra la maqueta del tramo Senador Pérez → Lamadrid → parada principal a escala **1:200** (~70 cm) y la apoya
+sobre una mesa, un banco o la vereda con la cámara del celular. Botones **Hoy / Propuesta**; `?estado=actual` abre "Hoy".
+
+- **Android** (Chrome): AR WebXR con etiquetas, o Scene Viewer. **iPhone** (Safari): AR Quick Look. Sin instalar apps.
+- Usa [`<model-viewer>`](https://modelviewer.dev) 4.4 y el decodificador Draco servidos desde `public/ar/vendor/` (sin CDN).
+- Modelos: `public/ar/maqueta-propuesta.glb` y `maqueta-actual.glb` (~1 MB c/u, Draco). Se generan desde la misma escena:
+
+```bash
+npm run exportar-ar   # Vite + Chromium sin interfaz → hornea la escena en GLB (recorte y escala en src/ar/arConfig.ts)
+npm run qr-ar         # QR + cartel A5 imprimible: public/ar/qr-ar.svg y public/ar/cartel-parada.svg
+AR_URL=https://otro-dominio/ar/ npm run qr-ar   # si el sitio se publica en otra dirección
+```
+
+Volver a correr `exportar-ar` después de cambiar la escena, para que la maqueta del celular quede al día.
+Los carteles de texto 3D (nombres de calles, pantalla de arribos) no viajan al GLB: en la página se reemplazan por etiquetas.
+
 ## Dónde se edita cada cosa
 
 | Qué querés cambiar | Archivo |

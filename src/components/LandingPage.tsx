@@ -356,10 +356,11 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
             <h1 className="lp-rev">La nueva <em>Avenida Fascio</em>, lista para mostrar en el stand.</h1>
             <p className="lp-hero-bajada lp-rev">
               Nodo de Transporte Educativo junto al Ascensor Urbano 2, sobre Av. Gdor. José María Fascio (900–1100): 3 carriles de sentido único,
-              carril exclusivo bus y conexión peatonal a <span className="lp-mono">10 m</span> del Ascensor. Se recorre en pantalla, en visor VR o en Realidad Mixta.
+              carril exclusivo bus y conexión peatonal a <span className="lp-mono">10 m</span> del Ascensor. Se recorre en pantalla, en visor VR, en Realidad Mixta o como maqueta AR en el celular.
             </p>
             <div className="lp-ctas lp-rev">
               <button className="lp-btn lp-btn-pral" onClick={() => onAbrirVisor(true)}>Entrar en Modo Stand 3D →</button>
+              <a className="lp-btn lp-btn-linea" href="./ar/">Maqueta AR en el celular ↗</a>
               <a className="lp-btn lp-btn-linea" href="#visores">Simular Recorrido / Presupuesto ↓</a>
             </div>
           </div>

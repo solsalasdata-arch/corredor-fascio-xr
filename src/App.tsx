@@ -3,6 +3,8 @@ import { LandingPage } from './components/LandingPage';
 
 // El visor 3D (Canvas, Three.js, WebXR) se descarga y se monta solo al entrar a `viewer`.
 const Visor = lazy(() => import('./Visor'));
+// Herramienta interna para generar los GLB de la AR en celular (`npm run exportar-ar`); no va al build.
+const ExportarAR = import.meta.env.DEV ? lazy(() => import('./ar/ExportarAR')) : null;
 
 type Vista = 'landing' | 'viewer';
 
@@ -23,6 +25,7 @@ export default function App() {
     setView(v);
   }, []);
 
+  if (ExportarAR && new URLSearchParams(window.location.search).get('view') === 'exportar-ar') return <Suspense fallback={null}><ExportarAR /></Suspense>;
   if (view === 'landing') return <LandingPage onAbrirVisor={(modoStand) => ir('viewer', modoStand)} />;
   return (
     <Suspense fallback={<div className="app" />}>
