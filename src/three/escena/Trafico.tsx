@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MEDIO_LARGO, Z_CARRIL_CENTRAL, Z_CARRIL_SUR } from '../../config/trazado';
-import { Auto } from './Elementos';
+import { Auto } from './Vehiculos';
 
 interface Vehiculo { z: number; dir: 1 | -1; v: number; x0: number; pintura: number }
 

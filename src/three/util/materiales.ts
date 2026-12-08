@@ -73,7 +73,7 @@ function crearSet() {
     ledCeleste: std({ color: '#d9f1ff', emissive: '#4fc3ff', emissiveIntensity: 1.5, roughness: 0.4 }),
     /** Cono de luz de luminarias y faros: solo visible en Modo Noche. */
     conoLuz: new THREE.MeshBasicMaterial({ color: '#ffdfae', transparent: true, opacity: 0.028, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false, visible: false }),
-    faroBus: std({ color: '#fffbe8', emissive: '#fff4d0', emissiveIntensity: 1.5 }),
+    faroBus: std({ color: '#d4dade', metalness: 0.3, roughness: 0.12, emissive: '#fff4d0', emissiveIntensity: 1.5 }),
     stopBus: std({ color: '#400', emissive: '#ff2a1a', emissiveIntensity: 1.2 }),
     plasticoGris: std({ color: '#5d646b', roughness: 0.55 }),
     figura: std({ color: '#e7e4dd', roughness: 0.85 }),
@@ -140,8 +140,8 @@ function aplicarHorarioSet(s: SetMateriales, h: Horario) {
   const v = (dia: number, dorada: number, tarde: number, noche: number) => (h === 'noche' ? noche : h === 'tarde' ? tarde : h === 'dorada' ? dorada : dia);
   s.ledCalido.emissiveIntensity = v(2.2, 3.6, 6, 9);
   s.ledSodio.emissiveIntensity = v(0.5, 1.2, 2.2, 6);
-  s.faroBus.emissiveIntensity = v(1.2, 2.2, 4, 9);
-  s.stopBus.emissiveIntensity = v(1.2, 1.4, 2.4, 5);
+  s.faroBus.emissiveIntensity = v(0.25, 1.2, 4, 9); // de día las ópticas casi no brillan
+  s.stopBus.emissiveIntensity = v(0.35, 1.0, 2.4, 5);
   s.ledAlertaAzul.emissiveIntensity = v(3, 3.6, 5, 7);
   s.ledCeleste.emissiveIntensity = v(1.5, 2.2, 4, 7);
   s.ledVerde.emissiveIntensity = v(2, 2, 3, 4);

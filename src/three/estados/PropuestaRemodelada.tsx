@@ -93,7 +93,7 @@ export function PropuestaRemodelada() {
         {!ar && mod.arboladoYVeredasNuevas && <Aparecer retardo={0.1} duracion={1.4}><Arbolado proporcionLapachos={propuestaConfig.escena.proporcionLapachos} /></Aparecer>}
 
         <BusEnParada />
-        {!ar && <BusEnParada xDetenido={X_DETENIDO_SECUNDARIA} desfase={10.9} linea="18" destino="UNIÓN BUS · B° MALVINAS" color="#12B5A6" />}
+        {!ar && <BusEnParada xDetenido={X_DETENIDO_SECUNDARIA} desfase={10.9} linea="18" destino="UNIÓN BUS · B° MALVINAS" color="#F2C21B" />}
       </group>
     </GrupoContext.Provider>
   );
