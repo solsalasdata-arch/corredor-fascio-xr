@@ -69,11 +69,14 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
 
   const nombre = cfg.candidato.split(' ')[0].toLowerCase();
   const [tema, setTema] = useState<Tema>(temaInicial);
-  const cambiarTema = () => setTema((t) => {
-    const nuevo: Tema = t === 'claro' ? 'oscuro' : 'claro';
+  const cambiarTema = () => {
+    const nuevo: Tema = tema === 'claro' ? 'oscuro' : 'claro';
     try { localStorage.setItem(CLAVE_TEMA, nuevo); } catch { /* modo privado */ }
-    return nuevo;
-  });
+    // La elección manda sobre `?tema` del enlace: se quita de la URL para que al volver del visor 3D se respete.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('tema')) { url.searchParams.delete('tema'); window.history.replaceState(window.history.state, '', url); }
+    setTema(nuevo);
+  };
   // Mientras corre la intro de los anteojos AR, la portada espera; al cerrarse el visor, entra escalonada.
   const [introLista, setIntroLista] = useState(false);
   const alTerminarIntro = useCallback(() => setIntroLista(true), []);
