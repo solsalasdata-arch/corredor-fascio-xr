@@ -62,6 +62,33 @@ function materialExportable(m: THREE.Material, color?: THREE.Color): THREE.Mater
   return c;
 }
 
+const exportable = (m: THREE.Material | undefined): m is THREE.Material =>
+  !!m && m.visible && !(m.transparent && m.opacity < 0.05) && !(m as THREE.MeshBasicMaterial).wireframe &&
+  (m instanceof THREE.MeshStandardMaterial || m instanceof THREE.MeshBasicMaterial || m instanceof THREE.MeshLambertMaterial || m instanceof THREE.MeshPhongMaterial);
+
+/**
+ * Separa una malla multimaterial (p. ej. las fachadas: frente con textura propia y laterales de revoque)
+ * en una geometría por grupo, para que cada cara conserve su material al hornear.
+ */
+function porMaterial(g: THREE.BufferGeometry, material: THREE.Material | THREE.Material[]): { geo: THREE.BufferGeometry; mat: THREE.Material }[] {
+  if (!Array.isArray(material)) return exportable(material) ? [{ geo: g, mat: material }] : [];
+  if (!g.groups.length) return exportable(material[0]) ? [{ geo: g, mat: material[0] }] : [];
+  // Sin índice, el vértice i corresponde a la posición i del índice: los rangos de grupo se aplican tal cual.
+  const plano = g.index ? g.toNonIndexed() : g;
+  const out: { geo: THREE.BufferGeometry; mat: THREE.Material }[] = [];
+  for (const grupo of g.groups) {
+    const m = material[grupo.materialIndex ?? 0];
+    if (!exportable(m)) continue;
+    const fin = Math.min(grupo.start + grupo.count, plano.attributes.position.count);
+    const sub = new THREE.BufferGeometry();
+    for (const [k, a] of Object.entries(plano.attributes) as [string, THREE.BufferAttribute][]) {
+      sub.setAttribute(k, new THREE.BufferAttribute(a.array.slice(grupo.start * a.itemSize, fin * a.itemSize), a.itemSize, a.normalized));
+    }
+    out.push({ geo: sub, mat: m });
+  }
+  return out;
+}
+
 type Vertice = { p: THREE.Vector3; n: THREE.Vector3; uv: THREE.Vector2 };
 const interp = (a: Vertice, b: Vertice, t: number): Vertice => ({ p: a.p.clone().lerp(b.p, t), n: a.n.clone().lerp(b.n, t).normalize(), uv: a.uv.clone().lerp(b.uv, t) });
 
@@ -130,11 +157,8 @@ function recolectar(raiz: THREE.Object3D, recorte: { x: [number, number]; z: [nu
     if (!malla.isMesh || !visibleEnCadena(o)) return;
     // Textos troika (carteles, nombres de calles): su material es un shader propio que el GLB no admite.
     if ('text' in o || malla.userData.noExportarAR) return;
-    const mats = Array.isArray(malla.material) ? malla.material : [malla.material];
-    const m0 = mats[0];
-    if (!m0 || !m0.visible || (m0.transparent && m0.opacity < 0.05)) return;
-    if (!(m0 instanceof THREE.MeshStandardMaterial || m0 instanceof THREE.MeshBasicMaterial || m0 instanceof THREE.MeshLambertMaterial || m0 instanceof THREE.MeshPhongMaterial)) return;
-    if ((m0 as THREE.MeshBasicMaterial).wireframe) return;
+    const partes = porMaterial(malla.geometry, malla.material);
+    if (!partes.length) return;
     const inst = o as THREE.InstancedMesh;
     if (inst.isInstancedMesh) {
       const mi = new THREE.Matrix4(), mw = new THREE.Matrix4(), col = new THREE.Color();
@@ -143,12 +167,12 @@ function recolectar(raiz: THREE.Object3D, recorte: { x: [number, number]; z: [nu
         mw.multiplyMatrices(inst.matrixWorld, mi);
         if (!tocaRecorte(inst.geometry, mw)) continue;
         const c = inst.instanceColor ? (inst.getColorAt(i, col), col.clone()) : undefined;
-        agregar(inst.geometry, mw, mat(m0, c));
+        for (const p of partes) agregar(p.geo, mw, mat(p.mat, c));
       }
       return;
     }
     if (!tocaRecorte(malla.geometry, malla.matrixWorld)) return;
-    agregar(malla.geometry, malla.matrixWorld, mat(m0));
+    for (const p of partes) agregar(p.geo, malla.matrixWorld, mat(p.mat));
   });
   return piezas;
 }
@@ -253,7 +277,8 @@ function Exportador({ estado }: { estado: Estado }) {
 
 export default function ExportarAR() {
   const estado: Estado = new URLSearchParams(window.location.search).get('estado') === 'actual' ? 'actual' : 'propuesta';
-  useEscena.setState({ estado, vehiculos: false, horario: 'dia' });
+  // vehiculos: true para que el colectivo detenido en la parada entre en la maqueta (el tránsito general, <Trafico>, no se monta).
+  useEscena.setState({ estado, vehiculos: true, horario: 'dia' });
   aplicarHorario('dia');
   return (
     <div style={{ position: 'fixed', inset: 0 }}>

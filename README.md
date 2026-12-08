@@ -28,9 +28,10 @@ Página liviana en **`/ar/`** (demo: https://solsalasdata-arch.github.io/corredo
 muestra la maqueta del tramo Senador Pérez → Lamadrid → parada principal a escala **1:200** (~70 cm) y la apoya
 sobre una mesa, un banco o la vereda con la cámara del celular. Botones **Hoy / Propuesta**; `?estado=actual` abre "Hoy".
 
-- **Android** (Chrome): AR WebXR con etiquetas, o Scene Viewer. **iPhone** (Safari): AR Quick Look. Sin instalar apps.
+- **Android** (Chrome con ARCore): AR WebXR con etiquetas. **iPhone** (Safari): AR Quick Look. Sin instalar apps.
+  Scene Viewer queda fuera a propósito: los GLB usan Draco y Scene Viewer no lo garantiza.
 - Usa [`<model-viewer>`](https://modelviewer.dev) 4.4 y el decodificador Draco servidos desde `public/ar/vendor/` (sin CDN).
-- Modelos: `public/ar/maqueta-propuesta.glb` y `maqueta-actual.glb` (~1 MB c/u, Draco). Se generan desde la misma escena:
+- Modelos: `public/ar/maqueta-propuesta.glb` y `maqueta-actual.glb` (~1–1,5 MB c/u, Draco). Se generan desde la misma escena:
 
 ```bash
 npm run exportar-ar   # Vite + Chromium sin interfaz → hornea la escena en GLB (recorte y escala en src/ar/arConfig.ts)

@@ -13,7 +13,7 @@ const n = qr.modules.size;
 const camino = (x0, y0, tam) => {
   const m = tam / n;
   let d = '';
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.modules.get(x, y)) d += `M${(x0 + x * m).toFixed(3)} ${(y0 + y * m).toFixed(3)}h${m.toFixed(3)}v${m.toFixed(3)}h-${m.toFixed(3)}z`;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.modules.get(y, x)) /* BitMatrix.get(fila, columna) */ d += `M${(x0 + x * m).toFixed(3)} ${(y0 + y * m).toFixed(3)}h${m.toFixed(3)}v${m.toFixed(3)}h-${m.toFixed(3)}z`;
   return d;
 };
 
