@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "preview:campana": "vite preview --mode campana",
     "exportar-ar": "node scripts/exportar-ar.mjs",
-    "qr-ar": "node scripts/generar-qr.mjs"
+    "qr-ar": "node scripts/generar-qr.mjs",
+    "probar-casco": "node scripts/probar-casco.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

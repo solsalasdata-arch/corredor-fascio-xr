@@ -1,5 +1,13 @@
 import { createXRStore } from '@react-three/xr';
 
+/**
+ * Solo en `npm run dev`: con `?emular=quest3` se inyecta el emulador de Meta Quest 3 (IWER) para probar
+ * la sesión de realidad mixta sin casco. En el build de producción el emulador ni siquiera se publica
+ * (ver `sinEmuladorXR` en vite.config.ts).
+ */
+const emularQuest = import.meta.env.DEV && typeof location !== 'undefined'
+  && new URLSearchParams(location.search).get('emular') === 'quest3';
+
 /** Store WebXR (Meta Quest 3 / 3S): controles Touch Plus y seguimiento de manos, VR completo y realidad mixta. */
 export const xrStore = createXRStore({
   emulate: false,
@@ -13,4 +21,14 @@ export const xrStore = createXRStore({
 export async function cambiarModoXR(ar: boolean) {
   try { await xrStore.getState().session?.end(); } catch { /* la sesión ya estaba cerrada */ }
   try { await (ar ? xrStore.enterAR() : xrStore.enterVR()); } catch (e) { console.warn('No se pudo iniciar la sesión XR', e); }
+}
+
+if (emularQuest) {
+  // IWER reemplaza el navigator.xr del navegador (Chrome trae uno propio sin visor conectado).
+  void Promise.all([import('iwer'), import('../../store/useEscena')]).then(([{ XRDevice, metaQuest3 }, { useEscena }]) => {
+    const casco = new XRDevice(metaQuest3);
+    casco.installRuntime({ forceInstall: true });
+    // Acceso para el guion de prueba (scripts/probar-casco.mjs).
+    (window as unknown as Record<string, unknown>).__pruebaXR = { casco, xrStore, useEscena, cambiarModoXR };
+  });
 }
