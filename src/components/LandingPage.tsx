@@ -283,7 +283,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
   const cotizacion = useCotizacionEnVivo();
   return (
     <CotizacionCtx.Provider value={cotizacion}>
-    <div className="lp" id="inicio" ref={raiz}>
+    <div className="lp" ref={raiz}>
       <nav className={`lp-nav ${arriba ? 'lp-nav-clara' : ''}`}>
         <a className="lp-marca" href="#inicio">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -301,7 +301,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
         <button className="lp-btn lp-btn-pral lp-btn-chico" onClick={() => onAbrirVisor()}>EXPLORAR GEMELO 3D ↗</button>
       </nav>
 
-      <header className="lp-hero lp-stand">
+      <header className="lp-hero lp-stand" id="inicio">
         {ANGULOS.map((a, i) => (
           <img key={a.id} className={`lp-hero-fondo ${i === angulo ? 'lp-activo' : ''}`} src={a.img} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} />
         ))}

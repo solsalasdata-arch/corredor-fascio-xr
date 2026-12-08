@@ -30,7 +30,7 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
   }, [auto]);
 
   return (
-    <div className="lp" id="inicio" ref={raiz}>
+    <div className="lp" ref={raiz}>
       <nav className={`lp-nav ${arriba ? 'lp-nav-clara' : ''}`}>
         <a className="lp-marca" href="#inicio">
           <Isotipo />
@@ -44,7 +44,7 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
         <button className="lp-btn lp-btn-pral lp-btn-chico" onClick={() => onAbrirVisor()}>VER EN 3D ↗</button>
       </nav>
 
-      <header className="lp-hero lp-stand">
+      <header className="lp-hero lp-stand" id="inicio">
         {ANGULOS.map((a, i) => (
           <img key={a.id} className={`lp-hero-fondo ${i === angulo ? 'lp-activo' : ''}`} src={a.img} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} />
         ))}
