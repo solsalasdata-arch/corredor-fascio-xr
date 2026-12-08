@@ -305,3 +305,16 @@
   .lp-stand-tabs button { padding: 9px; font-size: 11px; }
   .lp-chip { font-size: 9.5px; letter-spacing: .12em; padding: 6px 10px; }
 }
+
+/* ── Landing pública de campaña (LandingCampana) ─────────────────────────────── */
+.lp-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: clamp(16px, 2vw, 28px); }
+.lp-tarjetas article { padding-top: 22px; border-top: 1px solid currentColor; }
+.lp-tarjetas .lp-micro { color: var(--cobalto); margin-bottom: 14px; }
+.lp-oscura .lp-tarjetas .lp-micro { color: #7cc8ef; }
+.lp-tarjetas h3 { font-size: 20px; margin: 0 0 12px; }
+.lp-tarjetas p:not(.lp-micro) { margin: 0; opacity: .82; }
+.lp-tarjeta-problema .lp-micro { color: var(--rojo) !important; }
+.lp-tarjeta-bajada { font-size: 16px; opacity: .95 !important; }
+.lp-tarjetas ul { margin: 16px 0 0; padding: 0; list-style: none; font-size: 13.5px; }
+.lp-tarjetas li { padding: 8px 0; border-top: 1px solid var(--filete-osc); opacity: .78; }
+.lp-ctas-izq { justify-content: flex-start; margin-top: clamp(40px, 5vw, 64px); }
