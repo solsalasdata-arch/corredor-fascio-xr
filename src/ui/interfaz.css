@@ -189,3 +189,30 @@
   .planta, .mas, .planta + .mas, .tarjeta { top: 58px; max-height: calc(100dvh - 130px); left: auto; width: min(360px, 60vw); }
   .joystick { bottom: 70px; }
 }
+
+/* ───────── Modo Caminar: barra de recorrido por la avenida ───────── */
+.recorrido { position: absolute; top: 92px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); padding: 10px 16px 8px; border-radius: 18px; background: var(--vidrio); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: var(--borde); box-shadow: var(--sombra); pointer-events: auto; }
+.recorrido-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ui .recorrido-cab button { font-size: 12px; padding: 5px 12px; border-radius: 999px; border: var(--borde); }
+.ui .recorrido-cab button.activo { background: var(--primario); color: #fff; }
+.recorrido-pista { position: relative; height: 40px; margin: 4px 6px 0; cursor: pointer; touch-action: none; }
+.recorrido-linea { position: absolute; left: 0; right: 0; top: 12px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.35); }
+.ui .recorrido-hito { position: absolute; top: 6px; transform: translateX(-50%); padding: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.recorrido-hito::before { content: ''; width: 2px; height: 16px; background: rgba(255,255,255,.75); border-radius: 1px; }
+.recorrido-hito span { font-size: 10.5px; letter-spacing: .04em; white-space: nowrap; opacity: .85; }
+.recorrido-yo { position: absolute; top: 6px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--primario); border: 2px solid #fff; box-shadow: 0 0 0 4px rgba(0,0,0,.15); transition: left .15s linear; pointer-events: none; }
+.ui .recorrido-hito.arriba { top: -12px; flex-direction: column-reverse; }
+.recorrido-hito.arriba::before { height: 10px; margin-top: 2px; }
+.recorrido-pista { margin-top: 14px; }
+.recorrido-ayuda { justify-content: center; font-size: 10.5px; margin-top: 2px; }
+.ui .dock .caminar.activo { background: var(--primario); color: #fff; }
+@media (max-width: 640px), (max-height: 500px) {
+  .recorrido { top: calc(max(10px, env(safe-area-inset-top)) + 104px); padding: 8px 12px 6px; }
+  .recorrido-ayuda { display: none; }
+}
+@media (max-height: 500px) {
+  .recorrido { top: 54px; bottom: auto; width: min(460px, 60vw); }
+}
+@media (min-width: 641px) and (max-width: 1440px) {
+  .ui .dock button { padding: 9px 10px; letter-spacing: 0.06em; }
+}

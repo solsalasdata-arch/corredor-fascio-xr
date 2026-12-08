@@ -6,6 +6,7 @@ import { useEscena, type Estado, type ModoNav } from '../store/useEscena';
 import { xrStore } from '../three/xr/xrStore';
 import './interfaz.css';
 import { Minimapa } from './Minimapa';
+import { CALLES, NOMBRE_AVENIDA, RECORRIDO_PEATON, T } from '../config/trazado';
 
 const C = propuestaConfig;
 const P = C.paletaCampana;
@@ -108,6 +109,51 @@ function Joystick() {
       onPointerCancel={soltar}
     >
       <div className="joystick-pomo" style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }} />
+    </div>
+  );
+}
+
+/** Puntos de referencia de la Av. Fascio para la barra de recorrido (x en metros). */
+const HITOS = [
+  { x: CALLES[0].x, nombre: 'Sen. Pérez' },
+  { x: CALLES[1].x, nombre: 'Lamadrid' },
+  { x: T.paradaX, nombre: 'Parada', arriba: true },
+  { x: CALLES[2].x, nombre: 'Balcarce' },
+];
+const [X_MIN, X_MAX] = RECORRIDO_PEATON;
+const aPct = (x: number) => ((x - X_MIN) / (X_MAX - X_MIN)) * 100;
+
+/** Barra de recorrido del modo Caminar: dónde está el peatón y saltos a cualquier punto de la avenida. */
+function BarraRecorrido() {
+  const x = useEscena((s) => s.posPeaton);
+  const caminarHasta = useEscena((s) => s.caminarHasta);
+  const trotar = useEscena((s) => s.trotar);
+  const setTrotar = useEscena((s) => s.setTrotar);
+  const pista = useRef<HTMLDivElement>(null);
+  const saltar = (e: React.PointerEvent) => {
+    const r = pista.current!.getBoundingClientRect();
+    const k = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    caminarHasta(X_MIN + k * (X_MAX - X_MIN));
+  };
+  return (
+    <div className="recorrido">
+      <div className="recorrido-cab">
+        <span className="micro">Caminar por {NOMBRE_AVENIDA.replace('AV. GDOR. JOSÉ MARÍA ', 'Av. ').replace('FASCIO', 'Fascio')}</span>
+        <button className={trotar ? 'activo' : ''} onClick={() => setTrotar(!trotar)} aria-pressed={trotar} title="Paso de trote (Shift)">{trotar ? 'Trotando' : 'Trotar'}</button>
+      </div>
+      <div className="recorrido-pista" ref={pista} onPointerDown={saltar} role="slider" aria-label="Posición sobre la avenida" aria-valuemin={Math.round(X_MIN)} aria-valuemax={Math.round(X_MAX)} aria-valuenow={Math.round(x)}>
+        <i className="recorrido-linea" />
+        {HITOS.map((h) => (
+          <button key={h.nombre} className={`recorrido-hito ${'arriba' in h ? 'arriba' : ''}`} style={{ left: `${aPct(h.x)}%` }} onPointerDown={(e) => { e.stopPropagation(); caminarHasta(h.x); }}>
+            <span>{h.nombre}</span>
+          </button>
+        ))}
+        <b className="recorrido-yo" style={{ left: `${aPct(x)}%` }} aria-hidden="true" />
+      </div>
+      <div className="recorrido-ayuda micro">
+        <span className="solo-escritorio">W A S D o flechas · arrastrá para mirar · Shift para trotar</span>
+        <span className="solo-movil">Joystick para caminar · arrastrá para mirar · tocá la barra para ir</span>
+      </div>
     </div>
   );
 }
@@ -309,6 +355,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
             </button>
           ))}
           <i className="sep" />
+          <button className={`caminar ${s.modoNav === 'peaton' ? 'activo' : ''}`} onClick={() => s.setModoNav(s.modoNav === 'peaton' ? 'orbital' : 'peaton')} aria-pressed={s.modoNav === 'peaton'} title="Recorrer la avenida a pie, a la altura de una persona">Caminar</button>
           <button className={planta ? 'activo' : ''} onClick={() => setPlanta(!planta)}>Planta CAD</button>
           <button className={s.vehiculos ? 'activo' : ''} onClick={() => s.setVehiculos(!s.vehiculos)} aria-pressed={s.vehiculos} title="Mostrar u ocultar colectivos y autos (tecla V)"><IconoBus /><span>Vehículos</span></button>
           <div className="dia solo-escritorio">
@@ -322,6 +369,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
       </div>
 
       {s.modoNav === 'peaton' && <Joystick />}
+      {s.modoNav === 'peaton' && !s.simVR && <BarraRecorrido />}
       <TarjetaHotspot />
     </div>
   );
