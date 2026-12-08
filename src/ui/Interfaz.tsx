@@ -229,7 +229,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
             ))}
           </div>
           <button className="pildora" onClick={() => s.setModoRender(true)} title="Ocultar la interfaz (tecla H)"><span className="solo-escritorio">Modo </span>Render <kbd>H</kbd></button>
-          <button className="pildora solo-escritorio" disabled={!vrDisponible} onClick={() => xrStore.enterVR()} title={vrDisponible ? 'Entrar en VR' : 'Abrí este link desde el navegador del Meta Quest'}>VR</button>
+          <button className={vrDisponible ? 'pildora' : 'pildora solo-escritorio'} disabled={!vrDisponible} onClick={() => xrStore.enterVR()} title={vrDisponible ? 'Entrar en VR' : 'Abrí este link desde el navegador del Meta Quest'}>VR</button>
           <button className="pildora solo-escritorio" onClick={() => s.setSimVR(true)} title="Ver en este monitor lo que verá un pasajero con el visor puesto">Simular Visor VR</button>
           {arDisponible && <button className="pildora" onClick={() => xrStore.enterAR()} title="Realidad mixta (passthrough) en Meta Quest 3 / 3S">AR</button>}
         </div>
