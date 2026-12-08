@@ -268,3 +268,48 @@
   .ed-hero-lema { display: none; }
   .ed-hero-cifras { grid-template-columns: repeat(2, auto); }
 }
+
+/* ───────── Botón de tema (claro / oscuro) ───────── */
+.ed-nav-acciones { justify-self: end; display: inline-flex; align-items: center; gap: 6px; }
+.ed-nav .ed-tema { display: inline-grid; place-items: center; width: 34px; padding: 0; background: rgba(255, 255, 255, .12); color: inherit;
+  border: 1px solid rgba(255, 255, 255, .35); }
+.ed-nav .ed-tema:hover { background: rgba(255, 255, 255, .24); }
+
+/*
+ * ───────── Versión CLARA (por defecto) ─────────
+ * Colores del afiche "ADRIANO · Una nueva ciudad": cielo celeste, azul profundo, rojo y blanco.
+ * El fondo es un degradé de cielo (no blanco plano) con brillos celeste; la versión oscura queda como alternativa.
+ */
+.ed-claro {
+  --fondo: #E4F1FC; --fondo-2: #FFFFFF; --texto: #0B2A5B; --tinta: #0B2A5B; --gris: #46607F; --filete: rgba(13, 62, 143, .14);
+  --cielo: #3E8EDB; --profundo: #0D3E8F;
+  color-scheme: light;
+  background:
+    radial-gradient(60vw 60vw at 100% 18%, rgba(0, 143, 213, .16), transparent 70%),
+    radial-gradient(50vw 50vw at 0% 55%, rgba(62, 142, 219, .14), transparent 70%),
+    linear-gradient(180deg, #E4F1FC 0%, #F5FAFF 35%, #EAF4FD 70%, #D3E8FA 100%);
+  background-attachment: local;
+}
+.ed-claro .ed-grano { opacity: .035; mix-blend-mode: multiply; }
+.ed-claro .ed-hero-velo { background: linear-gradient(180deg, rgba(13, 62, 143, .55) 0%, rgba(0, 143, 213, .12) 36%, rgba(13, 62, 143, 0) 55%, rgba(13, 62, 143, .45) 100%); }
+.ed-claro .ed-nav-solida { background: rgba(255, 255, 255, .86); color: var(--profundo); border-color: var(--filete); box-shadow: 0 8px 30px rgba(13, 62, 143, .12); }
+.ed-claro .ed-nav-solida .ed-tema { border-color: var(--filete); background: rgba(13, 62, 143, .06); }
+.ed-claro .ed-pastilla { background: #fff; color: var(--profundo); border-color: var(--filete); box-shadow: 0 8px 24px rgba(13, 62, 143, .14); }
+.ed-claro .ed-pastilla:hover { box-shadow: 0 0 0 4px rgba(0, 143, 213, .14), 0 12px 30px rgba(13, 62, 143, .18); }
+.ed-claro .ed-pastilla-azul { background: linear-gradient(135deg, var(--celeste), var(--profundo)); color: #fff; border-color: transparent;
+  box-shadow: 0 12px 34px rgba(0, 102, 179, .32); }
+.ed-claro .ed-cinta { background: linear-gradient(90deg, var(--profundo), var(--cielo)); border: 0; }
+.ed-claro .ed-cinta span { color: #fff; -webkit-text-stroke: 0; font-weight: 500; }
+.ed-claro .ed-cinta i { color: #FF6B6B; }
+.ed-claro .ed-titulo-recorte h2 { background: linear-gradient(180deg, var(--profundo) 10%, rgba(13, 62, 143, .12) 100%); -webkit-background-clip: text; background-clip: text; }
+.ed-claro .ed-manifiesto .ed-c { color: var(--celeste); }
+.ed-claro .ed-mini { box-shadow: 0 0 0 1px #fff, 0 18px 40px rgba(13, 62, 143, .18); }
+.ed-claro .ed-filas li:hover { background: linear-gradient(90deg, rgba(0, 143, 213, .1), transparent 70%); }
+.ed-claro .ed-sec::before { background: radial-gradient(closest-side, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0)); }
+.ed-claro .ed-hoy::before { background: radial-gradient(closest-side, rgba(214, 40, 40, .08), rgba(214, 40, 40, 0)); }
+.ed-claro .ed-porque { box-shadow: 0 30px 70px rgba(13, 62, 143, .2); }
+.ed-claro .ed-boton-linea { border-color: rgba(13, 62, 143, .28); color: var(--profundo); background: rgba(255, 255, 255, .6); }
+.ed-claro .ed-boton-linea:hover { border-color: var(--celeste); color: var(--celeste); }
+.ed-claro .ed-maqueta { background: #DDEBF7; box-shadow: 0 0 0 8px #fff, 0 40px 90px rgba(13, 62, 143, .25); }
+.ed-claro .ed-maqueta-panel.ed-vidrio-claro { background: rgba(255, 255, 255, .86); border-color: #fff; color: var(--profundo); }
+.ed-claro .ed-maqueta-panel button { box-shadow: 0 2px 10px rgba(13, 62, 143, .14); }

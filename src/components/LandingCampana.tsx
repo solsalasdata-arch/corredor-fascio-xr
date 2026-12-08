@@ -23,6 +23,30 @@ function Flecha() {
   );
 }
 
+type Tema = 'claro' | 'oscuro';
+const CLAVE_TEMA = 'fascio-tema';
+/** Tema inicial: `?tema=claro|oscuro`, luego lo último elegido, y si no, claro (colores del afiche de campaña). */
+function temaInicial(): Tema {
+  const q = new URLSearchParams(window.location.search).get('tema');
+  if (q === 'claro' || q === 'oscuro') return q;
+  try { if (localStorage.getItem(CLAVE_TEMA) === 'oscuro') return 'oscuro'; } catch { /* modo privado */ }
+  return 'claro';
+}
+
+/** Sol / luna del selector de tema. */
+function IconoTema({ tema }: { tema: Tema }) {
+  return tema === 'claro' ? (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /** Etiqueta flotante sobre la maqueta (referencia: UI de maqueta urbana en el celular). */
 function Etiqueta({ x, y, texto, rojo = false }: { x: string; y: string; texto: string; rojo?: boolean }) {
   return (
@@ -44,6 +68,12 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
   }, [raiz]);
 
   const nombre = cfg.candidato.split(' ')[0].toLowerCase();
+  const [tema, setTema] = useState<Tema>(temaInicial);
+  const cambiarTema = () => setTema((t) => {
+    const nuevo: Tema = t === 'claro' ? 'oscuro' : 'claro';
+    try { localStorage.setItem(CLAVE_TEMA, nuevo); } catch { /* modo privado */ }
+    return nuevo;
+  });
   // Mientras corre la intro de los anteojos AR, la portada espera; al cerrarse el visor, entra escalonada.
   const [introLista, setIntroLista] = useState(false);
   const alTerminarIntro = useCallback(() => setIntroLista(true), []);
@@ -56,15 +86,21 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
   }, [raiz, introLista]);
 
   return (
-    <div className={`ed ${introLista ? '' : 'ed-con-intro'}`} ref={raiz}>
-      <IntroAnteojos alTerminar={alTerminarIntro} />
+    <div className={`ed ed-${tema} ${introLista ? '' : 'ed-con-intro'}`} ref={raiz}>
+      <IntroAnteojos alTerminar={alTerminarIntro} claro={tema === 'claro'} />
       <div className="ed-grano" aria-hidden="true" />
       <nav className={`ed-nav ${arriba ? '' : 'ed-nav-solida'}`} aria-label="Secciones">
         <a href="#propuesta">Propuesta</a>
         <a href="#hoy" className="ed-nav-ocultable">Hoy</a>
         <a className="ed-nav-marca" href="#inicio" aria-label={`${cfg.candidato} · inicio`}><Isotipo /></a>
         <a href="#por-que" className="ed-nav-ocultable">Por qué</a>
-        <button type="button" onClick={() => onAbrirVisor()}>Ver en 3D</button>
+        <span className="ed-nav-acciones">
+          <button type="button" className="ed-tema" onClick={cambiarTema}
+            aria-label={tema === 'claro' ? 'Cambiar a versión oscura' : 'Cambiar a versión clara'} title={tema === 'claro' ? 'Versión oscura' : 'Versión clara'}>
+            <IconoTema tema={tema} />
+          </button>
+          <button type="button" onClick={() => onAbrirVisor()}>Ver en 3D</button>
+        </span>
       </nav>
 
       {/* ───────── Portada ───────── */}

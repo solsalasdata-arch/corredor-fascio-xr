@@ -86,7 +86,7 @@ function caminoVisor(cx: number, cy: number, w: number, h: number) {
   ].join(' ');
 }
 
-export function IntroAnteojos({ alTerminar }: { alTerminar: () => void }) {
+export function IntroAnteojos({ alTerminar, claro = false }: { alTerminar: () => void; claro?: boolean }) {
   const [activa] = useState(debeMostrarse);
   const [fase, setFase] = useState<'viendo' | 'saliendo' | 'fin'>(activa ? 'viendo' : 'fin');
   const m = useMedidas();
@@ -118,7 +118,7 @@ export function IntroAnteojos({ alTerminar }: { alTerminar: () => void }) {
   const src = `${import.meta.env.BASE_URL}img/campana/${img.src}.webp`;
 
   return (
-    <div className={`ia ia-${fase}`} onClick={salir} role="presentation"
+    <div className={`ia ia-${fase} ${claro ? 'ia-claro' : ''}`} onClick={salir} role="presentation"
       style={{ ['--vw' as string]: `${vw}px`, ['--vh' as string]: `${vh}px` }}>
       {/* La escena y sus etiquetas AR, ancladas a la imagen */}
       <div className="ia-escena" style={{ left: ix, top: iy, width: iw, height: ih }}>
@@ -140,16 +140,21 @@ export function IntroAnteojos({ alTerminar }: { alTerminar: () => void }) {
             <rect x={-W * 6} y={-H * 6} width={W * 13} height={H * 13} fill="#fff" />
             <path className="ia-zoom" d={d} fill="#000" />
           </mask>
+          <radialGradient id="ia-azul" gradientUnits="userSpaceOnUse" cx={cx} cy={H * 0.42} r={Math.max(W, H) * 0.75}>
+            <stop offset="0" stopColor="#1E66C2" />
+            <stop offset=".55" stopColor="#0D3E8F" />
+            <stop offset="1" stopColor="#0A2F6E" />
+          </radialGradient>
           <radialGradient id="ia-vineta" cx="50%" cy="50%" r="50%">
-            <stop offset="72%" stopColor="#05070D" stopOpacity="0" />
-            <stop offset="100%" stopColor="#05070D" stopOpacity=".45" />
+            <stop offset="72%" className="ia-tinte" stopOpacity="0" />
+            <stop offset="100%" className="ia-tinte" stopOpacity=".45" />
           </radialGradient>
           <linearGradient id="ia-reflejo" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#9FDCFF" stopOpacity=".22" />
             <stop offset=".35" stopColor="#9FDCFF" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <rect x={-W * 6} y={-H * 6} width={W * 13} height={H * 13} fill="#05070D" mask="url(#ia-lente)" />
+        <rect x={-W * 6} y={-H * 6} width={W * 13} height={H * 13} className="ia-afuera" mask="url(#ia-lente)" />
         <g className="ia-zoom">
           <path d={d} fill="url(#ia-vineta)" />
           <path d={d} fill="url(#ia-reflejo)" className="ia-reflejo" />

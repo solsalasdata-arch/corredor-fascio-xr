@@ -43,6 +43,11 @@
 @keyframes ia-pulso { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
 
 /* Máscara: negro fuera del visor + marco, viñeta y reflejo del lente */
+.ia-afuera { fill: var(--fondo); }
+.ia-tinte { stop-color: var(--fondo); }
+/* Versión clara: afuera del visor, el azul profundo del afiche de campaña en vez de negro. */
+.ia-claro { --fondo: #0D3E8F; background: radial-gradient(120% 90% at 50% 40%, #1B5FB8 0%, #0D3E8F 60%, #0A2F6E 100%); }
+.ia-claro .ia-afuera { fill: url(#ia-azul); }
 .ia-mascara { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
 .ia-zoom { transform-box: view-box; transform-origin: 50% 50%; animation: ia-ponerse 1s var(--entrada) both; }
 .ia-marco { stroke: rgba(159, 220, 255, .55); stroke-width: 1.5; filter: drop-shadow(0 0 10px rgba(0, 143, 213, .55)); }
