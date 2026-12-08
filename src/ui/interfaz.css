@@ -143,3 +143,47 @@
   .sim-barra { flex-direction: column; gap: 6px; }
   .sim-rotulo { font-size: 9.5px; letter-spacing: .08em; padding: 8px 12px; }
 }
+
+/* ───────── Celulares: nada cortado, todo a la vista sin desplazar ───────── */
+.solo-movil, .metricas-pie { display: none !important; }
+@media (max-width: 640px), (max-height: 500px) {
+  .solo-escritorio { display: none !important; }
+  .solo-movil { display: flex !important; }
+  .metricas-flotantes { display: none !important; }
+  .metricas-pie { display: flex !important; position: static; align-self: flex-start; }
+  .barra { left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); }
+  .barra-izq { width: 100%; }
+  .titulo { flex: 1; min-width: 0; }
+  .acciones { flex-wrap: nowrap; }
+  .ui .segmentado button { padding: 8px 2px; }
+  .pie { bottom: max(10px, env(safe-area-inset-bottom)); align-items: stretch; gap: 8px; }
+  .dock { flex-wrap: wrap; justify-content: center; border-radius: 20px; overflow: visible; }
+  .ui .dock button { padding: 8px 9px; font-size: 11px; letter-spacing: 0.04em; }
+  .dock .vista em { font-size: 14px; }
+  .dock .sep { display: none; }
+  .planta, .mas, .planta + .mas, .tarjeta { bottom: auto; top: 112px; max-height: calc(100dvh - 330px); overflow-y: auto; }
+  .joystick { bottom: 190px; }
+}
+@media (max-width: 640px) {
+  .titulo-firma { display: none; }
+  .titulo-pral { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
+/* Celular horizontal: barra en una sola fila y controles compactos para dejar ver la escena */
+@media (max-height: 500px) {
+  .barra { flex-direction: row; align-items: center; top: 8px; }
+  .barra-izq { width: auto; flex: 1; min-width: 0; }
+  .titulo { padding: 6px 12px; }
+  .titulo-firma { display: none; }
+  .acciones { width: auto; }
+  .segmentado { flex: none; }
+  .ui .segmentado button { padding: 7px 10px; }
+  .ui .pildora { padding: 9px 10px; }
+  .pie { width: auto; left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); transform: none; bottom: 8px; flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .metricas-pie { padding: 6px 12px; }
+  .dock { flex-wrap: nowrap; overflow-x: auto; }
+  .dock .vista span { display: none; } /* en horizontal solo los números 01–04 (el nombre queda en el title) */
+  .ui .dock .vista em { font-size: 16px; opacity: 1; }
+  .metricas span { white-space: nowrap; }
+  .planta, .mas, .planta + .mas, .tarjeta { top: 58px; max-height: calc(100dvh - 130px); left: auto; width: min(360px, 60vw); }
+  .joystick { bottom: 70px; }
+}

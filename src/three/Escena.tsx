@@ -11,6 +11,7 @@ import { Tendido } from './escena/Tendido';
 import { AscensorUrbano } from './escena/AscensorUrbano';
 import { Captura } from './Captura';
 import { PoseCamara } from './PoseCamara';
+import { FovAdaptable, FOV_BASE } from './FovAdaptable';
 import { EstadoActual } from './estados/EstadoActual';
 import { PropuestaRemodelada } from './estados/PropuestaRemodelada';
 import { Hotspots } from './Hotspots';
@@ -36,7 +37,7 @@ export function Escena() {
     <Canvas
       shadows="percentage"
       dpr={[1, esMovil ? 1.5 : 1.75]}
-      camera={{ position: [-18, 9.5, -7.5], fov: 55, near: 0.1, far: 1200 }}
+      camera={{ position: [-18, 9.5, -7.5], fov: FOV_BASE, near: 0.1, far: 1200 }}
       gl={{ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
       onCreated={({ gl }) => { gl.localClippingEnabled = true; }}
       onPointerMissed={() => useEscena.getState().setHotspot(null)}
@@ -57,6 +58,7 @@ export function Escena() {
           <PostEfectos />
           <Captura />
         <PoseCamara />
+          <FovAdaptable />
         </Suspense>
         <ControlesCamara />
         {sim && <PanelSimulador />}

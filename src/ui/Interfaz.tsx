@@ -228,15 +228,15 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
               <button key={e.id} role="tab" aria-selected={s.estado === e.id} className={s.estado === e.id ? 'activo' : ''} onClick={() => s.setEstado(e.id)}>{e.texto}</button>
             ))}
           </div>
-          <button className="pildora" onClick={() => s.setModoRender(true)} title="Ocultar la interfaz (tecla H)">Modo Render <kbd>H</kbd></button>
-          <button className="pildora" disabled={!vrDisponible} onClick={() => xrStore.enterVR()} title={vrDisponible ? 'Entrar en VR' : 'Abrí este link desde el navegador del Meta Quest'}>VR</button>
-          <button className="pildora" onClick={() => s.setSimVR(true)} title="Ver en este monitor lo que verá un pasajero con el visor puesto">Simular Visor VR</button>
+          <button className="pildora" onClick={() => s.setModoRender(true)} title="Ocultar la interfaz (tecla H)"><span className="solo-escritorio">Modo </span>Render <kbd>H</kbd></button>
+          <button className="pildora solo-escritorio" disabled={!vrDisponible} onClick={() => xrStore.enterVR()} title={vrDisponible ? 'Entrar en VR' : 'Abrí este link desde el navegador del Meta Quest'}>VR</button>
+          <button className="pildora solo-escritorio" onClick={() => s.setSimVR(true)} title="Ver en este monitor lo que verá un pasajero con el visor puesto">Simular Visor VR</button>
           {arDisponible && <button className="pildora" onClick={() => xrStore.enterAR()} title="Realidad mixta (passthrough) en Meta Quest 3 / 3S">AR</button>}
         </div>
       </header>
 
       {s.estado !== 'actual' && (
-        <div className="metricas">
+        <div className="metricas metricas-flotantes">
           {C.hud.metricas.map((m) => (
             <div key={m.texto}><b className="mono">{m.valor}</b><span>{m.texto}</span></div>
           ))}
@@ -258,9 +258,18 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
               <button key={m.id} className={s.modoNav === m.id ? 'activo' : ''} onClick={() => s.setModoNav(m.id)} title={m.sub}>{m.titulo}</button>
             ))}
           </div>
+          <div className="micro solo-movil">Cielo</div>
+          <div className="mas-fila solo-movil">
+            {HORARIOS.map((h) => (
+              <button key={h.id} className={s.horario === h.id ? 'activo' : ''} onClick={() => s.setHorario(h.id)}>{h.id === 'dia' ? 'Sol' : h.texto}</button>
+            ))}
+          </div>
+          <div className="mas-fila solo-movil">
+            <button onClick={() => { setMas(false); s.setSimVR(true); }}>Simular Visor VR</button>
+          </div>
           <div className="mas-fila">
             <button className={s.vistaTecnica ? 'activo' : ''} onClick={() => s.setVistaTecnica(!s.vistaTecnica)}>Vista técnica BIM</button>
-            <button className={s.horario === 'tarde' ? 'activo' : ''} onClick={() => s.setHorario(s.horario === 'tarde' ? 'dia' : 'tarde')}>Atardecer</button>
+            <button className={`solo-escritorio ${s.horario === 'tarde' ? 'activo' : ''}`} onClick={() => s.setHorario(s.horario === 'tarde' ? 'dia' : 'tarde')}>Atardecer</button>
             <button className={s.vehiculos ? 'activo' : ''} onClick={() => s.setVehiculos(!s.vehiculos)} aria-pressed={s.vehiculos}>Vehículos</button>
           </div>
           {C.permitirEditarModulosEnVivo && (
@@ -279,6 +288,13 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
 
       {s.estado === 'comparar' && <LineaCorte />}
       <div className="pie">
+        {s.estado !== 'actual' && (
+          <div className="metricas metricas-pie">
+            {C.hud.metricas.map((m) => (
+              <div key={m.texto}><b className="mono">{m.valor}</b><span>{m.texto}</span></div>
+            ))}
+          </div>
+        )}
         {s.estado === 'comparar' && (
           <div className="comparador">
             <span>Actual</span>
@@ -295,7 +311,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
           <i className="sep" />
           <button className={planta ? 'activo' : ''} onClick={() => setPlanta(!planta)}>Planta CAD</button>
           <button className={s.vehiculos ? 'activo' : ''} onClick={() => s.setVehiculos(!s.vehiculos)} aria-pressed={s.vehiculos} title="Mostrar u ocultar colectivos y autos (tecla V)"><IconoBus /><span>Vehículos</span></button>
-          <div className="dia">
+          <div className="dia solo-escritorio">
             <button className={s.horario === 'nublado' ? 'activo' : ''} onClick={() => s.setHorario('nublado')} title="Cielo cubierto, como el video de relevamiento">Nublado</button>
             <button className={s.horario === 'dia' ? 'activo' : ''} onClick={() => s.setHorario('dia')}>Sol</button>
             <button className={s.horario === 'dorada' ? 'activo' : ''} onClick={() => s.setHorario('dorada')}>Hora dorada</button>
