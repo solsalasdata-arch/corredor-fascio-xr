@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { propuestaConfig as cfg } from '../config/propuestaConfig';
 import './campana.css';
 import { Isotipo, useRevelado } from './landingComun';
-import { IntroAnteojos } from './IntroAnteojos';
+import { IntroAnteojos, MEDIA_VERTICAL } from './IntroAnteojos';
 
 /*
  * Landing PÚBLICA de campaña (edición `campana`), estilo editorial:
@@ -47,6 +47,13 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
   // Mientras corre la intro de los anteojos AR, la portada espera; al cerrarse el visor, entra escalonada.
   const [introLista, setIntroLista] = useState(false);
   const alTerminarIntro = useCallback(() => setIntroLista(true), []);
+  // Mientras la intro cubre la página, el fondo no recibe foco ni clics (inert).
+  useEffect(() => {
+    const el = raiz.current;
+    if (!el) return;
+    const fondo = Array.from(el.children).filter((c) => !c.classList.contains('ia'));
+    fondo.forEach((c) => c.toggleAttribute('inert', !introLista));
+  }, [raiz, introLista]);
 
   return (
     <div className={`ed ${introLista ? '' : 'ed-con-intro'}`} ref={raiz}>
@@ -63,7 +70,7 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
       {/* ───────── Portada ───────── */}
       <header className="ed-hero" id="inicio">
         <picture>
-          <source media="(max-width: 700px)" srcSet={IMG('portada-movil')} />
+          <source media={MEDIA_VERTICAL} srcSet={IMG('portada-movil')} />
           <img className="ed-hero-img" src={IMG('portada')} alt="Render del modelo 3D: explanada del Ascensor Urbano 2 y la nueva parada sobre Av. Fascio" fetchPriority="high" />
         </picture>
         <div className="ed-hero-velo" aria-hidden="true" />

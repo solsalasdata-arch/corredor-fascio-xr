@@ -25,7 +25,7 @@
   transition: opacity 900ms var(--suave), transform 900ms var(--suave), filter 900ms var(--suave); }
 .lp-anim .lp-rev.lp-visible { opacity: 1; transform: none; filter: none; }
 @media (prefers-reduced-motion: reduce) { .lp-anim .lp-rev { opacity: 1; transform: none; filter: none; transition: none; } .ed { scroll-behavior: auto; }
-  .ed-cinta-pista { animation: none; } }
+  .ed .ed-cinta-pista { animation: none; } }
 
 /* Grano de película fijo (SVG en línea, sin peso extra) */
 .ed-grano { position: fixed; inset: -50%; z-index: 40; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
