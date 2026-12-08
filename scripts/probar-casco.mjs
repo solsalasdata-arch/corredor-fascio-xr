@@ -11,7 +11,7 @@
  *
  * Variables: PASADAS (ar,calle), URL (por defecto http://localhost:5173/), FPS (12), SALIDA (capturas/casco), CHROME (ejecutable).
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, rmSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const URL_BASE = process.env.URL ?? 'http://localhost:5173/';
@@ -46,6 +46,8 @@ function pose(t) {
 
 async function pasada(nombre, modo) {
   const dir = `${SALIDA}/${nombre}`;
+  // Carpeta limpia: si quedaran cuadros de una grabación más larga, ffmpeg los sumaría al video.
+  rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   const nav = await chromium.launch({
     executablePath: process.env.CHROME || undefined,
@@ -59,7 +61,8 @@ async function pasada(nombre, modo) {
   await p.addStyleTag({ content: 'html,body,#root,.app{background:transparent!important} body *:not(canvas){visibility:hidden!important} canvas{visibility:visible!important}' });
   await p.evaluate(async (modo) => {
     const X = window.__pruebaXR;
-    X.useEscena.setState({ vehiculos: false, ...(modo === 'vr' ? { estado: 'actual' } : {}) });
+    // En la pasada «calle» solo va el entorno (Modo Render: sin marcadores ni menú flotante).
+    X.useEscena.setState({ vehiculos: false, ...(modo === 'vr' ? { estado: 'actual', modoRender: true } : {}) });
     await (modo === 'ar' ? X.xrStore.enterAR() : X.xrStore.enterVR());
   }, modo);
   await p.waitForTimeout(8000);

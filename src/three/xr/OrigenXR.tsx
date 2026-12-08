@@ -17,6 +17,8 @@ export function OrigenXR() {
   const setEnXR = useEscena((s) => s.setEnXR);
   const wp = useEscena((s) => s.waypoint);
   const enXR = !!session;
+  // Modo Render (capturas limpias): sin el menú flotante.
+  const modoRender = useEscena((s) => s.modoRender);
   const tour = useRef({ t: 0, ultimoWp: 0, ultimoEstado: 0, idx: 0 });
 
   useXRControllerLocomotion(ref, { speed: 1.8 }, { type: 'snap', degrees: 30 });
@@ -62,7 +64,7 @@ export function OrigenXR() {
 
   return (
     <XROrigin ref={ref}>
-      {enXR && <PanelVR />}
+      {enXR && !modoRender && <PanelVR />}
     </XROrigin>
   );
 }

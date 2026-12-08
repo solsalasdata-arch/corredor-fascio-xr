@@ -23,12 +23,16 @@ export async function cambiarModoXR(ar: boolean) {
   try { await (ar ? xrStore.enterAR() : xrStore.enterVR()); } catch (e) { console.warn('No se pudo iniciar la sesión XR', e); }
 }
 
-if (emularQuest) {
+/**
+ * Se resuelve cuando `navigator.xr` ya es el definitivo: al instante en uso normal y, con `?emular=quest3`,
+ * cuando IWER terminó de instalarse. Consultar la disponibilidad de AR/VR recién después.
+ */
+export const xrListo: Promise<void> = emularQuest
   // IWER reemplaza el navigator.xr del navegador (Chrome trae uno propio sin visor conectado).
-  void Promise.all([import('iwer'), import('../../store/useEscena')]).then(([{ XRDevice, metaQuest3 }, { useEscena }]) => {
+  ? Promise.all([import('iwer'), import('../../store/useEscena')]).then(([{ XRDevice, metaQuest3 }, { useEscena }]) => {
     const casco = new XRDevice(metaQuest3);
     casco.installRuntime({ forceInstall: true });
     // Acceso para el guion de prueba (scripts/probar-casco.mjs).
     (window as unknown as Record<string, unknown>).__pruebaXR = { casco, xrStore, useEscena, cambiarModoXR };
-  });
-}
+  })
+  : Promise.resolve();
