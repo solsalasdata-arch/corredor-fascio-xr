@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { propuestaConfig as cfg } from '../config/propuestaConfig';
 import './campana.css';
 import { Isotipo, useRevelado } from './landingComun';
+import { IntroAnteojos, MEDIA_VERTICAL } from './IntroAnteojos';
 
 /*
  * Landing PÚBLICA de campaña (edición `campana`), estilo editorial:
@@ -18,6 +19,30 @@ function Flecha() {
   return (
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
       <path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+type Tema = 'claro' | 'oscuro';
+const CLAVE_TEMA = 'fascio-tema';
+/** Tema inicial: `?tema=claro|oscuro`, luego lo último elegido, y si no, claro (colores del afiche de campaña). */
+function temaInicial(): Tema {
+  const q = new URLSearchParams(window.location.search).get('tema');
+  if (q === 'claro' || q === 'oscuro') return q;
+  try { if (localStorage.getItem(CLAVE_TEMA) === 'oscuro') return 'oscuro'; } catch { /* modo privado */ }
+  return 'claro';
+}
+
+/** Sol / luna del selector de tema. */
+function IconoTema({ tema }: { tema: Tema }) {
+  return tema === 'claro' ? (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }
@@ -43,21 +68,48 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
   }, [raiz]);
 
   const nombre = cfg.candidato.split(' ')[0].toLowerCase();
+  const [tema, setTema] = useState<Tema>(temaInicial);
+  const cambiarTema = () => {
+    const nuevo: Tema = tema === 'claro' ? 'oscuro' : 'claro';
+    try { localStorage.setItem(CLAVE_TEMA, nuevo); } catch { /* modo privado */ }
+    // La elección manda sobre `?tema` del enlace: se quita de la URL para que al volver del visor 3D se respete.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('tema')) { url.searchParams.delete('tema'); window.history.replaceState(window.history.state, '', url); }
+    setTema(nuevo);
+  };
+  // Mientras corre la intro de los anteojos AR, la portada espera; al cerrarse el visor, entra escalonada.
+  const [introLista, setIntroLista] = useState(false);
+  const alTerminarIntro = useCallback(() => setIntroLista(true), []);
+  // Mientras la intro cubre la página, el fondo no recibe foco ni clics (inert).
+  useEffect(() => {
+    const el = raiz.current;
+    if (!el) return;
+    const fondo = Array.from(el.children).filter((c) => !c.classList.contains('ia'));
+    fondo.forEach((c) => c.toggleAttribute('inert', !introLista));
+  }, [raiz, introLista]);
 
   return (
-    <div className="ed" ref={raiz}>
+    <div className={`ed ed-${tema} ${introLista ? '' : 'ed-con-intro'}`} ref={raiz}>
+      <IntroAnteojos alTerminar={alTerminarIntro} claro={tema === 'claro'} />
+      <div className="ed-grano" aria-hidden="true" />
       <nav className={`ed-nav ${arriba ? '' : 'ed-nav-solida'}`} aria-label="Secciones">
         <a href="#propuesta">Propuesta</a>
         <a href="#hoy" className="ed-nav-ocultable">Hoy</a>
         <a className="ed-nav-marca" href="#inicio" aria-label={`${cfg.candidato} · inicio`}><Isotipo /></a>
         <a href="#por-que" className="ed-nav-ocultable">Por qué</a>
-        <button type="button" onClick={() => onAbrirVisor()}>Ver en 3D</button>
+        <span className="ed-nav-acciones">
+          <button type="button" className="ed-tema" onClick={cambiarTema}
+            aria-label={tema === 'claro' ? 'Cambiar a versión oscura' : 'Cambiar a versión clara'} title={tema === 'claro' ? 'Versión oscura' : 'Versión clara'}>
+            <IconoTema tema={tema} />
+          </button>
+          <button type="button" onClick={() => onAbrirVisor()}>Ver en 3D</button>
+        </span>
       </nav>
 
       {/* ───────── Portada ───────── */}
       <header className="ed-hero" id="inicio">
         <picture>
-          <source media="(max-width: 700px)" srcSet={IMG('portada-movil')} />
+          <source media={MEDIA_VERTICAL} srcSet={IMG('portada-movil')} />
           <img className="ed-hero-img" src={IMG('portada')} alt="Render del modelo 3D: explanada del Ascensor Urbano 2 y la nueva parada sobre Av. Fascio" fetchPriority="high" />
         </picture>
         <div className="ed-hero-velo" aria-hidden="true" />
@@ -87,6 +139,17 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
           </button>
         </div>
       </header>
+
+      {/* ───────── Cinta en movimiento ───────── */}
+      <div className="ed-cinta" aria-hidden="true">
+        <div className="ed-cinta-pista">
+          {[0, 1].map((k) => (
+            <span key={k}>
+              parada segura <i>✱</i> ascensor urbano 2 <i>✱</i> dársena exclusiva <i>✱</i> tótem 24 hs <i>✱</i> veredas accesibles <i>✱</i> transporte educativo <i>✱</i>{' '}
+            </span>
+          ))}
+        </div>
+      </div>
 
       {/* ───────── La propuesta ───────── */}
       <section className="ed-sec" id="propuesta">
