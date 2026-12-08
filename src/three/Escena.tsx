@@ -22,6 +22,8 @@ import { ControlesCamara } from './navegacion/ControlesCamara';
 import { OrigenXR } from './xr/OrigenXR';
 import { PanelSimulador } from './xr/PanelSimulador';
 import { esMovil } from './util/dispositivo';
+import { Escaneo } from './escaneo/Escaneo';
+import { hayEscaneo } from './escaneo/escaneo';
 
 export { xrStore };
 
@@ -33,6 +35,10 @@ export function Escena() {
   const sim = useEscena((s) => s.simVR && !s.enXR);
   // Passthrough simulado: la calle del Estado Actual hace de «mundo real» y la parada nueva se superpone.
   const simAR = useEscena((s) => s.simVR && s.simAR && !s.enXR);
+  // Calle real: el escaneo fotográfico reemplaza la calle modelada; la propuesta se monta encima
+  const pideReal = useEscena((s) => s.calleReal) && hayEscaneo() && !ar;
+  // la calle modelada sigue visible mientras el escaneo carga (y vuelve si falla)
+  const real = useEscena((s) => s.estadoEscaneo === 'listo') && pideReal;
   return (
     <Canvas
       shadows="percentage"
@@ -45,12 +51,13 @@ export function Escena() {
       <XR store={xrStore}>
         <Suspense fallback={null}>
           <Entorno />
-          {!ar && <Calle />}
-          {!ar && <Fachadas />}
-          {!ar && <Tendido />}
-          {!ar && <Trafico />}
-          <AscensorUrbano soloNodo={ar} />
-          {(muestraActual(estado) || simAR) && <EstadoActual sinNodo={simAR && estado === 'propuesta'} />}
+          {pideReal && <Escaneo />}
+          {!ar && !real && <Calle />}
+          {!ar && !real && <Fachadas />}
+          {!ar && !real && <Tendido />}
+          {!ar && !real && <Trafico />}
+          <AscensorUrbano soloNodo={ar || real} />
+          {!real && (muestraActual(estado) || simAR) && <EstadoActual sinNodo={simAR && estado === 'propuesta'} />}
           {muestraPropuesta(estado) && <PropuestaRemodelada />}
           {!sim && <Hotspots />}
           {!ar && <Comparador />}

@@ -6,6 +6,7 @@ import { useEscena, type Estado, type ModoNav } from '../store/useEscena';
 import { xrListo, xrStore } from '../three/xr/xrStore';
 import './interfaz.css';
 import { Minimapa } from './Minimapa';
+import { hayEscaneo } from '../three/escaneo/escaneo';
 import { CALLES, NOMBRE_AVENIDA, RECORRIDO_PEATON, T } from '../config/trazado';
 
 const C = propuestaConfig;
@@ -361,6 +362,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
             <span>Propuesta</span>
           </div>
         )}
+        <AvisoEscaneo />
         <nav className="dock">
           {C.waypoints.map((w, i) => (
             <button key={w.id} className={`vista ${s.waypoint?.id === w.id ? 'activo' : ''}`} onClick={() => s.irAWaypoint(w.id)} title={w.titulo}>
@@ -369,6 +371,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
           ))}
           <i className="sep" />
           <button className={`caminar ${s.modoNav === 'peaton' ? 'activo' : ''}`} onClick={() => s.setModoNav(s.modoNav === 'peaton' ? 'orbital' : 'peaton')} aria-pressed={s.modoNav === 'peaton'} title="Recorrer la avenida a pie, a la altura de una persona">Caminar</button>
+          {hayEscaneo() && <button className={s.calleReal ? 'activo' : ''} onClick={() => s.setCalleReal(!s.calleReal)} aria-pressed={s.calleReal} title="Escaneo fotográfico de la avenida con la propuesta montada encima">Calle real</button>}
           <button className={planta ? 'activo' : ''} onClick={() => setPlanta(!planta)}>Planta CAD</button>
           <button className={s.vehiculos ? 'activo' : ''} onClick={() => s.setVehiculos(!s.vehiculos)} aria-pressed={s.vehiculos} title="Mostrar u ocultar colectivos y autos (tecla V)"><IconoBus /><span>Vehículos</span></button>
           <div className="dia solo-escritorio">
@@ -386,4 +389,19 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
       <TarjetaHotspot />
     </div>
   );
+}
+
+/** Aviso de carga / error del escaneo de «Calle real». */
+function AvisoEscaneo() {
+  const estado = useEscena((s) => s.estadoEscaneo);
+  const pide = useEscena((s) => s.calleReal);
+  const setEstado = useEscena((s) => s.setEstadoEscaneo);
+  useEffect(() => {
+    if (estado !== 'error') return;
+    const t = setTimeout(() => setEstado('inactivo'), 6000);
+    return () => clearTimeout(t);
+  }, [estado, setEstado]);
+  if (estado === 'error') return <div className="aviso-escaneo error" role="alert">No se pudo cargar el escaneo de la calle. Seguís viendo el modelo 3D.</div>;
+  if (pide && estado === 'cargando') return <div className="aviso-escaneo" role="status">Cargando la calle real…</div>;
+  return null;
 }
