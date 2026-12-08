@@ -6,7 +6,7 @@
  * Cuando la campaña entregue fotos de referencia autorizadas se ajustan `aspecto`
  * (pelo, piel, ropa, anteojos) para que se parezca al candidato manteniendo el estilo.
  *
- * Para ocultarlo: `activo: false`, o agregar `?guia=0` a la URL (`?guia=saluda` lo deja saludando, para capturas).
+ * Para ocultarlo: `activo: false`, o agregar `?guia=0` a la URL (`?guia=saluda` lo deja saludando y `?guia=retrato` pone la cámara frente a la cara, para capturas).
  */
 export const guiaConfig = {
   activo: true,
@@ -24,15 +24,21 @@ export const guiaConfig = {
   mirarHacia: { x: 14, z: -7 },
   /** Cada cuántos segundos saluda con la mano por su cuenta. */
   saludarCada: 9,
+  /** Rasgos tomados de las fotos de campaña (estilizados, no fotorrealistas). */
   aspecto: {
-    altura: 1.78,
-    piel: '#c99a7c',
-    pelo: '#3a2f2a',
-    camisa: '#f4f7fb',
-    pantalon: '#1d2a44',
-    zapatos: '#2a2522',
-    /** Distintivo en el pecho (color de campaña). */
-    distintivo: '#D62828',
+    altura: 1.86,
+    piel: '#d8a98b',
+    pelo: '#3a281d',
+    /** Barba corta de pocos días. */
+    barba: '#5a4334',
+    ojos: '#7fb0d6',
+    remera: '#86a2cf',
+    jean: '#2c4670',
+    zapatillas: '#27304a',
+    suela: '#ecebe6',
+    /** Pulsera de hilo rojo (muñeca derecha) y reloj negro (izquierda). */
+    pulsera: '#c62a2a',
+    reloj: '#1b1b1d',
     anteojos: false,
   },
 } as const;
