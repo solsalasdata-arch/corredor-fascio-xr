@@ -62,6 +62,7 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
             </p>
             <div className="lp-ctas lp-rev">
               <button className="lp-btn lp-btn-pral" onClick={() => onAbrirVisor(true)}>Ver el antes y después en 3D →</button>
+              <a className="lp-btn lp-btn-linea" href="./ar/">Verla sobre tu mesa (AR) ↗</a>
               <a className="lp-btn lp-btn-linea" href="#propuesta">Conocer la propuesta ↓</a>
             </div>
           </div>
