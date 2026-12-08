@@ -36,7 +36,7 @@ no incluye el código de la landing comercial ni las fotos de los visores. Las p
 `src/components/landingComun.tsx`, que no debe importar nada con precios. Para chequear antes de publicar:
 
 ```bash
-npm run build:campana && grep -rlE "dolarapi|Honorario|USD" dist-campana/assets || echo "OK: sin precios"
+npm run build:campana && grep -rlE "dolarapi|[Hh]onorario|[0-9] USD|[Cc]otizaci" dist-campana/assets || echo "OK: sin precios"
 ```
 
 ## Dónde se edita cada cosa
