@@ -20,6 +20,7 @@ import { PostEfectos } from './PostEfectos';
 import { ControlesCamara } from './navegacion/ControlesCamara';
 import { OrigenXR } from './xr/OrigenXR';
 import { PanelSimulador } from './xr/PanelSimulador';
+import { esMovil } from './util/dispositivo';
 
 export { xrStore };
 
@@ -34,7 +35,7 @@ export function Escena() {
   return (
     <Canvas
       shadows="percentage"
-      dpr={[1, 1.75]}
+      dpr={[1, esMovil ? 1.5 : 1.75]}
       camera={{ position: [-18, 9.5, -7.5], fov: 55, near: 0.1, far: 1200 }}
       gl={{ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
       onCreated={({ gl }) => { gl.localClippingEnabled = true; }}

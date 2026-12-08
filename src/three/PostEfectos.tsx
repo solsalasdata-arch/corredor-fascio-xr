@@ -2,16 +2,17 @@ import { Bloom, EffectComposer, N8AO, Noise, ToneMapping, Vignette } from '@reac
 import { BlendFunction, ToneMappingMode } from 'postprocessing';
 import { propuestaConfig } from '../config/propuestaConfig';
 import { useEscena } from '../store/useEscena';
+import { esMovil } from './util/dispositivo';
 
-/** Postproceso: oclusión ambiental N8AO, bloom de luminarias LED y tone mapping AgX. */
+/** Postproceso: oclusión ambiental N8AO, bloom de luminarias LED y tone mapping AgX. En celulares, AO y antialias más livianos. */
 export function PostEfectos() {
   const enXR = useEscena((s) => s.enXR);
   const tecnica = useEscena((s) => s.vistaTecnica);
   const render = useEscena((s) => s.modoRender);
   if (enXR || tecnica) return null;
   return (
-    <EffectComposer multisampling={4}>
-      <N8AO aoRadius={1.6} distanceFalloff={1.2} intensity={2.4} quality={render ? 'high' : propuestaConfig.escena.calidadAO} halfRes={!render} />
+    <EffectComposer multisampling={esMovil && !render ? 2 : 4}>
+      <N8AO aoRadius={1.6} distanceFalloff={1.2} intensity={2.4} quality={render ? 'high' : esMovil ? 'performance' : propuestaConfig.escena.calidadAO} halfRes={!render} />
       <Bloom luminanceThreshold={1.1} intensity={0.55} mipmapBlur />
       <ToneMapping mode={ToneMappingMode.AGX} />
       <Vignette offset={0.3} darkness={0.45} />
