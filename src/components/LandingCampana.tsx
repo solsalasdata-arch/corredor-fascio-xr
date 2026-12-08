@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { propuestaConfig as cfg } from '../config/propuestaConfig';
 import './campana.css';
 import { Isotipo, useRevelado } from './landingComun';
+import { IntroAnteojos } from './IntroAnteojos';
 
 /*
  * Landing PÚBLICA de campaña (edición `campana`), estilo editorial:
@@ -43,9 +44,14 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
   }, [raiz]);
 
   const nombre = cfg.candidato.split(' ')[0].toLowerCase();
+  // Mientras corre la intro de los anteojos AR, la portada espera; al cerrarse el visor, entra escalonada.
+  const [introLista, setIntroLista] = useState(false);
+  const alTerminarIntro = useCallback(() => setIntroLista(true), []);
 
   return (
-    <div className="ed" ref={raiz}>
+    <div className={`ed ${introLista ? '' : 'ed-con-intro'}`} ref={raiz}>
+      <IntroAnteojos alTerminar={alTerminarIntro} />
+      <div className="ed-grano" aria-hidden="true" />
       <nav className={`ed-nav ${arriba ? '' : 'ed-nav-solida'}`} aria-label="Secciones">
         <a href="#propuesta">Propuesta</a>
         <a href="#hoy" className="ed-nav-ocultable">Hoy</a>
@@ -87,6 +93,17 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
           </button>
         </div>
       </header>
+
+      {/* ───────── Cinta en movimiento ───────── */}
+      <div className="ed-cinta" aria-hidden="true">
+        <div className="ed-cinta-pista">
+          {[0, 1].map((k) => (
+            <span key={k}>
+              parada segura <i>✱</i> ascensor urbano 2 <i>✱</i> dársena exclusiva <i>✱</i> tótem 24 hs <i>✱</i> veredas accesibles <i>✱</i> transporte educativo <i>✱</i>{' '}
+            </span>
+          ))}
+        </div>
+      </div>
 
       {/* ───────── La propuesta ───────── */}
       <section className="ed-sec" id="propuesta">
