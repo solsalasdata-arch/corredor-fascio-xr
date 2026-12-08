@@ -79,7 +79,7 @@ export function ControlPeaton() {
     const lado = s.pos.z <= -T.cordonPropuesta ? -1 : 1;
     const z = lado * (T.medioAnchoCalzada + 0.6);
     const dir = x >= s.pos.x ? 1 : -1;
-    irA({ id: 'salto', titulo: '', corto: '', posicion: [x, 0, z], objetivo: [x + dir * 30, 1.6, z - 2], modoSugerido: 'peaton' });
+    irA({ id: 'salto', titulo: '', corto: '', posicion: [x, 0, z], objetivo: [x + dir * 30, 1.6, z - lado * 2], modoSugerido: 'peaton' });
   }, [salto]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
