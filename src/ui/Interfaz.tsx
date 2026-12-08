@@ -6,6 +6,8 @@ import { useEscena, type Estado, type ModoNav } from '../store/useEscena';
 import { xrStore } from '../three/xr/xrStore';
 import './interfaz.css';
 import { Minimapa } from './Minimapa';
+import { hayEscaneo } from '../three/escaneo/escaneo';
+import { CALLES, NOMBRE_AVENIDA, RECORRIDO_PEATON, T } from '../config/trazado';
 
 const C = propuestaConfig;
 const P = C.paletaCampana;
@@ -21,6 +23,7 @@ const NOMBRES_MODULO: Record<ClaveModulo, string> = {
 };
 
 const HORARIOS: { id: Horario; texto: string }[] = [
+  { id: 'nublado', texto: 'Nublado' },
   { id: 'dia', texto: 'Día' },
   { id: 'dorada', texto: 'Hora dorada' },
   { id: 'tarde', texto: 'Atardecer' },
@@ -63,8 +66,9 @@ function Cargando() {
   const { progress, active } = useProgress();
   const [visible, setVisible] = useState(true);
   useEffect(() => {
-    if (!active && progress >= 100) {
-      const t = setTimeout(() => setVisible(false), 400);
+    // Con el cielo nublado procedural puede no haber descargas: si nada está cargando, se oculta igual.
+    if (!active) {
+      const t = setTimeout(() => setVisible(false), progress >= 100 ? 400 : 2500);
       return () => clearTimeout(t);
     }
   }, [active, progress]);
@@ -106,6 +110,59 @@ function Joystick() {
       onPointerCancel={soltar}
     >
       <div className="joystick-pomo" style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }} />
+    </div>
+  );
+}
+
+/** Puntos de referencia de la Av. Fascio para la barra de recorrido (x en metros). */
+const HITOS = [
+  { x: CALLES[0].x, nombre: 'Sen. Pérez' },
+  { x: CALLES[1].x, nombre: 'Lamadrid' },
+  { x: T.paradaX, nombre: 'Parada', arriba: true },
+  { x: CALLES[2].x, nombre: 'Balcarce' },
+];
+const [X_MIN, X_MAX] = RECORRIDO_PEATON;
+const aPct = (x: number) => ((x - X_MIN) / (X_MAX - X_MIN)) * 100;
+
+/** Barra de recorrido del modo Caminar: dónde está el peatón y saltos a cualquier punto de la avenida. */
+function BarraRecorrido() {
+  const x = useEscena((s) => s.posPeaton);
+  const caminarHasta = useEscena((s) => s.caminarHasta);
+  const trotar = useEscena((s) => s.trotar);
+  const setTrotar = useEscena((s) => s.setTrotar);
+  const pista = useRef<HTMLDivElement>(null);
+  const saltar = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('.recorrido-hito')) return;
+    const r = pista.current!.getBoundingClientRect();
+    const k = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    caminarHasta(X_MIN + k * (X_MAX - X_MIN));
+  };
+  // flechas: avanzar o retroceder media cuadra; Inicio/Fin: extremos de la avenida
+  const teclado = (e: React.KeyboardEvent) => {
+    const d = { ArrowRight: 50, ArrowUp: 50, ArrowLeft: -50, ArrowDown: -50 }[e.key];
+    if (d) { e.preventDefault(); e.stopPropagation(); caminarHasta(Math.max(X_MIN, Math.min(X_MAX, x + d))); }
+    if (e.key === 'Home') { e.preventDefault(); caminarHasta(X_MIN); }
+    if (e.key === 'End') { e.preventDefault(); caminarHasta(X_MAX); }
+  };
+  return (
+    <div className="recorrido">
+      <div className="recorrido-cab">
+        <span className="micro">Caminar por {NOMBRE_AVENIDA.replace('AV. GDOR. JOSÉ MARÍA ', 'Av. ').replace('FASCIO', 'Fascio')}</span>
+        <button className={trotar ? 'activo' : ''} onClick={() => setTrotar(!trotar)} aria-pressed={trotar} title="Paso de trote (Shift)">{trotar ? 'Trotando' : 'Trotar'}</button>
+      </div>
+      <div className="recorrido-pista" ref={pista} onPointerDown={saltar} tabIndex={0} onKeyDown={teclado} aria-valuetext={`${Math.round(x - X_MIN)} m desde Sen. Pérez`} role="slider" aria-label="Posición sobre la avenida" aria-valuemin={Math.round(X_MIN)} aria-valuemax={Math.round(X_MAX)} aria-valuenow={Math.round(x)}>
+        <i className="recorrido-linea" />
+        {HITOS.map((h) => (
+          <button key={h.nombre} className={`recorrido-hito ${'arriba' in h ? 'arriba' : ''}`} style={{ left: `${aPct(h.x)}%` }} onClick={() => caminarHasta(h.x)}>
+            <span>{h.nombre}</span>
+          </button>
+        ))}
+        <b className="recorrido-yo" style={{ left: `${aPct(x)}%` }} aria-hidden="true" />
+      </div>
+      <div className="recorrido-ayuda micro">
+        <span className="solo-escritorio">W A S D o flechas · arrastrá para mirar · Shift para trotar</span>
+        <span className="solo-movil">Joystick para caminar · arrastrá para mirar · tocá la barra para ir</span>
+      </div>
     </div>
   );
 }
@@ -155,15 +212,18 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
 
   useEffect(() => {
     const kd = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT') return;
       const st = useEscena.getState();
+      // Espacio sobre un botón o control enfocado conserva su activación nativa
+      if (e.code === 'Space' && (tag === 'BUTTON' || (e.target as HTMLElement)?.getAttribute?.('role') === 'slider')) return;
       if (e.code === 'Space') { e.preventDefault(); st.alternarEstado(); }
       if (/^Digit[1-4]$/.test(e.code)) st.irAWaypoint(C.waypoints[Number(e.code.slice(5)) - 1].id);
       if (e.code === 'KeyC') st.setEstado('comparar');
       if (e.code === 'Escape') { st.setHotspot(null); if (st.simVR) st.setSimVR(false); }
       if (e.code === 'KeyH') st.setModoRender(!st.modoRender);
       if (e.code === 'KeyV') st.setVehiculos(!st.vehiculos);
-      if (e.code === 'KeyN') st.setHorario(st.horario === 'noche' ? 'dia' : 'noche');
+      if (e.code === 'KeyN') st.setHorario(st.horario === 'noche' ? propuestaConfig.escena.horarioInicial : 'noche');
     };
     window.addEventListener('keydown', kd);
     return () => window.removeEventListener('keydown', kd);
@@ -226,15 +286,15 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
               <button key={e.id} role="tab" aria-selected={s.estado === e.id} className={s.estado === e.id ? 'activo' : ''} onClick={() => s.setEstado(e.id)}>{e.texto}</button>
             ))}
           </div>
-          <button className="pildora" onClick={() => s.setModoRender(true)} title="Ocultar la interfaz (tecla H)">Modo Render <kbd>H</kbd></button>
-          <button className="pildora" disabled={!vrDisponible} onClick={() => xrStore.enterVR()} title={vrDisponible ? 'Entrar en VR' : 'Abrí este link desde el navegador del Meta Quest'}>VR</button>
-          <button className="pildora" onClick={() => s.setSimVR(true)} title="Ver en este monitor lo que verá un pasajero con el visor puesto">Simular Visor VR</button>
+          <button className="pildora" onClick={() => s.setModoRender(true)} title="Ocultar la interfaz (tecla H)"><span className="solo-escritorio">Modo </span>Render <kbd>H</kbd></button>
+          <button className={vrDisponible ? 'pildora' : 'pildora solo-escritorio'} disabled={!vrDisponible} onClick={() => xrStore.enterVR()} title={vrDisponible ? 'Entrar en VR' : 'Abrí este link desde el navegador del Meta Quest'}>VR</button>
+          <button className="pildora solo-escritorio" onClick={() => s.setSimVR(true)} title="Ver en este monitor lo que verá un pasajero con el visor puesto">Simular Visor VR</button>
           {arDisponible && <button className="pildora" onClick={() => xrStore.enterAR()} title="Realidad mixta (passthrough) en Meta Quest 3 / 3S">AR</button>}
         </div>
       </header>
 
       {s.estado !== 'actual' && (
-        <div className="metricas">
+        <div className="metricas metricas-flotantes">
           {C.hud.metricas.map((m) => (
             <div key={m.texto}><b className="mono">{m.valor}</b><span>{m.texto}</span></div>
           ))}
@@ -256,9 +316,18 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
               <button key={m.id} className={s.modoNav === m.id ? 'activo' : ''} onClick={() => s.setModoNav(m.id)} title={m.sub}>{m.titulo}</button>
             ))}
           </div>
+          <div className="micro solo-movil">Cielo</div>
+          <div className="mas-fila solo-movil">
+            {HORARIOS.map((h) => (
+              <button key={h.id} className={s.horario === h.id ? 'activo' : ''} onClick={() => s.setHorario(h.id)}>{h.id === 'dia' ? 'Sol' : h.texto}</button>
+            ))}
+          </div>
+          <div className="mas-fila solo-movil">
+            <button onClick={() => { setMas(false); s.setSimVR(true); }}>Simular Visor VR</button>
+          </div>
           <div className="mas-fila">
             <button className={s.vistaTecnica ? 'activo' : ''} onClick={() => s.setVistaTecnica(!s.vistaTecnica)}>Vista técnica BIM</button>
-            <button className={s.horario === 'tarde' ? 'activo' : ''} onClick={() => s.setHorario(s.horario === 'tarde' ? 'dia' : 'tarde')}>Atardecer</button>
+            <button className={`solo-escritorio ${s.horario === 'tarde' ? 'activo' : ''}`} onClick={() => s.setHorario(s.horario === 'tarde' ? 'dia' : 'tarde')}>Atardecer</button>
             <button className={s.vehiculos ? 'activo' : ''} onClick={() => s.setVehiculos(!s.vehiculos)} aria-pressed={s.vehiculos}>Vehículos</button>
           </div>
           {C.permitirEditarModulosEnVivo && (
@@ -277,6 +346,13 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
 
       {s.estado === 'comparar' && <LineaCorte />}
       <div className="pie">
+        {s.estado !== 'actual' && (
+          <div className="metricas metricas-pie">
+            {C.hud.metricas.map((m) => (
+              <div key={m.texto}><b className="mono">{m.valor}</b><span>{m.texto}</span></div>
+            ))}
+          </div>
+        )}
         {s.estado === 'comparar' && (
           <div className="comparador">
             <span>Actual</span>
@@ -284,6 +360,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
             <span>Propuesta</span>
           </div>
         )}
+        <AvisoEscaneo />
         <nav className="dock">
           {C.waypoints.map((w, i) => (
             <button key={w.id} className={`vista ${s.waypoint?.id === w.id ? 'activo' : ''}`} onClick={() => s.irAWaypoint(w.id)} title={w.titulo}>
@@ -291,10 +368,13 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
             </button>
           ))}
           <i className="sep" />
+          <button className={`caminar ${s.modoNav === 'peaton' ? 'activo' : ''}`} onClick={() => s.setModoNav(s.modoNav === 'peaton' ? 'orbital' : 'peaton')} aria-pressed={s.modoNav === 'peaton'} title="Recorrer la avenida a pie, a la altura de una persona">Caminar</button>
+          {hayEscaneo() && <button className={s.calleReal ? 'activo' : ''} onClick={() => s.setCalleReal(!s.calleReal)} aria-pressed={s.calleReal} title="Escaneo fotográfico de la avenida con la propuesta montada encima">Calle real</button>}
           <button className={planta ? 'activo' : ''} onClick={() => setPlanta(!planta)}>Planta CAD</button>
           <button className={s.vehiculos ? 'activo' : ''} onClick={() => s.setVehiculos(!s.vehiculos)} aria-pressed={s.vehiculos} title="Mostrar u ocultar colectivos y autos (tecla V)"><IconoBus /><span>Vehículos</span></button>
-          <div className="dia">
-            <button className={s.horario === 'dia' ? 'activo' : ''} onClick={() => s.setHorario('dia')}>Día</button>
+          <div className="dia solo-escritorio">
+            <button className={s.horario === 'nublado' ? 'activo' : ''} onClick={() => s.setHorario('nublado')} title="Cielo cubierto, como el video de relevamiento">Nublado</button>
+            <button className={s.horario === 'dia' ? 'activo' : ''} onClick={() => s.setHorario('dia')}>Sol</button>
             <button className={s.horario === 'dorada' ? 'activo' : ''} onClick={() => s.setHorario('dorada')}>Hora dorada</button>
             <button className={s.horario === 'noche' ? 'activo' : ''} onClick={() => s.setHorario('noche')}>Noche</button>
           </div>
@@ -303,7 +383,23 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
       </div>
 
       {s.modoNav === 'peaton' && <Joystick />}
+      {s.modoNav === 'peaton' && !s.simVR && !mas && !planta && <BarraRecorrido />}
       <TarjetaHotspot />
     </div>
   );
+}
+
+/** Aviso de carga / error del escaneo de «Calle real». */
+function AvisoEscaneo() {
+  const estado = useEscena((s) => s.estadoEscaneo);
+  const pide = useEscena((s) => s.calleReal);
+  const setEstado = useEscena((s) => s.setEstadoEscaneo);
+  useEffect(() => {
+    if (estado !== 'error') return;
+    const t = setTimeout(() => setEstado('inactivo'), 6000);
+    return () => clearTimeout(t);
+  }, [estado, setEstado]);
+  if (estado === 'error') return <div className="aviso-escaneo error" role="alert">No se pudo cargar el escaneo de la calle. Seguís viendo el modelo 3D.</div>;
+  if (pide && estado === 'cargando') return <div className="aviso-escaneo" role="status">Cargando la calle real…</div>;
+  return null;
 }

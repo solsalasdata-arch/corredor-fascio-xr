@@ -74,7 +74,7 @@ export function PanelSimulador() {
           <Boton x={-0.205} y={0.085} w={A} texto="Modo VR 3D" activo={!ar} onClick={() => s.setSimAR(false)} />
           <Boton x={0.205} y={0.085} w={A} texto="Simulación Passthrough AR" activo={ar} onClick={() => s.setSimAR(true)} />
           {/* 3 · Iluminación */}
-          <Boton x={-0.274} y={-0.03} w={C} texto="Día" activo={s.horario === 'dia'} onClick={() => s.setHorario('dia')} />
+          <Boton x={-0.274} y={-0.03} w={C} texto={s.horario === 'dia' ? 'Día · Sol' : 'Día · Nublado'} activo={s.horario === 'dia' || s.horario === 'nublado'} onClick={() => s.setHorario(s.horario === 'nublado' ? 'dia' : s.horario === 'dia' ? 'nublado' : propuestaConfig.escena.horarioInicial)} />
           <Boton x={0} y={-0.03} w={C} texto="Hora Dorada" activo={s.horario === 'dorada'} onClick={() => s.setHorario('dorada')} />
           <Boton x={0.274} y={-0.03} w={C} texto="Noche" activo={s.horario === 'noche'} onClick={() => s.setHorario('noche')} />
           {/* 4 · Saltos rápidos */}

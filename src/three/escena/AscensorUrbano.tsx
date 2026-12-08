@@ -5,11 +5,12 @@ import { useFrame } from '@react-three/fiber';
 import { propuestaConfig } from '../../config/propuestaConfig';
 import { T, CALLES, bordes, tramos, LAMADRID } from '../../config/trazado';
 import { aleatorio } from '../util/geometria';
-import { texHormigonPeinado, texLadrilloVisto, texPiedraBola } from '../util/texturas';
-import { materiales, useMat } from '../util/materiales';
+import { texHormigonPeinado, texLadrilloVisto, texPasto, texPiedraBola } from '../util/texturas';
+import { useMat } from '../util/materiales';
 import { restarHuecos } from '../util/piezas';
 import { RAMPA, Rampa } from '../modulos/Accesibilidad';
-import { Bloque, Caja, Cartel, geoCopa } from './Elementos';
+import { Bloque, Caja, Cartel } from './Elementos';
+import { geoArbol, materialCorteza } from '../util/arboles';
 
 /**
  * ASCENSOR URBANO 2 — frente a la desembocadura de calle Gral. Lamadrid (vereda norte).
@@ -42,6 +43,9 @@ function geoTalud(ancho: number, segX: number, ruido: number, semilla: number) {
     p.setZ(i, z);
     p.setY(i, cotaNorte(z) + n);
   }
+  // UV en metros de mundo (el pasto repite cada 6 m, sin estirarse a lo largo del talud)
+  const uv = g.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 6, p.getZ(i) / 6);
   g.computeVertexNormals();
   return g;
 }
@@ -49,6 +53,8 @@ function geoTalud(ancho: number, segX: number, ruido: number, semilla: number) {
 const tHormigonPeinado = texHormigonPeinado();
 const tPiedraBola = texPiedraBola();
 const tLadrilloVisto = texLadrilloVisto();
+const tPasto = texPasto();
+const tPastoBajo = (() => { const t = texPasto(52).map.clone(); t.repeat.set(900 / 12, 400 / 12); return t; })();
 
 function useMaterialesLocales() {
   return useMemo(
@@ -59,10 +65,9 @@ function useMaterialesLocales() {
       hormigonClaro: new THREE.MeshStandardMaterial({ ...tHormigonPeinado, roughness: 0.9, bumpScale: 0.8 }),
       piedra: new THREE.MeshStandardMaterial({ ...tPiedraBola, roughness: 0.95 }),
       ladrillo: new THREE.MeshStandardMaterial({ ...tLadrilloVisto, roughness: 0.9 }),
-      tronco: new THREE.MeshStandardMaterial({ color: '#5a4636', roughness: 1 }),
-      pasto: new THREE.MeshStandardMaterial({ color: '#5f7b3b', roughness: 1 }),
-      bajo: new THREE.MeshStandardMaterial({ color: '#6d7d4a', roughness: 1 }),
-      follajeOscuro: new THREE.MeshStandardMaterial({ color: '#9fb58c', map: materiales('comun').follaje.map, roughness: 0.95 }),
+      tronco: materialCorteza({ color: '#c8beb2' }),
+      pasto: new THREE.MeshStandardMaterial({ ...tPasto, roughness: 1 }),
+      bajo: new THREE.MeshStandardMaterial({ map: tPastoBajo, color: '#d9dccb', roughness: 1 }),
       led: new THREE.MeshStandardMaterial({ color: '#fff6e0', emissive: '#fff1d0', emissiveIntensity: 1.2 }),
       cono: new THREE.MeshBasicMaterial({ color: '#fff0d8', transparent: true, opacity: 0.028, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false, visible: false }),
     }),
@@ -129,10 +134,8 @@ function Farola({ x, z, haciaX = 1, m }: { x: number; z: number; haciaX?: 1 | -1
 function Bosque() {
   const m = useMat();
   const ml = useMaterialesLocales();
-  const troncos = useRef<THREE.InstancedMesh>(null);
-  const copasA = useRef<THREE.InstancedMesh>(null);
-  const copasB = useRef<THREE.InstancedMesh>(null);
   const N = 320;
+  const VARIANTES = 4;
   const arboles = useMemo(() => {
     const r = aleatorio(77);
     const out: { x: number; z: number; y: number; s: number }[] = [];
@@ -142,31 +145,42 @@ function Bosque() {
       const z = Z_MURO - 1.8 - Math.pow(r(), 1.6) * 130;
       if (calles.some(([a, b]) => x > a - 3 && x < b + 3)) continue;
       if (x > CX - 5 && x < CX + 5 && z > Z_MURO - 22) continue;
-      out.push({ x, z, y: cotaNorte(z), s: 0.8 + r() * 0.9 });
+      // árboles de parque: más grandes y frondosos que los de vereda
+      out.push({ x, z, y: cotaNorte(z), s: 1.1 + r() * 1.0 });
     }
     return out;
   }, []);
-  useLayoutEffect(() => {
+  // Cuatro especies/formas, cada una en dos mallas instanciadas (ramas + follaje calado).
+  const grupos = useMemo(() => Array.from({ length: VARIANTES }, (_, v) => {
+    const lista = arboles.filter((_, i) => i % VARIANTES === v);
+    const geo = geoArbol(v % 2 ? 'oscuro' : 'verde', v, true);
     const o = new THREE.Object3D();
-    arboles.forEach((a, i) => {
-      o.position.set(a.x, a.y + 2 * a.s, a.z); o.scale.set(a.s, a.s, a.s); o.rotation.set(0, 0, 0); o.updateMatrix();
-      troncos.current!.setMatrixAt(i, o.matrix);
-      o.position.set(a.x, a.y + 5.2 * a.s, a.z); o.scale.set(3.2 * a.s, 2.7 * a.s, 3.2 * a.s); o.rotation.set(0, i, 0); o.updateMatrix();
-      (i % 2 ? copasA : copasB).current!.setMatrixAt(i >> 1, o.matrix);
+    const mats = lista.map((a, i) => {
+      o.position.set(a.x, a.y - 0.1, a.z); o.scale.set(a.s, a.s * (0.9 + (i % 5) * 0.06), a.s); o.rotation.set(0, i * 2.1, 0); o.updateMatrix();
+      return o.matrix.clone();
     });
-    [troncos, copasA, copasB].forEach((r) => (r.current!.instanceMatrix.needsUpdate = true));
-  }, [arboles]);
+    return { geo, mats, folla: v % 2 ? m.follajeOscuro : m.follaje };
+  }), [arboles, m]);
   return (
     <group name="arboleda-barranca">
-      <instancedMesh ref={troncos} args={[undefined, ml.tronco, N]} castShadow>
-        <cylinderGeometry args={[0.18, 0.28, 4, 6]} />
-      </instancedMesh>
-      <instancedMesh ref={copasA} args={[geoCopa(0, true), m.follaje, N / 2]} castShadow receiveShadow>
-      </instancedMesh>
-      <instancedMesh ref={copasB} args={[geoCopa(1, true), ml.follajeOscuro, N / 2]} castShadow receiveShadow>
-      </instancedMesh>
+      {grupos.map((g, v) => (
+        <group key={v}>
+          <Instancias geo={g.geo.tronco} mat={ml.tronco} mats={g.mats} />
+          <Instancias geo={g.geo.hojas} mat={g.folla} mats={g.mats} />
+        </group>
+      ))}
     </group>
   );
+}
+
+function Instancias({ geo, mat, mats }: { geo: THREE.BufferGeometry; mat: THREE.Material; mats: THREE.Matrix4[] }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    mats.forEach((mm, i) => ref.current!.setMatrixAt(i, mm));
+    ref.current!.instanceMatrix.needsUpdate = true;
+    ref.current!.computeBoundingSphere();
+  }, [mats]);
+  return <instancedMesh ref={ref} args={[geo, mat, mats.length]} castShadow receiveShadow frustumCulled={false} />;
 }
 
 /** Viviendas bajas de B° Belgrano al pie de la barranca (silueta de fondo). */

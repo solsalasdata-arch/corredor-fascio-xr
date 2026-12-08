@@ -2,7 +2,8 @@ import { T, CALLES, bordes, sobreCalle } from '../../config/trazado';
 import { CRUCES_FASCIO, SENDA_TRANSVERSAL } from '../modulos/Accesibilidad';
 import { GrupoContext, materiales } from '../util/materiales';
 import { useEscena } from '../../store/useEscena';
-import { Auto, Arbol, Bloque, Caja, Cartel, Luminaria } from '../escena/Elementos';
+import { Arbol, Bloque, Caja, Cartel, Luminaria } from '../escena/Elementos';
+import { Auto } from '../escena/Vehiculos';
 import { Cebra, CebraX, TRAMOS_X } from '../escena/Calle';
 import { BusEnParada } from './BusEnParada';
 

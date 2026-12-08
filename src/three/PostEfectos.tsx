@@ -1,5 +1,5 @@
-import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
-import { ToneMappingMode } from 'postprocessing';
+import { Bloom, EffectComposer, N8AO, Noise, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { BlendFunction, ToneMappingMode } from 'postprocessing';
 import { propuestaConfig } from '../config/propuestaConfig';
 import { useEscena } from '../store/useEscena';
 import { esMovil } from './util/dispositivo';
@@ -16,6 +16,8 @@ export function PostEfectos() {
       <Bloom luminanceThreshold={1.1} intensity={0.55} mipmapBlur />
       <ToneMapping mode={ToneMappingMode.AGX} />
       <Vignette offset={0.3} darkness={0.45} />
+      {/* grano de sensor muy sutil: quita el aspecto «limpio de videojuego» */}
+      <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.08} />
     </EffectComposer>
   );
 }

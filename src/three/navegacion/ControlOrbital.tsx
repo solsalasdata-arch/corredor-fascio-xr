@@ -12,6 +12,8 @@ let primeraVez = true;
 /** Modo 3: maqueta urbana orbital (arrastrar = girar, rueda/pinza = zoom). */
 export function ControlOrbital() {
   const ref = useRef<OrbitImpl>(null);
+  // Solo en desarrollo: acceso a la órbita para capturas automáticas de control visual.
+  useEffect(() => { if (import.meta.env.DEV) (window as unknown as { __orbita?: OrbitImpl | null }).__orbita = ref.current; });
   const camera = useThree((s) => s.camera);
   const anim = useRef<{ p0: THREE.Vector3; p1: THREE.Vector3; t0: THREE.Vector3; t1: THREE.Vector3; k: number } | null>(null);
   const wp = useEscena((s) => s.waypoint);

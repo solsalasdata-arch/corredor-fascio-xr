@@ -439,3 +439,60 @@ export function texLadrilloVisto() {
   });
   return { map: textura(color), bumpMap: textura(bump, false) };
 }
+
+/** Pasto ralo de talud (como el de la barranca): verdes desparejos, matas y tierra a la vista. Repite cada 6 m. */
+export function texPasto(semilla = 51) {
+  const r = aleatorio(semilla);
+  const color = lienzo(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#5d6e3c';
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 60; i++) {
+      const x = r() * w, y = r() * h, rad = 30 + r() * 90;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      const k = r();
+      g.addColorStop(0, k < 0.4 ? 'rgba(120,104,70,0.35)' : k < 0.7 ? 'rgba(40,58,26,0.35)' : 'rgba(130,140,80,0.3)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    for (let i = 0; i < 26000; i++) {
+      const x = r() * w, y = r() * h, l = 2 + r() * 6, a = -Math.PI / 2 + (r() - 0.5) * 1.2;
+      const v = r();
+      ctx.strokeStyle = v < 0.45 ? `rgba(${60 + r() * 30},${84 + r() * 30},${36 + r() * 16},0.8)` : v < 0.8 ? `rgba(${100 + r() * 40},${116 + r() * 30},${56 + r() * 20},0.7)` : `rgba(${140 + r() * 30},${128 + r() * 20},${84 + r() * 20},0.6)`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+      ctx.stroke();
+    }
+  });
+  const map = textura(color);
+  return { map };
+}
+
+/** Pintura vial termoplástica con uso: tono desparejo, manchas de neumático y polvo, saltaduras. */
+export function texPinturaVial(semilla = 71) {
+  const r = aleatorio(semilla);
+  const color = lienzo(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 140; i++) {
+      const x = r() * w, y = r() * h, rad = 12 + r() * 60;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      g.addColorStop(0, `rgba(${90 + r() * 40},${88 + r() * 36},${80 + r() * 30},${0.12 + r() * 0.2})`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    // saltaduras que dejan ver el asfalto
+    for (let i = 0; i < 350; i++) {
+      ctx.fillStyle = `rgba(${50 + r() * 30},${50 + r() * 30},${52 + r() * 30},${0.5 + r() * 0.4})`;
+      ctx.beginPath();
+      ctx.ellipse(r() * w, r() * h, 1 + r() * 4, 1 + r() * 3, r() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    granos(ctx, w, h, 14000, semilla + 1, (q) => gris(170 + q() * 80, 0.15), 2);
+  });
+  const map = textura(color);
+  return { map };
+}

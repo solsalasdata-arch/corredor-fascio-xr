@@ -3,7 +3,7 @@ import { propuestaConfig, type ClaveModulo, type ModulosPropuesta } from '../con
 
 export type Estado = 'actual' | 'propuesta' | 'comparar';
 export type ModoNav = 'peaton' | 'recorrido' | 'orbital';
-export type Horario = 'dia' | 'dorada' | 'tarde' | 'noche';
+export type Horario = 'nublado' | 'dia' | 'dorada' | 'tarde' | 'noche';
 
 export interface HotspotActivo {
   tipo: 'beneficio' | 'problema';
@@ -23,6 +23,16 @@ interface EstadoEscena {
   divisor: number;
   /** Joystick táctil del modo peatón (-1..1). */
   joystick: { x: number; y: number };
+  /** Posición del peatón a lo largo de la avenida (x, m) para la barra de recorrido. */
+  posPeaton: number;
+  /** Pedido de salto del peatón a un punto de la avenida (n re-dispara). */
+  saltoPeaton: { x: number; n: number } | null;
+  /** Paso de trote del peatón (botón en celular, Shift en teclado). */
+  trotar: boolean;
+  /** Mostrar el escaneo fotográfico de la calle en lugar de la calle modelada. */
+  calleReal: boolean;
+  /** Estado de carga del escaneo de «Calle real» (la calle modelada se mantiene hasta 'listo'). */
+  estadoEscaneo: 'inactivo' | 'cargando' | 'listo' | 'error';
   enXR: boolean;
   /** Sesión de realidad mixta (passthrough) activa. */
   enAR: boolean;
@@ -49,6 +59,11 @@ interface EstadoEscena {
   irAWaypoint: (id: string) => void;
   setDivisor: (x: number) => void;
   setJoystick: (x: number, y: number) => void;
+  setPosPeaton: (x: number) => void;
+  caminarHasta: (x: number) => void;
+  setTrotar: (v: boolean) => void;
+  setCalleReal: (v: boolean) => void;
+  setEstadoEscaneo: (e: 'inactivo' | 'cargando' | 'listo' | 'error') => void;
   setEnXR: (v: boolean, ar?: boolean) => void;
   setVehiculos: (v: boolean) => void;
   setModoRender: (v: boolean) => void;
@@ -65,6 +80,11 @@ export const useEscena = create<EstadoEscena>((set, get) => ({
   waypoint: null,
   divisor: 0.5,
   joystick: { x: 0, y: 0 },
+  posPeaton: 0,
+  saltoPeaton: null,
+  trotar: false,
+  calleReal: false,
+  estadoEscaneo: 'inactivo',
   enXR: false,
   enAR: false,
   vehiculos: true,
@@ -96,6 +116,11 @@ export const useEscena = create<EstadoEscena>((set, get) => ({
   },
   setDivisor: (divisor) => set({ divisor }),
   setJoystick: (x, y) => set({ joystick: { x, y } }),
+  setPosPeaton: (posPeaton) => { if (Math.abs(posPeaton - get().posPeaton) > 0.5) set({ posPeaton }); },
+  caminarHasta: (x) => set({ modoNav: 'peaton', hotspot: null, saltoPeaton: { x, n: (get().saltoPeaton?.n ?? 0) + 1 } }),
+  setTrotar: (trotar) => set({ trotar }),
+  setCalleReal: (calleReal) => set(calleReal ? { calleReal, estadoEscaneo: 'cargando' } : { calleReal }),
+  setEstadoEscaneo: (estadoEscaneo) => set({ estadoEscaneo }),
   setEnXR: (enXR, ar = false) => set({ enXR, enAR: enXR && ar }),
   setVehiculos: (vehiculos) => set({ vehiculos }),
   setModoRender: (modoRender) => set(modoRender ? { modoRender, vistaTecnica: false, hotspot: null } : { modoRender }),

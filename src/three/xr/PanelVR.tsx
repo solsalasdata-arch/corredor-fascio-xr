@@ -47,7 +47,7 @@ export function PanelVR() {
       <Boton x={-0.205} y={0.065} w={A} texto="Modo Realidad Mixta (AR)" activo={s.enAR} onClick={() => { if (!s.enAR) void cambiarModoXR(true); }} />
       <Boton x={0.205} y={0.065} w={A} texto="Modo VR Completo" activo={!s.enAR} onClick={() => { if (s.enAR) void cambiarModoXR(false); }} />
       {/* 3 · Iluminación */}
-      <Boton x={-0.205} y={-0.05} w={A} texto="Día" activo={s.horario !== 'noche'} onClick={() => s.setHorario('dia')} />
+      <Boton x={-0.205} y={-0.05} w={A} texto={s.horario === 'dia' ? 'Día · Sol' : 'Día · Nublado'} activo={s.horario !== 'noche'} onClick={() => s.setHorario(s.horario === 'nublado' ? 'dia' : s.horario === 'dia' ? 'nublado' : propuestaConfig.escena.horarioInicial)} />
       <Boton x={0.205} y={-0.05} w={A} texto="Noche" activo={s.horario === 'noche'} onClick={() => s.setHorario('noche')} />
       {/* 4 · Vehículos y saltos rápidos */}
       <Boton x={-0.274} y={-0.165} w={B} texto={s.vehiculos ? 'Ocultar Vehículos' : 'Ver Vehículos'} activo={!s.vehiculos} onClick={() => s.setVehiculos(!s.vehiculos)} />
