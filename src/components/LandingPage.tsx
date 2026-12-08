@@ -167,10 +167,10 @@ function Precio({ monto, etiqueta, grande }: { monto: number; etiqueta?: string;
 
 /* ── Fotos de producto de los visores (public/headsets) ─────────────────────── */
 const FOTOS: Record<Tarjeta['dibujo'], { archivo: string; alt: string }[]> = {
-  q2: [{ archivo: 'quest2.jpg', alt: 'Meta Quest 2 con sus dos controles Touch' }],
-  q3s: [{ archivo: 'quest3s.jpg', alt: 'Meta Quest 3S visto de frente' }],
-  pico: [{ archivo: 'pico4ultra.jpg', alt: 'PICO 4 Ultra' }],
-  q3: [{ archivo: 'quest3.jpg', alt: 'Meta Quest 3 visto de frente' }, { archivo: 'vive-xr-elite.jpg', alt: 'HTC Vive XR Elite con sus dos mandos' }],
+  q2: [{ archivo: 'quest2.webp', alt: 'Meta Quest 2 con sus dos controles Touch' }],
+  q3s: [{ archivo: 'quest3s.webp', alt: 'Meta Quest 3S visto de frente' }],
+  pico: [{ archivo: 'pico4ultra.webp', alt: 'PICO 4 Ultra' }],
+  q3: [{ archivo: 'quest3.webp', alt: 'Meta Quest 3 visto de frente' }, { archivo: 'vive-xr-elite.webp', alt: 'HTC Vive XR Elite con sus dos mandos' }],
 };
 
 function Casco({ tipo }: { tipo: Tarjeta['dibujo'] }) {
@@ -302,7 +302,7 @@ function Encabezado({ indice, titulo, children }: { indice: string; titulo: Reac
   );
 }
 
-const IMG = (n: string) => `${import.meta.env.BASE_URL}img/${n}.jpg`;
+const IMG = (n: string) => `${import.meta.env.BASE_URL}img/${n}.webp`;
 /** Ángulos clave del Modo Stand que se previsualizan en la portada (renders del propio modelo 3D). */
 const ANGULOS = [
   { id: 'nodo', n: '01', tab: 'Modo Stand · Nodo Educativo', titulo: 'Nodo de Transporte Educativo', cota: 'DÁRSENA 18.0 m · VEREDA NORTE', img: IMG('stand-nodo'), alt: 'Render: refugio inteligente, tótem de seguridad y dársena del Nodo Educativo' },
