@@ -23,7 +23,9 @@ export const hayEscaneo = () => tramosEscaneo().length > 0;
 export function rutaLocal(archivo: string): string | null {
   try {
     const base = new URL(import.meta.env.BASE_URL, window.location.href);
-    const u = new URL(archivo.replace(/^[/\\]+/, ''), base);
+    // una ruta absoluta que ya incluye la base (p. ej. /corredor-fascio-xr/splats/x.spz) se respeta tal cual
+    const abs = /^\/(?![/\\])/.test(archivo) ? new URL(archivo, base) : null;
+    const u = abs && abs.pathname.startsWith(base.pathname) ? abs : new URL(archivo.replace(/^[/\\]+/, ''), base);
     return u.origin === window.location.origin ? u.href : null;
   } catch {
     return null;
