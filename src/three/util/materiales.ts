@@ -147,9 +147,17 @@ function aplicarHorarioSet(s: SetMateriales, h: Horario) {
   s.ledVerde.emissiveIntensity = v(2, 2, 3, 4);
   s.conoLuz.visible = h === 'noche';
 }
+const oyentesHorario = new Set<(h: Horario) => void>();
+/** Materiales fuera del set (ópticas de vehículos, etc.) que cambian con el horario. */
+export function escucharHorario(cb: (h: Horario) => void) {
+  oyentesHorario.add(cb);
+  cb(horarioActual);
+  return () => { oyentesHorario.delete(cb); };
+}
 export function aplicarHorario(h: Horario) {
   horarioActual = h;
   sets.forEach((s) => aplicarHorarioSet(s, h));
+  oyentesHorario.forEach((cb) => cb(h));
 }
 
 /** Contexto React: los componentes toman los materiales de su grupo. */
