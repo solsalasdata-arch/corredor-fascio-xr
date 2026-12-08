@@ -16,7 +16,7 @@ export function PostEfectos() {
       <ToneMapping mode={ToneMappingMode.AGX} />
       <Vignette offset={0.3} darkness={0.45} />
       {/* grano de sensor muy sutil: quita el aspecto «limpio de videojuego» */}
-      <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.35} />
+      <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.08} />
     </EffectComposer>
   );
 }

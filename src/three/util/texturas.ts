@@ -485,13 +485,13 @@ export function texPinturaVial(semilla = 71) {
       ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
     }
     // saltaduras que dejan ver el asfalto
-    for (let i = 0; i < 900; i++) {
+    for (let i = 0; i < 350; i++) {
       ctx.fillStyle = `rgba(${50 + r() * 30},${50 + r() * 30},${52 + r() * 30},${0.5 + r() * 0.4})`;
       ctx.beginPath();
       ctx.ellipse(r() * w, r() * h, 1 + r() * 4, 1 + r() * 3, r() * Math.PI, 0, Math.PI * 2);
       ctx.fill();
     }
-    granos(ctx, w, h, 14000, semilla + 1, (q) => gris(150 + q() * 100, 0.35), 2);
+    granos(ctx, w, h, 14000, semilla + 1, (q) => gris(170 + q() * 80, 0.15), 2);
   });
   const map = textura(color);
   return { map };
