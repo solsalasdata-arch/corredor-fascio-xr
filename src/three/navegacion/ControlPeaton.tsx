@@ -74,7 +74,10 @@ export function ControlPeaton() {
     const s = st.current;
     const x = Math.max(RECORRIDO_PEATON[0], Math.min(RECORRIDO_PEATON[1], salto.x));
     // misma vereda (norte o sur) que se venía caminando; desde la calzada, a la vereda sur
-    const z = s.pos.z <= -T.cordonPropuesta ? -T.cordonPropuesta - 1.6 : s.pos.z >= T.cordonPropuesta ? Math.min(s.pos.z, T.lineaFachada - 0.6) : T.cordonPropuesta + 1.6;
+    // franja de vereda válida en ambos estados (el cordón actual está a ±9 m) y fuera de la explanada
+    const lado = s.pos.z <= -T.cordonPropuesta ? -1 : 1;
+    const zMin = T.medioAnchoCalzada + 0.8, zMax = T.lineaFachada - 0.6;
+    const z = lado * Math.max(zMin, Math.min(zMax, Math.abs(s.pos.z) >= zMin ? Math.abs(s.pos.z) : T.medioAnchoCalzada + 1.5));
     const dir = x >= s.pos.x ? 1 : -1;
     irA({ id: 'salto', titulo: '', corto: '', posicion: [x, 0, z], objetivo: [x + dir * 30, 1.6, z - 2], modoSugerido: 'peaton' });
   }, [salto]); // eslint-disable-line react-hooks/exhaustive-deps
