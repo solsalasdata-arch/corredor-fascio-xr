@@ -1,173 +1,203 @@
 import { useEffect, useState } from 'react';
 import { propuestaConfig as cfg } from '../config/propuestaConfig';
-import './landing.css';
-import { ANGULOS, Encabezado, Isotipo, useRevelado } from './landingComun';
+import './campana.css';
+import { Isotipo, useRevelado } from './landingComun';
 
 /*
- * Landing PÚBLICA de campaña (edición `campana`).
- * Sin catálogo de visores con precios, sin calculadora de inversión, sin honorarios y sin cotización del dólar:
- * solo la propuesta para el vecino y la entrada al recorrido 3D.
+ * Landing PÚBLICA de campaña (edición `campana`), estilo editorial:
+ * tipografía enorme en minúscula sobre renders del propio modelo 3D, tarjetas de vidrio y paleta
+ * "ADRIANO · Una nueva ciudad" (rojo, celeste/azul intenso y blanco).
+ * Sin catálogo de visores con precios, sin calculadora de inversión, sin honorarios y sin cotización del dólar.
  * No importar nada de `LandingPage.tsx` (la landing comercial) desde acá.
  */
 
+const IMG = (n: string) => `${import.meta.env.BASE_URL}img/campana/${n}.webp`;
+
+/** Flecha diagonal de los botones circulares. */
+function Flecha() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Etiqueta flotante sobre la maqueta (referencia: UI de maqueta urbana en el celular). */
+function Etiqueta({ x, y, texto, rojo = false }: { x: string; y: string; texto: string; rojo?: boolean }) {
+  return (
+    <span className={`ed-etiqueta ${rojo ? 'ed-etiqueta-roja' : ''}`} style={{ left: x, top: y }}>
+      <i aria-hidden="true" />{texto}
+    </span>
+  );
+}
+
 export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) => void }) {
   const raiz = useRevelado();
-  const [angulo, setAngulo] = useState(0);
   const [arriba, setArriba] = useState(true);
   useEffect(() => {
     const el = raiz.current;
     if (!el) return;
-    const alScroll = () => setArriba(el.scrollTop < 40);
+    const alScroll = () => setArriba(el.scrollTop < 60);
     el.addEventListener('scroll', alScroll, { passive: true });
     return () => el.removeEventListener('scroll', alScroll);
   }, [raiz]);
-  // Rotación automática de los renders de portada (se detiene si la persona elige un ángulo).
-  const [auto, setAuto] = useState(true);
-  useEffect(() => {
-    if (!auto) return;
-    const t = window.setInterval(() => setAngulo((a) => (a + 1) % ANGULOS.length), 6000);
-    return () => window.clearInterval(t);
-  }, [auto]);
+
+  const nombre = cfg.candidato.split(' ')[0].toLowerCase();
 
   return (
-    <div className="lp" ref={raiz}>
-      <nav className={`lp-nav ${arriba ? 'lp-nav-clara' : ''}`}>
-        <a className="lp-marca" href="#inicio">
-          <Isotipo />
-          <span className="lp-marca-txt">{cfg.candidato.toUpperCase()} · AV. FASCIO</span>
-        </a>
-        <div className="lp-anclas">
-          <a href="#hoy"><i>01</i> Hoy</a>
-          <a href="#propuesta"><i>02</i> Propuesta</a>
-          <a href="#recorrer"><i>03</i> Recorrela</a>
-        </div>
-        <button className="lp-btn lp-btn-pral lp-btn-chico" onClick={() => onAbrirVisor()}>VER EN 3D ↗</button>
+    <div className="ed" ref={raiz}>
+      <nav className={`ed-nav ${arriba ? '' : 'ed-nav-solida'}`} aria-label="Secciones">
+        <a href="#propuesta">Propuesta</a>
+        <a href="#hoy" className="ed-nav-ocultable">Hoy</a>
+        <a className="ed-nav-marca" href="#inicio" aria-label={`${cfg.candidato} · inicio`}><Isotipo /></a>
+        <a href="#por-que" className="ed-nav-ocultable">Por qué</a>
+        <button type="button" onClick={() => onAbrirVisor()}>Ver en 3D</button>
       </nav>
 
-      <header className="lp-hero lp-stand" id="inicio">
-        {ANGULOS.map((a, i) => (
-          <img key={a.id} className={`lp-hero-fondo ${i === angulo ? 'lp-activo' : ''}`} src={a.img} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} />
-        ))}
-        <div className="lp-hero-velo" aria-hidden="true" />
-        <div className="lp-stand-grilla">
-          <div className="lp-stand-texto">
-            <p className="lp-stand-badges lp-rev">
-              <span className="lp-chip lp-chip-vivo"><i />PROPUESTA {cfg.candidato.toUpperCase()}</span>
-              <span className="lp-chip">{cfg.eslogan.toUpperCase()}</span>
-            </p>
-            <h1 className="lp-rev">Una nueva <em>Avenida Fascio</em> para quienes la caminan todos los días.</h1>
-            <p className="lp-hero-bajada lp-rev">
-              Un Nodo de Transporte Educativo junto al Ascensor Urbano 2: parada con refugio, dársena exclusiva para colectivos,
-              seguridad las 24 horas y veredas accesibles. Recorrelo en 3D desde el celular, la computadora o un visor de realidad virtual.
-            </p>
-            <div className="lp-ctas lp-rev">
-              <button className="lp-btn lp-btn-pral" onClick={() => onAbrirVisor(true)}>Ver el antes y después en 3D →</button>
-              <a className="lp-btn lp-btn-linea" href="./ar/">Verla sobre tu mesa (AR) ↗</a>
-              <a className="lp-btn lp-btn-linea" href="#propuesta">Conocer la propuesta ↓</a>
-            </div>
-          </div>
-          <div className="lp-stand-panel lp-rev">
-            <div className="lp-stand-cabecera">
-              <span><i />ASÍ SE VERÍA</span>
-              <span className="lp-mono">{ANGULOS[angulo].n} / 0{ANGULOS.length}</span>
-            </div>
-            <figure className="lp-stand-marco">
-              {ANGULOS.map((a, i) => (
-                <img key={a.id} className={i === angulo ? 'lp-activo' : ''} src={a.img} alt={a.alt} loading={i === 0 ? 'eager' : 'lazy'} />
-              ))}
-              <figcaption>
-                <strong>{ANGULOS[angulo].titulo}</strong>
-                <span className="lp-mono">{ANGULOS[angulo].cota}</span>
-              </figcaption>
-            </figure>
-            <div className="lp-stand-tabs" role="tablist" aria-label="Vistas de la propuesta">
-              {ANGULOS.map((a, i) => (
-                <button key={a.id} role="tab" aria-selected={i === angulo} className={i === angulo ? 'lp-activo' : ''} onClick={() => { setAuto(false); setAngulo(i); }}>
-                  <span className="lp-mono">{a.n}</span>{a.titulo}
-                </button>
-              ))}
-            </div>
-          </div>
+      {/* ───────── Portada ───────── */}
+      <header className="ed-hero" id="inicio">
+        <picture>
+          <source media="(max-width: 700px)" srcSet={IMG('portada-movil')} />
+          <img className="ed-hero-img" src={IMG('portada')} alt="Render del modelo 3D: explanada del Ascensor Urbano 2 y la nueva parada sobre Av. Fascio" fetchPriority="high" />
+        </picture>
+        <div className="ed-hero-velo" aria-hidden="true" />
+
+        <p className="ed-hero-lema lp-rev">una parada a la altura<br />de quienes la usan</p>
+
+        <h1 className="ed-gigante ed-hero-titulo lp-rev">
+          <span className="ed-l1">una nueva</span>
+          <small className="ed-nota-l1">avenida</small>
+          <span className="ed-l2">fascio</span>
+          <span className="ed-asterisco" aria-hidden="true">✱</span>
+        </h1>
+
+        <p className="ed-hero-bajada lp-rev">
+          <b>Propuesta {cfg.candidato}</b>
+          un nodo de transporte educativo<br />junto al ascensor urbano 2
+        </p>
+
+        <div className="ed-hero-cifras lp-rev">
+          <div className="ed-vidrio"><b>18 m</b><span>Dársena exclusiva</span></div>
+          <div className="ed-vidrio"><b>24 hs</b><span>Tótem de seguridad</span></div>
         </div>
-        <div className="lp-meta">
-          <span>SAN SALVADOR DE JUJUY · AV. GDOR. J. M. FASCIO</span>
-          <span className="lp-mono">RENDERS DEL MODELO 3D</span>
-          <span>PROPUESTA {cfg.candidato.toUpperCase()}</span>
+
+        <div className="ed-muesca">
+          <button type="button" className="ed-pastilla" onClick={() => onAbrirVisor(true)}>
+            Recorrela en 3D <span className="ed-circulo"><Flecha /></span>
+          </button>
         </div>
       </header>
 
-      <div className="lp-sec lp-marfil lp-banda-specs">
-        <ul className="lp-specs lp-rev">
-          <li><b>18 m</b><span>Dársena exclusiva para colectivos</span></li>
-          <li><b>10 m</b><span>Del Ascensor Urbano 2</span></li>
-          <li><b>24 hs</b><span>Tótem de seguridad</span></li>
-          <li><b>100%</b><span>Accesible</span></li>
-        </ul>
-      </div>
+      {/* ───────── La propuesta ───────── */}
+      <section className="ed-sec" id="propuesta">
+        <div className="ed-titulo-recorte">
+          <h2 className="ed-gigante ed-gris lp-rev">la propuesta</h2>
+          <span className="ed-asterisco ed-asterisco-rojo" aria-hidden="true">✱</span>
+        </div>
+        <div className="ed-notas-titulo"><small>transporte educativo</small><small>remodelación urbana</small></div>
 
-      <section className="lp-sec" id="hoy">
-        <Encabezado indice="01 / CÓMO ESTÁ HOY" titulo={<>Una parada que <em>no está a la altura</em> de quienes la usan.</>} />
-        <div className="lp-tarjetas">
+        <p className="ed-manifiesto lp-rev">
+          <span className="ed-c">Proponemos</span> una parada digna sobre Av. Fascio, donde <span className="ed-foto" style={{ backgroundImage: `url(${IMG('parada-dorada')})` }} aria-hidden="true" />
+          estudiantes y vecinos <span className="ed-c">esperen</span> el colectivo protegidos, <span className="ed-r">seguros</span>{' '}
+          <span className="ed-foto ed-foto-ancha" style={{ backgroundImage: `url(${IMG('aerea')})` }} aria-hidden="true" /> y conectados con el
+          Ascensor Urbano 2. <span className="ed-c">No es solo un refugio:</span> es una nueva forma de <span className="ed-r">moverse</span> por la ciudad <span className="ed-barras" aria-hidden="true">///</span>
+        </p>
+
+        <div className="ed-propuesta-pie">
+          <figure className="ed-mini lp-rev"><img src={IMG('aerea')} alt="Vista aérea del nodo intermodal con la dársena y el refugio" loading="lazy" /></figure>
+          <figure className="ed-mini lp-rev"><img src={IMG('ascensor')} alt="Explanada del Ascensor Urbano 2 con el tótem, el pórtico y la nueva parada" loading="lazy" /></figure>
+          <p className="lp-rev">Refugio con cubierta solar, pantalla de arribos en tiempo real, dársena exclusiva para colectivos y veredas nuevas con guía podotáctil.</p>
+          <p className="lp-rev">Todo pensado para el horario escolar: ascenso y descenso seguros, iluminación LED y un botón de emergencia conectado las 24 horas.</p>
+        </div>
+      </section>
+
+      {/* ───────── Cómo está hoy ───────── */}
+      <section className="ed-sec ed-hoy" id="hoy">
+        <div className="ed-hoy-cabecera">
+          <h2 className="ed-gigante lp-rev">cómo está <em>hoy</em></h2>
+          <p className="lp-rev">Una parada que no está a la altura de quienes la usan todos los días.</p>
+        </div>
+        <ol className="ed-filas">
           {cfg.problemasEstadoActual.map((p, i) => (
-            <article key={p.id} className="lp-rev lp-tarjeta-problema">
-              <p className="lp-micro">{String(i + 1).padStart(2, '0')}</p>
+            <li key={p.id} className="lp-rev">
+              <span className="ed-num">{String(i + 1).padStart(2, '0')}</span>
               <h3>{p.titulo}</h3>
               <p>{p.descripcion}</p>
-            </article>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
-      <section className="lp-sec lp-oscura" id="propuesta">
-        <Encabezado indice="02 / LA PROPUESTA" titulo={<>Un nodo de transporte pensado para <em>estudiantes y vecinos</em>.</>} />
-        <div className="lp-tarjetas">
+      {/* ───────── Por qué ───────── */}
+      <section className="ed-porque" id="por-que">
+        <img className="ed-porque-img" src={IMG('parada')} alt="Render a la altura del peatón: tótem de seguridad, refugio y dársena sobre la vereda norte" loading="lazy" />
+        <div className="ed-porque-velo" aria-hidden="true" />
+        <span className="ed-barras ed-barras-esquina" aria-hidden="true">///</span>
+        <h2 className="ed-gigante ed-porque-titulo lp-rev">
+          <span>por qué</span>
+          <small>nodo educativo</small>
+          <span className="ed-celeste">este</span>
+          <span className="ed-celeste">nodo</span>
+        </h2>
+        <div className="ed-porque-tarjetas">
           {cfg.beneficios.map((b, i) => (
-            <article key={b.id} className="lp-rev">
-              <p className="lp-micro">{String(i + 1).padStart(2, '0')}</p>
+            <article key={b.id} className={`ed-vidrio ed-tarjeta lp-rev ${i === 2 ? 'ed-tarjeta-blanca' : ''}`}>
+              <span className="ed-num">{String(i + 1).padStart(2, '0')}</span>
               <h3>{b.titulo}</h3>
-              <p className="lp-tarjeta-bajada">{b.beneficio}</p>
-              <ul>{b.detalles.map((d) => <li key={d}>{d}</li>)}</ul>
+              <p>{b.beneficio}</p>
             </article>
           ))}
         </div>
+        <p className="ed-porque-pie">Renders del modelo 3D de la propuesta</p>
       </section>
 
-      <section className="lp-sec lp-marfil" id="recorrer">
-        <Encabezado indice="03 / RECORRELA" titulo={<>Caminá la propuesta <em>antes de que exista</em>.</>} />
-        <div className="lp-grilla lp-impacto">
-          <article className="lp-rev">
-            <p className="lp-micro">03.A</p>
-            <h3>Desde tu celular o computadora</h3>
-            <p>
-              Abrí el modelo 3D, compará el estado actual con la propuesta y recorré la vereda a la altura de tus ojos,
-              como si estuvieras esperando el colectivo.
-            </p>
-          </article>
-          <article className="lp-rev">
-            <p className="lp-micro">03.B</p>
-            <h3>En la calle, con visor de realidad mixta</h3>
-            <p>
-              En los puntos de encuentro sobre Av. Fascio vas a poder ponerte un visor y ver el nuevo refugio superpuesto
-              sobre la vereda real, alternando entre <i>hoy</i> y <i>mañana</i>.
-            </p>
-          </article>
-        </div>
-        <div className="lp-ctas lp-ctas-izq lp-rev">
-          <button className="lp-btn lp-btn-pral" onClick={() => onAbrirVisor()}>Abrir el modelo 3D →</button>
-          <button className="lp-btn lp-btn-linea" onClick={() => onAbrirVisor(true)}>Recorrido automático</button>
-        </div>
-      </section>
-
-      <footer className="lp-sec lp-oscura lp-pie" id="contacto">
-        <div className="lp-grilla">
-          <div className="lp-pie-firma">
-            <p className="lp-micro">{cfg.eslogan}</p>
-            <h3>{cfg.candidato}</h3>
-            <p><i>{cfg.ubicacion}</i></p>
-            <p className="lp-creditos">Modelo 3D y experiencia XR: {cfg.autor}. Las medidas son aproximadas y no reemplazan un relevamiento topográfico.</p>
+      {/* ───────── Recorrela ───────── */}
+      <section className="ed-sec ed-recorrer" id="recorrer">
+        <div className="ed-recorrer-texto">
+          <h2 className="ed-gigante lp-rev">recorrela <em>en 3D</em></h2>
+          <p className="lp-rev">
+            Caminá la propuesta antes de que exista. Compará cómo está hoy con cómo quedaría, desde el celular, la computadora
+            o con un visor de realidad mixta en los puntos de encuentro sobre Av. Fascio.
+          </p>
+          <div className="ed-ctas lp-rev">
+            <button type="button" className="ed-pastilla ed-pastilla-azul" onClick={() => onAbrirVisor()}>
+              Abrir el modelo 3D <span className="ed-circulo"><Flecha /></span>
+            </button>
+            <a className="ed-boton-linea" href="./ar/">Verla sobre tu mesa (AR)</a>
+            <button type="button" className="ed-boton-linea" onClick={() => onAbrirVisor(true)}>Recorrido automático</button>
           </div>
-          <button className="lp-btn lp-btn-pral lp-pie-cta" onClick={() => onAbrirVisor()}>Ver la propuesta en 3D →</button>
         </div>
+
+        <div className="ed-maqueta lp-rev">
+          <img src={IMG('aerea')} alt="" aria-hidden="true" loading="lazy" />
+          <Etiqueta x="51%" y="27%" texto="Ascensor Urbano 2" />
+          <Etiqueta x="56%" y="46%" texto="Parada inteligente" rojo />
+          <Etiqueta x="30%" y="18%" texto="Av. Fascio" />
+          <div className="ed-maqueta-panel ed-vidrio-claro">
+            <span className="ed-maqueta-icono" aria-hidden="true"><Isotipo /></span>
+            <h3>Nodo de Transporte Educativo</h3>
+            <p>Refugio, dársena, tótem de seguridad y conexión peatonal con el Ascensor Urbano 2.</p>
+            <button type="button" onClick={() => onAbrirVisor(true)}>Entrar a la maqueta</button>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── Pie ───────── */}
+      <footer className="ed-pie" id="contacto">
+        <div className="ed-pie-marca">
+          <p className="ed-gigante ed-pie-nombre">{nombre}</p>
+          <p className="ed-pie-lema">una nueva ciudad</p>
+        </div>
+        <div className="ed-pie-fila">
+          <div>
+            <p className="ed-pie-eslogan">{cfg.eslogan}</p>
+            <p>{cfg.ubicacion}</p>
+          </div>
+          <button type="button" className="ed-pastilla" onClick={() => onAbrirVisor()}>
+            Ver la propuesta en 3D <span className="ed-circulo"><Flecha /></span>
+          </button>
+        </div>
+        <p className="ed-creditos">Modelo 3D y experiencia XR: {cfg.autor}. Las medidas son aproximadas y no reemplazan un relevamiento topográfico.</p>
       </footer>
     </div>
   );
