@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { T } from '../../config/trazado';
 import { aleatorio } from '../util/geometria';
@@ -102,6 +102,8 @@ export function Tendido() {
     };
     return { postes: merge(postes), crucetas: merge(crucetas), cables: merge(cables), aisladores: merge(aisladores) };
   }, []);
+  // geometrías propias: se liberan al desmontar (los materiales son compartidos y no se tocan)
+  useEffect(() => () => [postes, crucetas, cables, aisladores].forEach((g) => g.dispose()), [postes, crucetas, cables, aisladores]);
   return (
     <group name="tendido-aereo">
       <mesh geometry={postes} material={m.hormigon} castShadow receiveShadow />

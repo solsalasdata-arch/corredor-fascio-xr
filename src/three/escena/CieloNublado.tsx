@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
 /**
  * Cielo cubierto de Jujuy (como en el video de relevamiento): capa de estratocúmulos gris
@@ -11,7 +11,8 @@ const vert = /* glsl */ `
 varying vec3 vDir;
 void main() {
   vDir = normalize(position);
-  vec4 p = modelViewMatrix * vec4(position, 1.0);
+  // sin traslación: el domo siempre queda centrado en la cámara (no se recorta al alejarse)
+  vec4 p = vec4(mat3(modelViewMatrix) * position, 1.0);
   gl_Position = projectionMatrix * p;
 }`;
 
@@ -53,6 +54,7 @@ export function CieloNublado({ brillo = 1.35, radio = 1000 }: { brillo?: number;
     vertexShader: vert, fragmentShader: frag, uniforms: { uBrillo: { value: brillo } },
     side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
   }), [brillo]);
+  useEffect(() => () => mat.dispose(), [mat]);
   return (
     <mesh material={mat} renderOrder={-1000} frustumCulled={false} scale={radio}>
       <sphereGeometry args={[1, 48, 24]} />
