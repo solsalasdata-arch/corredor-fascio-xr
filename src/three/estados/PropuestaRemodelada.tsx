@@ -23,8 +23,10 @@ import { hayEscaneo } from '../escaneo/escaneo';
  */
 export function PropuestaRemodelada() {
   const mod = useEscena((s) => s.modulos);
-  // Sobre el mundo real (passthrough o escaneo «Calle real») solo se montan los elementos nuevos, sin solados
-  const ar = useEscena((s) => s.enAR || (s.simVR && s.simAR) || (s.calleReal && hayEscaneo()));
+  const ar = useEscena((s) => s.enAR || (s.simVR && s.simAR));
+  // Sobre el escaneo «Calle real» se omiten solo los solados (la foto ya tiene el piso); el resto se monta encima
+  const real = useEscena((s) => s.calleReal && s.estadoEscaneo === 'listo' && hayEscaneo());
+  const sinSolado = ar || real;
   const m = materiales('propuesta');
   const H = T.medioAnchoCalzada, F = T.lineaFachada, hc = T.alturaCordon, C = T.cordonPropuesta;
   const solado = mod.arboladoYVeredasNuevas ? m.veredaNueva : m.hormigon;
@@ -33,7 +35,7 @@ export function PropuestaRemodelada() {
   return (
     <GrupoContext.Provider value="propuesta">
       <group name="propuesta" userData={{ grupo: 'propuesta' }}>
-        {!ar && <>
+        {!sinSolado && <>
         {/* Vereda ensanchada (con huecos para las rampas de esquina) */}
         {TRAMOS_X.flatMap(([x0, x1], i) => [
           ...restarHuecos({ x0, x1, z0: cz, z1: F }, huecos).map((r, j) => (
@@ -54,6 +56,8 @@ export function PropuestaRemodelada() {
           )),
         )}
 
+        </>}
+        {!ar && <>
         {/* Demarcación nueva */}
         {mod.darsenaExclusivaColectivos && <LineaVial z={-T.anchoCarril} m={m.pinturaBlanca} ancho={0.22} trazo={1000} hueco={0} />}
         {/* Sendas peatonales en las 3 esquinas: Senador Pérez, Lamadrid (hacia el Ascensor Urbano) y Balcarce */}
@@ -91,7 +95,7 @@ export function PropuestaRemodelada() {
           </group>
         )}
         {!ar && mod.darsenaExclusivaColectivos && <DarsenaExclusiva />}
-        {!ar && mod.accesibilidadUniversal && <Accesibilidad />}
+        {!sinSolado && mod.accesibilidadUniversal && <Accesibilidad />}
         {!ar && mod.arboladoYVeredasNuevas && <Aparecer retardo={0.1} duracion={1.4}><Arbolado proporcionLapachos={propuestaConfig.escena.proporcionLapachos} /></Aparecer>}
 
         <BusEnParada />

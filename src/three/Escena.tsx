@@ -36,7 +36,9 @@ export function Escena() {
   // Passthrough simulado: la calle del Estado Actual hace de «mundo real» y la parada nueva se superpone.
   const simAR = useEscena((s) => s.simVR && s.simAR && !s.enXR);
   // Calle real: el escaneo fotográfico reemplaza la calle modelada; la propuesta se monta encima
-  const real = useEscena((s) => s.calleReal) && hayEscaneo() && !ar;
+  const pideReal = useEscena((s) => s.calleReal) && hayEscaneo() && !ar;
+  // la calle modelada sigue visible mientras el escaneo carga (y vuelve si falla)
+  const real = useEscena((s) => s.estadoEscaneo === 'listo') && pideReal;
   return (
     <Canvas
       shadows="percentage"
@@ -49,7 +51,7 @@ export function Escena() {
       <XR store={xrStore}>
         <Suspense fallback={null}>
           <Entorno />
-          {real && <Escaneo />}
+          {pideReal && <Escaneo />}
           {!ar && !real && <Calle />}
           {!ar && !real && <Fachadas />}
           {!ar && !real && <Tendido />}

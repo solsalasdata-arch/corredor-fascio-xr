@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
-import { tramosEscaneo } from './escaneo';
+import { rutaLocal, tramosEscaneo } from './escaneo';
+import { useEscena } from '../../store/useEscena';
 
 /**
  * Calle real escaneada (gaussian splats) con Spark. La librería (~3 MB) se descarga recién
@@ -12,26 +13,37 @@ export function Escaneo() {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   useEffect(() => {
-    const tramos = tramosEscaneo();
-    if (!tramos.length) return;
+    const { setEstadoEscaneo, setCalleReal } = useEscena.getState();
     let vivo = true;
     const quitar: (() => void)[] = [];
+    // Si algo falla se vuelve a la calle modelada y la interfaz muestra el aviso
+    const fallar = (motivo: string, e?: unknown) => {
+      if (!vivo) return;
+      console.warn(motivo, e);
+      setEstadoEscaneo('error');
+      setCalleReal(false);
+    };
+    const tramos = tramosEscaneo().map((t) => ({ ...t, url: rutaLocal(t.archivo) }));
+    if (!tramos.length || tramos.some((t) => !t.url)) { fallar('Escaneo con ruta fuera del sitio'); return; }
+    setEstadoEscaneo('cargando');
     import('@sparkjsdev/spark').then(({ SparkRenderer, SplatMesh }) => {
       if (!vivo) return;
       const spark = new SparkRenderer({ renderer: gl });
       scene.add(spark);
       quitar.push(() => { scene.remove(spark); spark.dispose(); });
-      for (const t of tramos) {
-        const splat = new SplatMesh({ url: t.archivo });
+      const cargas = tramos.map((t) => {
+        const splat = new SplatMesh({ url: t.url! });
         splat.position.set(...t.posicion);
         splat.rotation.set(...(t.rotacion.map(THREE.MathUtils.degToRad) as [number, number, number]));
         splat.scale.setScalar(t.escala);
-        splat.initialized.catch(() => { if (vivo) console.warn('No se pudo cargar el escaneo', t.archivo); });
         scene.add(splat);
         quitar.push(() => { scene.remove(splat); splat.dispose(); });
-      }
-    }).catch((e) => console.warn('No se pudo cargar Spark para el escaneo', e));
-    return () => { vivo = false; quitar.forEach((f) => f()); };
+        return splat.initialized;
+      });
+      // la calle modelada recién se retira cuando todos los tramos están listos
+      return Promise.all(cargas).then(() => { if (vivo) setEstadoEscaneo('listo'); });
+    }).catch((e) => fallar('No se pudo cargar el escaneo', e));
+    return () => { vivo = false; quitar.forEach((f) => f()); if (useEscena.getState().estadoEscaneo !== 'error') setEstadoEscaneo('inactivo'); };
   }, [gl, scene]);
   return null;
 }

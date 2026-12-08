@@ -360,6 +360,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
             <span>Propuesta</span>
           </div>
         )}
+        <AvisoEscaneo />
         <nav className="dock">
           {C.waypoints.map((w, i) => (
             <button key={w.id} className={`vista ${s.waypoint?.id === w.id ? 'activo' : ''}`} onClick={() => s.irAWaypoint(w.id)} title={w.titulo}>
@@ -386,4 +387,19 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
       <TarjetaHotspot />
     </div>
   );
+}
+
+/** Aviso de carga / error del escaneo de «Calle real». */
+function AvisoEscaneo() {
+  const estado = useEscena((s) => s.estadoEscaneo);
+  const pide = useEscena((s) => s.calleReal);
+  const setEstado = useEscena((s) => s.setEstadoEscaneo);
+  useEffect(() => {
+    if (estado !== 'error') return;
+    const t = setTimeout(() => setEstado('inactivo'), 6000);
+    return () => clearTimeout(t);
+  }, [estado, setEstado]);
+  if (estado === 'error') return <div className="aviso-escaneo error" role="alert">No se pudo cargar el escaneo de la calle. Seguís viendo el modelo 3D.</div>;
+  if (pide && estado === 'cargando') return <div className="aviso-escaneo" role="status">Cargando la calle real…</div>;
+  return null;
 }
