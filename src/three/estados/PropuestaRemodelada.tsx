@@ -14,6 +14,7 @@ import { TotemSeguridad } from '../modulos/TotemSeguridad';
 import { DarsenaExclusiva } from '../modulos/DarsenaExclusiva';
 import { AccesoParada, Accesibilidad, CRUCES_FASCIO, HUECOS_NORTE, HUECOS_RAMPAS, SENDA_TRANSVERSAL } from '../modulos/Accesibilidad';
 import { Arbolado } from '../modulos/Arbolado';
+import { hayEscaneo } from '../escaneo/escaneo';
 
 /**
  * PROPUESTA REMODELADA: veredas ensanchadas sobre los carriles de estacionamiento, paradas en la
@@ -22,7 +23,8 @@ import { Arbolado } from '../modulos/Arbolado';
  */
 export function PropuestaRemodelada() {
   const mod = useEscena((s) => s.modulos);
-  const ar = useEscena((s) => s.enAR || (s.simVR && s.simAR));
+  // Sobre el mundo real (passthrough o escaneo «Calle real») solo se montan los elementos nuevos, sin solados
+  const ar = useEscena((s) => s.enAR || (s.simVR && s.simAR) || (s.calleReal && hayEscaneo()));
   const m = materiales('propuesta');
   const H = T.medioAnchoCalzada, F = T.lineaFachada, hc = T.alturaCordon, C = T.cordonPropuesta;
   const solado = mod.arboladoYVeredasNuevas ? m.veredaNueva : m.hormigon;

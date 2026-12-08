@@ -29,6 +29,8 @@ interface EstadoEscena {
   saltoPeaton: { x: number; n: number } | null;
   /** Paso de trote del peatón (botón en celular, Shift en teclado). */
   trotar: boolean;
+  /** Mostrar el escaneo fotográfico de la calle en lugar de la calle modelada. */
+  calleReal: boolean;
   enXR: boolean;
   /** Sesión de realidad mixta (passthrough) activa. */
   enAR: boolean;
@@ -58,6 +60,7 @@ interface EstadoEscena {
   setPosPeaton: (x: number) => void;
   caminarHasta: (x: number) => void;
   setTrotar: (v: boolean) => void;
+  setCalleReal: (v: boolean) => void;
   setEnXR: (v: boolean, ar?: boolean) => void;
   setVehiculos: (v: boolean) => void;
   setModoRender: (v: boolean) => void;
@@ -77,6 +80,7 @@ export const useEscena = create<EstadoEscena>((set, get) => ({
   posPeaton: 0,
   saltoPeaton: null,
   trotar: false,
+  calleReal: false,
   enXR: false,
   enAR: false,
   vehiculos: true,
@@ -111,6 +115,7 @@ export const useEscena = create<EstadoEscena>((set, get) => ({
   setPosPeaton: (posPeaton) => { if (Math.abs(posPeaton - get().posPeaton) > 0.5) set({ posPeaton }); },
   caminarHasta: (x) => set({ modoNav: 'peaton', hotspot: null, saltoPeaton: { x, n: (get().saltoPeaton?.n ?? 0) + 1 } }),
   setTrotar: (trotar) => set({ trotar }),
+  setCalleReal: (calleReal) => set({ calleReal }),
   setEnXR: (enXR, ar = false) => set({ enXR, enAR: enXR && ar }),
   setVehiculos: (vehiculos) => set({ vehiculos }),
   setModoRender: (modoRender) => set(modoRender ? { modoRender, vistaTecnica: false, hotspot: null } : { modoRender }),

@@ -6,6 +6,7 @@ import { useEscena, type Estado, type ModoNav } from '../store/useEscena';
 import { xrStore } from '../three/xr/xrStore';
 import './interfaz.css';
 import { Minimapa } from './Minimapa';
+import { hayEscaneo } from '../three/escaneo/escaneo';
 import { CALLES, NOMBRE_AVENIDA, RECORRIDO_PEATON, T } from '../config/trazado';
 
 const C = propuestaConfig;
@@ -367,6 +368,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
           ))}
           <i className="sep" />
           <button className={`caminar ${s.modoNav === 'peaton' ? 'activo' : ''}`} onClick={() => s.setModoNav(s.modoNav === 'peaton' ? 'orbital' : 'peaton')} aria-pressed={s.modoNav === 'peaton'} title="Recorrer la avenida a pie, a la altura de una persona">Caminar</button>
+          {hayEscaneo() && <button className={s.calleReal ? 'activo' : ''} onClick={() => s.setCalleReal(!s.calleReal)} aria-pressed={s.calleReal} title="Escaneo fotográfico de la avenida con la propuesta montada encima">Calle real</button>}
           <button className={planta ? 'activo' : ''} onClick={() => setPlanta(!planta)}>Planta CAD</button>
           <button className={s.vehiculos ? 'activo' : ''} onClick={() => s.setVehiculos(!s.vehiculos)} aria-pressed={s.vehiculos} title="Mostrar u ocultar colectivos y autos (tecla V)"><IconoBus /><span>Vehículos</span></button>
           <div className="dia solo-escritorio">
