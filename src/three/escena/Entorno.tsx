@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { useEffect, useMemo, useRef } from 'react';
 import { Environment } from '@react-three/drei';
+import { useThree } from '@react-three/fiber';
 import { T } from '../../config/trazado';
 import { muestraActual, muestraPropuesta, useEscena } from '../../store/useEscena';
 import { aleatorio } from '../util/geometria';
 import { aplicarHorario } from '../util/materiales';
 import { HDRI } from '../util/fuentes';
+import { decodificarSinXR } from '../util/gainmapSinXR';
 
 /** Presets de iluminación: día despejado, hora dorada, atardecer y noche. */
 const PRESETS = {
@@ -57,6 +59,8 @@ export function Entorno() {
   const enXR = useEscena((s) => s.enXR);
   const enAR = useEscena((s) => s.enAR);
   const sol = useRef<THREE.DirectionalLight>(null);
+  const gl = useThree((s) => s.gl);
+  const extensiones = useMemo(() => decodificarSinXR(gl), [gl]);
   const pr = PRESETS[horario];
   useEffect(() => aplicarHorario(horario), [horario]);
   useEffect(() => {
@@ -69,7 +73,7 @@ export function Entorno() {
   const sombra = enXR ? 1024 : 2048;
   return (
     <>
-      <Environment key={horario} files={HDRI[horario]} background={!vistaTecnica && !enAR} environmentIntensity={pr.env} backgroundIntensity={pr.fondo} />
+      <Environment key={horario} files={HDRI[horario]} extensions={extensiones} background={!vistaTecnica && !enAR} environmentIntensity={pr.env} backgroundIntensity={pr.fondo} />
       {!enAR && <fogExp2 attach="fog" args={[pr.niebla, horario === 'noche' ? 0.0022 : 0.0011]} />}
       <directionalLight
         ref={sol}

@@ -168,10 +168,10 @@ function Precio({ monto, etiqueta, grande }: { monto: number; etiqueta?: string;
 
 /* ── Fotos de producto de los visores (public/headsets) ─────────────────────── */
 const FOTOS: Record<Tarjeta['dibujo'], { archivo: string; alt: string }[]> = {
-  q2: [{ archivo: 'quest2.jpg', alt: 'Meta Quest 2 con sus dos controles Touch' }],
-  q3s: [{ archivo: 'quest3s.jpg', alt: 'Meta Quest 3S visto de frente' }],
-  pico: [{ archivo: 'pico4ultra.jpg', alt: 'PICO 4 Ultra' }],
-  q3: [{ archivo: 'quest3.jpg', alt: 'Meta Quest 3 visto de frente' }, { archivo: 'vive-xr-elite.jpg', alt: 'HTC Vive XR Elite con sus dos mandos' }],
+  q2: [{ archivo: 'quest2.webp', alt: 'Meta Quest 2 con sus dos controles Touch' }],
+  q3s: [{ archivo: 'quest3s.webp', alt: 'Meta Quest 3S visto de frente' }],
+  pico: [{ archivo: 'pico4ultra.webp', alt: 'PICO 4 Ultra' }],
+  q3: [{ archivo: 'quest3.webp', alt: 'Meta Quest 3 visto de frente' }, { archivo: 'vive-xr-elite.webp', alt: 'HTC Vive XR Elite con sus dos mandos' }],
 };
 
 function Casco({ tipo }: { tipo: Tarjeta['dibujo'] }) {

@@ -40,7 +40,7 @@ export function Encabezado({ indice, titulo, children }: { indice: string; titul
   );
 }
 
-const IMG = (n: string) => `${import.meta.env.BASE_URL}img/${n}.jpg`;
+const IMG = (n: string) => `${import.meta.env.BASE_URL}img/${n}.webp`;
 /** Ángulos clave del Modo Stand que se previsualizan en la portada (renders del propio modelo 3D). */
 export const ANGULOS = [
   { id: 'nodo', n: '01', tab: 'Modo Stand · Nodo Educativo', titulo: 'Nodo de Transporte Educativo', cota: 'DÁRSENA 18.0 m · VEREDA NORTE', img: IMG('stand-nodo'), alt: 'Render: refugio inteligente, tótem de seguridad y dársena del Nodo Educativo' },
