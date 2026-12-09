@@ -1,6 +1,72 @@
 {
+ "generic-button": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/generic-button/profile.json"
+ },
+ "generic-fixed-hand": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/generic-fixed-hand/profile.json"
+ },
  "generic-hand": {
   "path": "generic-hand/profile.json"
+ },
+ "generic-touchpad": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/generic-touchpad/profile.json"
+ },
+ "generic-trigger-squeeze-thumbstick": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/generic-trigger-squeeze-thumbstick/profile.json"
+ },
+ "generic-trigger-squeeze-touchpad-thumbstick": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/generic-trigger-squeeze-touchpad-thumbstick/profile.json"
+ },
+ "generic-trigger-squeeze-touchpad": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/generic-trigger-squeeze-touchpad/profile.json"
+ },
+ "generic-trigger-squeeze": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/generic-trigger-squeeze/profile.json"
+ },
+ "generic-trigger-thumbstick": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/generic-trigger-thumbstick/profile.json"
+ },
+ "generic-trigger-touchpad-thumbstick": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/generic-trigger-touchpad-thumbstick/profile.json"
+ },
+ "generic-trigger-touchpad": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/generic-trigger-touchpad/profile.json"
+ },
+ "generic-trigger": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/generic-trigger/profile.json"
+ },
+ "google-daydream": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/google-daydream/profile.json"
+ },
+ "hp-mixed-reality": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/hp-mixed-reality/profile.json"
+ },
+ "htc-vive-cosmos": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/htc-vive-cosmos/profile.json"
+ },
+ "htc-vive-focus-3": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/htc-vive-focus-3/profile.json"
+ },
+ "htc-vive-focus-plus": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/htc-vive-focus-plus/profile.json"
+ },
+ "htc-vive-focus": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/htc-vive-focus/profile.json"
+ },
+ "htc-vive": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/htc-vive/profile.json"
+ },
+ "logitech-mx-ink": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/logitech-mx-ink/profile.json"
+ },
+ "magicleap-one": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/magicleap-one/profile.json"
+ },
+ "magicleap-two": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/magicleap-two/profile.json"
+ },
+ "meta-quest-touch-plus-v2": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/meta-quest-touch-plus-v2/profile.json"
  },
  "meta-quest-touch-plus": {
   "path": "meta-quest-touch-plus/profile.json"
@@ -8,7 +74,56 @@
  "meta-quest-touch-pro": {
   "path": "meta-quest-touch-pro/profile.json"
  },
+ "microsoft-mixed-reality": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/microsoft-mixed-reality/profile.json"
+ },
+ "windows-mixed-reality": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/microsoft-mixed-reality/profile.json",
+  "deprecated": true
+ },
+ "oculus-go": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/oculus-go/profile.json"
+ },
+ "oculus-touch-v2": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/oculus-touch-v2/profile.json"
+ },
  "oculus-touch-v3": {
   "path": "oculus-touch-v3/profile.json"
+ },
+ "oculus-touch": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/oculus-touch/profile.json"
+ },
+ "pico-4": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/pico-4/profile.json"
+ },
+ "pico-4u": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/pico-4u/profile.json"
+ },
+ "pico-g2": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/pico-g2/profile.json"
+ },
+ "pico-neo2": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/pico-neo2/profile.json"
+ },
+ "pico-neo3": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/pico-neo3/profile.json"
+ },
+ "samsung-galaxyxr": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/samsung-galaxyxr/profile.json"
+ },
+ "samsung-gearvr": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/samsung-gearvr/profile.json"
+ },
+ "samsung-odyssey": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/samsung-odyssey/profile.json"
+ },
+ "valve-index": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/valve-index/profile.json"
+ },
+ "yvr-touch-v2": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/yvr-touch-v2/profile.json"
+ },
+ "yvr-touch": {
+  "path": "https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles/yvr-touch/profile.json"
  }
 }

@@ -18,22 +18,27 @@ const URL_BASE = process.env.URL ?? 'http://localhost:5173/';
 const FPS = Number(process.env.FPS ?? 12);
 const SALIDA = process.env.SALIDA ?? 'capturas/casco';
 
-// Recorrido de la cabeza, relativo al punto de partida en la parada (m y grados):
-// [segundo, x, altura, z, giro (+ izquierda), cabeceo (+ arriba)]. -z = hacia el Ascensor Urbano.
-const CLAVES = [
-  [0, 0, 1.6, 0, 0, -32],    // mira el menú flotante
-  [2.5, 0, 1.6, 0, 0, -32],
-  [4.5, 0, 1.6, 0, 0, -3],   // levanta la vista hacia la parada
-  [7, 0, 1.6, 0, 35, -3],    // mira hacia la avenida
-  [9.5, 0, 1.6, 0, -25, -3],
-  [11, 0, 1.6, 0, 0, -3],
-  [16, 0.3, 1.6, -6, 0, -4], // camina hacia el refugio
-  [19, 1.2, 1.6, -6.5, 70, 0], // gira hacia la calle y el tótem
-  [21, 1.2, 1.6, -6.5, 70, 0],
-  [23.5, -0.4, 1.6, -8.5, 0, 8], // entra bajo el techo y mira las pantallas
-  [26, -0.6, 1.6, -9.5, 15, 14],
-  [28, -0.6, 1.6, -9.5, 15, 14],
+// Recorrido de la cabeza en coordenadas del modelo (m y grados), a partir del punto de alineación de la AR
+// (centro del refugio existente, mirando por la vereda hacia el Ascensor; ver src/three/xr/ajusteAR.ts):
+// [segundo, x, altura de ojos, z, rumbo, cabeceo (+ arriba)]. Rumbo como en three: 90 = hacia -x (Lamadrid), 180 = hacia +z (la calle).
+const PUNTO = { x: 1, z: -10.35, giro: 90 };
+const CLAVES_MUNDO = [
+  [0, 1, 1.6, -10.35, 90, -32],     // bajo el refugio: mira el menú flotante
+  [2.5, 1, 1.6, -10.35, 90, -32],
+  [4.5, 1, 1.6, -10.35, 90, 2],     // levanta la vista: vereda hacia el Ascensor
+  [7.5, 1, 1.6, -10.35, 160, 0],    // gira hacia la calle y la dársena
+  [12, 6.5, 1.6, -8.4, 150, -2],    // sale a la vereda, hacia el tótem
+  [15, 6.5, 1.6, -8.4, 75, 0],      // se da vuelta y mira la parada nueva
+  [20, 11, 1.6, -9.6, 92, 0],       // se aleja por la vereda: parada y tótem juntos
+  [22, 11, 1.6, -9.6, 92, 0],
+  [26, 1.5, 1.6, -10.1, 112, 8],    // vuelve bajo el techo y mira las pantallas
+  [28, 1.5, 1.6, -10.1, 112, 10],
 ];
+// A coordenadas del casco (relativas al punto de alineación, con -z hacia adelante).
+const CLAVES = CLAVES_MUNDO.map(([t, x, y, z, rumbo, cab]) => {
+  const g = (PUNTO.giro * Math.PI) / 180, dx = x - PUNTO.x, dz = z - PUNTO.z;
+  return [t, dx * Math.cos(g) - dz * Math.sin(g), y, dx * Math.sin(g) + dz * Math.cos(g), rumbo - PUNTO.giro, cab];
+});
 
 const suave = (t) => t * t * (3 - 2 * t);
 function pose(t) {
@@ -66,6 +71,13 @@ async function pasada(nombre, modo) {
     await (modo === 'ar' ? X.xrStore.enterAR() : X.xrStore.enterVR());
   }, modo);
   await p.waitForTimeout(8000);
+  // Las dos pasadas parten del mismo punto: la cabeza en el origen, alineada con el refugio real.
+  await p.evaluate(async () => {
+    const c = window.__pruebaXR.casco;
+    c.position.set(0, 1.6, 0); c.quaternion.set(0, 0, 0, 1);
+    for (let i = 0; i < 4; i++) await new Promise((ok) => requestAnimationFrame(ok));
+    (await import('/src/three/xr/ajusteAR.ts')).alinearAqui();
+  });
   const total = Math.round(CLAVES.at(-1)[0] * FPS);
   for (let f = 0; f <= total; f++) {
     const [x, y, z, giro, cabeceo] = pose(f / FPS);

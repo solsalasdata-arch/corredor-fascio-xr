@@ -8,7 +8,9 @@ import { Cebra, CebraX, TRAMOS_X } from '../escena/Calle';
 import { BusEnParada } from './BusEnParada';
 
 /** Refugios existentes (~944 antes de Lamadrid y ~1026 pasando Lamadrid): son los que la propuesta transforma. */
-const REFUGIOS_EXISTENTES = [T.paradaX + 1, T.paradaSecundariaX];
+export const REFUGIOS_EXISTENTES = [T.paradaX + 1, T.paradaSecundariaX];
+/** Eje de los refugios existentes sobre la vereda norte (z). */
+export const Z_REFUGIO_EXISTENTE = -10.35;
 
 /**
  * ESTADO ACTUAL: vereda angosta y gastada, parada mínima sin tecnología,
@@ -58,7 +60,7 @@ export function EstadoActual({ sinNodo = false }: { sinNodo?: boolean }) {
             El cordón norte es de hormigón gris y solo está pintado de amarillo frente a cada parada. */}
         {REFUGIOS_EXISTENTES.slice(sinNodo ? 1 : 0, ar ? 1 : 2).map((x) => (
           <group key={x}>
-            <group position={[x, hc, -10.35]}>
+            <group position={[x, hc, Z_REFUGIO_EXISTENTE]}>
               {[1, -1].map((cara) => (
                 <mesh key={cara} position={[0, 1.2, 0]} rotation={[0, 0, Math.PI / 2]} scale={[1, cara, 1]} material={m.aceroOscuro} castShadow>
                   <cylinderGeometry args={[1.25, 1.25, 4.6, 20, 1, true, Math.PI * 0.3, Math.PI * 0.7]} />

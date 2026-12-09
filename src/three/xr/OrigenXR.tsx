@@ -8,7 +8,7 @@ import { useEscena } from '../../store/useEscena';
 import { alturaPiso, waypointPendiente, waypointPorId, yawHacia } from '../navegacion/waypoints';
 import type { Waypoint } from '../../config/propuestaConfig';
 import { PanelVR } from './PanelVR';
-import { registrarOrigenXR } from './ajusteAR';
+import { PUNTO_ALINEACION, registrarOrigenXR } from './ajusteAR';
 
 /**
  * Origen del jugador en VR (Meta Quest): joystick para caminar, giro por pasos y saltos a waypoints.
@@ -27,7 +27,6 @@ export function OrigenXR() {
   const tour = useRef({ t: 0, ultimoWp: 0, ultimoEstado: 0, idx: 0 });
   const camaraXR = useThree((s) => s.gl.xr.getCamera());
 
-  useXRControllerLocomotion(ref, ar ? false : { speed: 1.8 }, ar ? false : { type: 'snap', degrees: 30 });
 
   useEffect(() => {
     registrarOrigenXR(ref.current, camaraXR);
@@ -47,9 +46,16 @@ export function OrigenXR() {
 
   useEffect(() => {
     setEnXR(enXR, modo === 'immersive-ar');
-    // En realidad mixta siempre se arranca en la parada (los otros puntos de vista son aéreos o lejanos).
     const w = waypointPendiente();
-    if (enXR) colocar(ar ? waypointPorId('refugio') : w ?? waypointPorId('refugio'));
+    if (!enXR) return;
+    if (ar) {
+      // Realidad mixta: se arranca en el punto de alineación (centro del refugio real, mirando al Ascensor).
+      // Si la sesión empieza ahí, el modelo ya calza; si no, «Alinear aquí» en el menú.
+      const g = ref.current;
+      if (!g) return;
+      g.position.set(PUNTO_ALINEACION.x, alturaPiso(PUNTO_ALINEACION.x, PUNTO_ALINEACION.z, useEscena.getState().estado), PUNTO_ALINEACION.z);
+      g.rotation.set(0, PUNTO_ALINEACION.giro, 0);
+    } else colocar(w ?? waypointPorId('refugio'));
   }, [enXR, modo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -77,7 +83,15 @@ export function OrigenXR() {
 
   return (
     <XROrigin ref={ref}>
+      {/* El joystick solo existe en VR: montado aparte para que en AR no pueda mover el origen alineado. */}
+      {enXR && !ar && <LocomocionVR origen={ref} />}
       {enXR && !modoRender && <PanelVR />}
     </XROrigin>
   );
+}
+
+/** Joystick izq.: caminar; der.: giro por pasos. Solo en VR completo. */
+function LocomocionVR({ origen }: { origen: React.RefObject<THREE.Group | null> }) {
+  useXRControllerLocomotion(origen, { speed: 1.8 }, { type: 'snap', degrees: 30 });
+  return null;
 }

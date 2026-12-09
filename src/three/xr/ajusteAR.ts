@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { propuestaConfig } from '../../config/propuestaConfig';
-import { yawHacia } from '../navegacion/waypoints';
+import { LAMADRID } from '../../config/trazado';
+import { REFUGIOS_EXISTENTES, Z_REFUGIO_EXISTENTE } from '../estados/EstadoActual';
 
 /**
  * Alineación de la realidad mixta con la calle real.
@@ -30,12 +30,20 @@ function ubicar(x: number, z: number, giro: number) {
   origen.position.z = z - local.z;
 }
 
-/** «Alinear aquí»: quien está parado en la parada real, mirando hacia el Ascensor, queda en el punto de vista de la parada. */
+/**
+ * Punto de alineación: un lugar que se reconoce en la calle real y en el modelo. Es el centro del refugio
+ * existente antes de Lamadrid (el que la propuesta reemplaza), mirando por la vereda hacia Lamadrid y el Ascensor.
+ */
+export const PUNTO_ALINEACION = {
+  x: REFUGIOS_EXISTENTES[0],
+  z: Z_REFUGIO_EXISTENTE,
+  // giro (rad, convención de three: 0 mira a -z) hacia -x si Lamadrid queda al oeste de la parada
+  giro: LAMADRID.x < REFUGIOS_EXISTENTES[0] ? Math.PI / 2 : -Math.PI / 2,
+} as const;
+
+/** «Alinear aquí»: quien está parada en el centro del refugio real, mirando hacia el Ascensor, queda en ese mismo punto del modelo. */
 export function alinearAqui() {
-  const w = propuestaConfig.waypoints.find((x) => x.id === 'refugio');
-  if (!w) return;
-  const p = new THREE.Vector3(...w.posicion);
-  ubicar(p.x, p.z, yawHacia(p, new THREE.Vector3(...w.objetivo)));
+  ubicar(PUNTO_ALINEACION.x, PUNTO_ALINEACION.z, PUNTO_ALINEACION.giro);
 }
 
 /** Gira el modelo alrededor de quien usa el casco (grados, + antihorario visto desde arriba). */

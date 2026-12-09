@@ -121,7 +121,7 @@ export function PanelVR() {
       )}
       <Text font={FUENTE_BOLD} fontSize={0.013} color="#9fb3c8" anchorX="center" maxWidth={0.84} textAlign="center" position={[0, -0.262, 0.002]}>
         {s.enAR
-          ? 'Parate en la parada real mirando al Ascensor y tocá «Alinear aquí» · girá de a 5° hasta que el cordón coincida'
+          ? 'Parate en el medio del refugio actual, mirando por la vereda hacia el Ascensor, y tocá «Alinear aquí» · girá de a 5° hasta que el cordón coincida'
           : 'Apuntá y apretá el gatillo, o tocá el botón con la mano · Joystick izq.: caminar · der.: girar'}
       </Text>
     </group>
