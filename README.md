@@ -102,6 +102,13 @@ public/fonts        Inter (OFL)
 - **Modo Render (Ocultar UI)**: botón superior o tecla `H`. Deja solo la escena 3D, con selector Día despejado / Hora dorada y botón **Capturar Render PNG** (descarga en 3840 px de ancho, sin interfaz; ancho editable en `escena.anchoCapturaPx`).
 - **VR (Meta Quest)**: joystick izquierdo camina, derecho gira; gatillo para tocar botones y hotspots.
   En VR el "Recorrido automático" salta entre waypoints y alterna Antes/Después.
+- **Realidad mixta (Meta Quest 3 / 3S, botón AR)**: se ve la calle real por las cámaras del casco y encima solo lo nuevo
+  de la propuesta (el Ascensor Urbano 2 ya existe, así que no se superpone). Para que calce: pararse en la parada real
+  mirando hacia el Ascensor y tocar **Alinear aquí** en el menú; después **Girar 5° izq./der.** hasta que el cordón
+  virtual coincida con el real. En este modo se camina de verdad (sin joystick ni saltos). El menú sigue a la cabeza
+  y se achica con **Ocultar**. Los modelos de controles y manos se sirven desde `public/xr-perfiles/` (sin CDN).
+- **Probar sin casco**: `npm run dev` y abrir `/?view=3d&emular=quest3` (Quest 3 emulado con IWER);
+  `npm run probar-casco` graba un recorrido de la vista en el casco (ver `scripts/probar-casco.mjs`).
 
 > Traza de 2 cuadras (Senador Pérez – Lamadrid en T – Balcarce) definida en `src/config/trazado.ts` (`CALLES`).
 > Borde norte abierto sobre la barranca del Parque Xibi Xibi; el Ascensor Urbano 2 se modeló a partir de Street View

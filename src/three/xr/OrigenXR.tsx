@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { useEffect, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { XROrigin, useXR, useXRControllerLocomotion } from '@react-three/xr';
 import { propuestaConfig } from '../../config/propuestaConfig';
 import { T } from '../../config/trazado';
@@ -8,8 +8,12 @@ import { useEscena } from '../../store/useEscena';
 import { alturaPiso, waypointPendiente, waypointPorId, yawHacia } from '../navegacion/waypoints';
 import type { Waypoint } from '../../config/propuestaConfig';
 import { PanelVR } from './PanelVR';
+import { PUNTO_ALINEACION, registrarOrigenXR } from './ajusteAR';
 
-/** Origen del jugador en VR (Meta Quest): joystick para caminar, giro por pasos y saltos a waypoints. */
+/**
+ * Origen del jugador en VR (Meta Quest): joystick para caminar, giro por pasos y saltos a waypoints.
+ * En realidad mixta la persona camina de verdad: sin joystick ni saltos, que despegarían el modelo de la calle real.
+ */
 export function OrigenXR() {
   const ref = useRef<THREE.Group>(null);
   const session = useXR((s) => s.session);
@@ -17,9 +21,17 @@ export function OrigenXR() {
   const setEnXR = useEscena((s) => s.setEnXR);
   const wp = useEscena((s) => s.waypoint);
   const enXR = !!session;
+  // Modo Render (capturas limpias): sin el menú flotante.
+  const modoRender = useEscena((s) => s.modoRender);
+  const ar = enXR && modo === 'immersive-ar';
   const tour = useRef({ t: 0, ultimoWp: 0, ultimoEstado: 0, idx: 0 });
+  const camaraXR = useThree((s) => s.gl.xr.getCamera());
 
-  useXRControllerLocomotion(ref, { speed: 1.8 }, { type: 'snap', degrees: 30 });
+
+  useEffect(() => {
+    registrarOrigenXR(ref.current, camaraXR);
+    return () => registrarOrigenXR(null, null);
+  }, [camaraXR]);
 
   const colocar = (w: Waypoint) => {
     const g = ref.current;
@@ -34,13 +46,22 @@ export function OrigenXR() {
 
   useEffect(() => {
     setEnXR(enXR, modo === 'immersive-ar');
-    if (enXR) colocar(waypointPendiente() ?? waypointPorId('refugio'));
+    const w = waypointPendiente();
+    if (!enXR) return;
+    if (ar) {
+      // Realidad mixta: se arranca en el punto de alineación (centro del refugio real, mirando al Ascensor).
+      // Si la sesión empieza ahí, el modelo ya calza; si no, «Alinear aquí» en el menú.
+      const g = ref.current;
+      if (!g) return;
+      g.position.set(PUNTO_ALINEACION.x, alturaPiso(PUNTO_ALINEACION.x, PUNTO_ALINEACION.z, useEscena.getState().estado), PUNTO_ALINEACION.z);
+      g.rotation.set(0, PUNTO_ALINEACION.giro, 0);
+    } else colocar(w ?? waypointPorId('refugio'));
   }, [enXR, modo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!enXR) return;
     const w = waypointPendiente();
-    if (w) colocar(w);
+    if (w && !ar) colocar(w);
   }, [wp, enXR]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useFrame((_, dt) => {
@@ -48,7 +69,7 @@ export function OrigenXR() {
     if (!enXR || !g) return;
     const st = useEscena.getState();
     g.position.y = alturaPiso(g.position.x, g.position.z, st.estado);
-    if (st.modoNav !== 'recorrido') return;
+    if (st.modoNav !== 'recorrido' || ar) return;
     const cfg = propuestaConfig.recorridoAutomatico;
     const r = tour.current;
     r.t += dt;
@@ -62,7 +83,15 @@ export function OrigenXR() {
 
   return (
     <XROrigin ref={ref}>
-      {enXR && <PanelVR />}
+      {/* El joystick solo existe en VR: montado aparte para que en AR no pueda mover el origen alineado. */}
+      {enXR && !ar && <LocomocionVR origen={ref} />}
+      {enXR && !modoRender && <PanelVR />}
     </XROrigin>
   );
+}
+
+/** Joystick izq.: caminar; der.: giro por pasos. Solo en VR completo. */
+function LocomocionVR({ origen }: { origen: React.RefObject<THREE.Group | null> }) {
+  useXRControllerLocomotion(origen, { speed: 1.8 }, { type: 'snap', degrees: 30 });
+  return null;
 }

@@ -3,7 +3,7 @@ import { useProgress } from '@react-three/drei';
 import { propuestaConfig, type ClaveModulo } from '../config/propuestaConfig';
 import type { Horario } from '../store/useEscena';
 import { useEscena, type Estado, type ModoNav } from '../store/useEscena';
-import { xrStore } from '../three/xr/xrStore';
+import { xrListo, xrStore } from '../three/xr/xrStore';
 import './interfaz.css';
 import { Minimapa } from './Minimapa';
 import { hayEscaneo } from '../three/escaneo/escaneo';
@@ -206,8 +206,10 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
   const [planta, setPlanta] = useState(false);
 
   useEffect(() => {
-    navigator.xr?.isSessionSupported('immersive-vr').then(setVrDisponible).catch(() => setVrDisponible(false));
-    navigator.xr?.isSessionSupported('immersive-ar').then(setArDisponible).catch(() => setArDisponible(false));
+    void xrListo.then(() => {
+      navigator.xr?.isSessionSupported('immersive-vr').then(setVrDisponible).catch(() => setVrDisponible(false));
+      navigator.xr?.isSessionSupported('immersive-ar').then(setArDisponible).catch(() => setArDisponible(false));
+    });
   }, []);
 
   useEffect(() => {
