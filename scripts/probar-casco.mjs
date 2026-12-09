@@ -26,13 +26,13 @@ const CLAVES_MUNDO = [
   [0, 1, 1.6, -10.35, 90, -32],     // bajo el refugio: mira el menú flotante
   [2.5, 1, 1.6, -10.35, 90, -32],
   [4.5, 1, 1.6, -10.35, 90, 2],     // levanta la vista: vereda hacia el Ascensor
-  [7.5, 1, 1.6, -10.35, 160, 0],    // gira hacia la calle y la dársena
-  [12, 6.5, 1.6, -8.4, 150, -2],    // sale a la vereda, hacia el tótem
-  [15, 6.5, 1.6, -8.4, 75, 0],      // se da vuelta y mira la parada nueva
-  [20, 11, 1.6, -9.6, 92, 0],       // se aleja por la vereda: parada y tótem juntos
-  [22, 11, 1.6, -9.6, 92, 0],
-  [26, 1.5, 1.6, -10.1, 112, 8],    // vuelve bajo el techo y mira las pantallas
-  [28, 1.5, 1.6, -10.1, 112, 10],
+  [7.5, 1, 1.6, -10.35, 165, 0],    // gira hacia la calle y la dársena
+  [11.5, 4.5, 1.6, -8.1, 170, -4],  // sale al andén, junto al cordón
+  [14.5, 4.5, 1.6, -8.1, 55, 0],    // se da vuelta y mira la parada nueva
+  [19.5, 12, 1.6, -9.2, 95, 0],     // se aleja por la vereda: parada y tótem juntos
+  [21.5, 12, 1.6, -9.2, 95, 0],
+  [26, 2.5, 1.6, -9.8, 105, 6],     // vuelve bajo el techo y mira las pantallas
+  [28, 2.5, 1.6, -9.8, 105, 8],
 ];
 // A coordenadas del casco (relativas al punto de alineación, con -z hacia adelante).
 const CLAVES = CLAVES_MUNDO.map(([t, x, y, z, rumbo, cab]) => {
