@@ -47,7 +47,11 @@ export function Escena() {
       dpr={[1, esMovil ? 1.5 : 1.75]}
       camera={{ position: [-18, 9.5, -7.5], fov: 55, near: 0.1, far: 1200 }}
       gl={{ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
-      onCreated={({ gl }) => { gl.localClippingEnabled = true; }}
+      onCreated={({ gl }) => {
+        gl.localClippingEnabled = true;
+        gl.domElement.tabIndex = -1;
+        gl.domElement.setAttribute('aria-label', 'Visor 3D. En modo peatón, caminá con WASD o las flechas.');
+      }}
       onPointerMissed={() => useEscena.getState().setHotspot(null)}
       fallback={<a href="?view=comparar">Tu navegador no puede mostrar el visor. Ver antes y después.</a>}
     >

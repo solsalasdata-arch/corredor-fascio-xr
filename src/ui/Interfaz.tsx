@@ -142,7 +142,7 @@ function TarjetaHotspot() {
 }
 
 /** Interfaz HTML superpuesta (web y tablet). */
-export function Interfaz({ onVolver }: { onVolver?: () => void }) {
+export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; onEnfocarVisor: () => void }) {
   const s = useEscena();
   const [vrDisponible, setVrDisponible] = useState(false);
   const [arDisponible, setArDisponible] = useState(false);
@@ -267,7 +267,10 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
           <div className="micro">Navegación</div>
           <div className="mas-fila">
             {MODOS.map((m) => (
-              <button key={m.id} className={s.modoNav === m.id ? 'activo' : ''} onClick={() => s.setModoNav(m.id)} title={m.sub}>{m.titulo}</button>
+              <button key={m.id} className={s.modoNav === m.id ? 'activo' : ''} onClick={() => {
+                s.setModoNav(m.id);
+                if (m.id === 'peaton') onEnfocarVisor();
+              }} title={m.sub}>{m.titulo}</button>
             ))}
           </div>
           <div className="mas-fila">

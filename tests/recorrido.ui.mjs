@@ -72,6 +72,9 @@ test('el teclado abre y cierra el minimapa sin cambiar el estado; XR denegado of
     await pagina.keyboard.press('Escape');
     await dialogo.waitFor({ state: 'hidden' });
     assert.equal(await ampliar.evaluate((el) => el === document.activeElement), true);
+    await pagina.getByRole('button', { name: 'Más opciones' }).press('Enter');
+    await pagina.getByRole('button', { name: 'Peatón 1:1' }).press('Space');
+    assert.equal(await pagina.locator('canvas').evaluate((el) => el === document.activeElement), true);
     const vr = pagina.getByRole('button', { name: 'VR', exact: true });
     await vr.press('Enter');
     await pagina.getByRole('alert').filter({ hasText: 'No se pudo iniciar VR' }).waitFor();
