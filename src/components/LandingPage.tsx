@@ -68,6 +68,8 @@ const ars = (n: number) => `$${num(n)} ARS`;
 
 /* ── Cotización USD → ARS en vivo (dolarapi.com, sin clave) ─────────────────────────── */
 type Fuente = 'blue' | 'oficial' | 'manual';
+type FuenteRemota = Exclude<Fuente, 'manual'>;
+type DatoCotizacion = { valor: number; fecha: string | null };
 type Cotizacion = {
   fuente: Fuente; valor: number; cargando: boolean; fecha: string | null; enVivo: boolean;
   elegir: (f: Fuente) => void; setManual: (n: number) => void;
@@ -75,45 +77,41 @@ type Cotizacion = {
 const CotizacionCtx = createContext<Cotizacion | null>(null);
 const useCotizacion = () => useContext(CotizacionCtx)!;
 
-async function pedirDolar(casa: 'blue' | 'oficial') {
-  const r = await fetch(`https://dolarapi.com/v1/dolares/${casa}`, { cache: 'no-store' });
+async function pedirDolar(casa: FuenteRemota, signal: AbortSignal): Promise<DatoCotizacion> {
+  const r = await fetch(`https://dolarapi.com/v1/dolares/${casa}`, { cache: 'no-store', signal });
   if (!r.ok) throw new Error(String(r.status));
   const d = (await r.json()) as { venta?: number; fechaActualizacion?: string };
-  if (typeof d.venta !== 'number' || !(d.venta > 0)) throw new Error('sin venta');
+  if (!Number.isFinite(d.venta) || !(d.venta > 0)) throw new Error('sin venta');
   return { valor: d.venta, fecha: d.fechaActualizacion ?? null };
 }
 
 function useCotizacionEnVivo(): Cotizacion {
-  const [fuente, setFuente] = useState<Fuente>('blue');
-  const [manual, setManual] = useState(COTIZACION_RESPALDO);
-  const [datos, setDatos] = useState<Partial<Record<'blue' | 'oficial', { valor: number; fecha: string | null }>>>({});
-  const [cargando, setCargando] = useState(true);
+  const [seleccion, setSeleccion] = useState<Fuente | null>(null);
+  const [manual, setManual] = useState<number | null>(null);
+  const [datos, setDatos] = useState<Partial<Record<FuenteRemota, DatoCotizacion | null>>>({});
 
   useEffect(() => {
-    let vivo = true;
-    (async () => {
-      const [blue, oficial] = await Promise.allSettled([pedirDolar('blue'), pedirDolar('oficial')]);
-      if (!vivo) return;
-      const d = {
-        ...(blue.status === 'fulfilled' ? { blue: blue.value } : {}),
-        ...(oficial.status === 'fulfilled' ? { oficial: oficial.value } : {}),
+    const consulta = new AbortController();
+    for (const casa of ['blue', 'oficial'] as const) {
+      const signal = AbortSignal.any([consulta.signal, AbortSignal.timeout(5000)]);
+      const guardar = (dato: DatoCotizacion | null) => {
+        if (!consulta.signal.aborted) setDatos((prev) => ({ ...prev, [casa]: dato }));
       };
-      setDatos(d);
-      // Blue → fallback Oficial → valor de respaldo editable.
-      setFuente(d.blue ? 'blue' : d.oficial ? 'oficial' : 'manual');
-      setCargando(false);
-    })();
-    return () => { vivo = false; };
+      void pedirDolar(casa, signal).then(guardar, () => guardar(null));
+    }
+    return () => consulta.abort();
   }, []);
 
+  const fuente = seleccion ?? (datos.blue ? 'blue' : datos.oficial || datos.blue === null ? 'oficial' : 'blue');
   const dato = fuente === 'manual' ? undefined : datos[fuente];
+  const cargando = fuente !== 'manual' && dato === undefined;
+  const valor = fuente === 'manual' ? manual ?? COTIZACION_RESPALDO : dato?.valor ?? COTIZACION_RESPALDO;
   return {
-    fuente, cargando, enVivo: !!dato,
-    valor: dato?.valor ?? manual,
+    fuente, cargando, enVivo: !!dato, valor,
     fecha: dato?.fecha ?? null,
     elegir: (f) => {
-      if (f === 'manual') setManual(Math.round(dato?.valor ?? manual));
-      setFuente(f);
+      if (f === 'manual') setManual((prev) => prev ?? Math.round(valor));
+      setSeleccion(f);
     },
     setManual,
   };
@@ -134,7 +132,7 @@ function PildoraCotizacion() {
     <div className="lp-cotiz" aria-live="polite">
       <p className="lp-cotiz-valor">
         <i className={c.enVivo ? 'lp-vivo' : ''} aria-hidden="true" />
-        <span>{c.fuente === 'manual' ? 'Cotización manual' : 'Cotización en vivo'}:</span>
+        <span>{c.fuente === 'manual' ? 'Cotización manual' : c.cargando ? 'Cotización' : c.enVivo ? 'Cotización en vivo' : 'Cotización de respaldo'}:</span>
         <b className="lp-mono">
           1 USD ={' '}
           {c.fuente === 'manual' ? (
@@ -143,7 +141,7 @@ function PildoraCotizacion() {
           ) : c.cargando ? '…' : ars(c.valor)}
         </b>
         <span className="lp-cotiz-fecha">
-          {c.fuente === 'manual' ? '· Editable' : c.cargando ? '· Consultando dolarapi.com' : c.enVivo ? `· ${textoFecha(c.fecha)}` : '· Sin conexión: valor de respaldo'}
+          {c.fuente === 'manual' ? '· Editable' : c.cargando ? '· Consultando dolarapi.com' : c.enVivo ? textoFecha(c.fecha) : '· No se pudo consultar dolarapi.com'}
         </span>
       </p>
       <div className="lp-cotiz-fuentes" role="group" aria-label="Fuente de cotización">
@@ -162,7 +160,7 @@ function Precio({ monto, etiqueta, grande }: { monto: number; etiqueta?: string;
     <p className={`lp-precio ${grande ? 'lp-precio-grande' : ''}`}>
       {etiqueta && <span>{etiqueta}</span>}
       <b>{usd(monto)}</b>
-      <small>≈ {c.cargando ? '…' : ars(monto * c.valor)}{grande ? ' según cotización del momento' : ''}</small>
+      <small>≈ {c.cargando ? '…' : ars(monto * c.valor)}{grande && !c.cargando ? ` según cotización ${c.enVivo ? 'del momento' : c.fuente === 'manual' ? 'manual' : 'de respaldo'}` : ''}</small>
     </p>
   );
 }
