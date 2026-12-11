@@ -14,8 +14,17 @@ after(async () => {
   try { await browser?.close(); } finally { await servidor?.close(); }
 });
 
-test('una cotización disponible se muestra sin esperar la otra ni reemplazar la elección manual', { timeout: 20000 }, async () => {
+async function abrirPaginaSinAbortSignalModerno() {
   const pagina = await browser.newPage();
+  await pagina.addInitScript(() => {
+    delete AbortSignal.any;
+    delete AbortSignal.timeout;
+  });
+  return pagina;
+}
+
+test('una cotización disponible se muestra sin esperar la otra ni reemplazar la elección manual', { timeout: 20000 }, async () => {
+  const pagina = await abrirPaginaSinAbortSignalModerno();
   const blue = Promise.withResolvers();
   try {
     const responder = (ruta, venta) => ruta.fulfill({
@@ -47,7 +56,7 @@ test('una cotización disponible se muestra sin esperar la otra ni reemplazar la
 });
 
 test('cotización sin respuesta termina en respaldo y no se anuncia como vigente', { timeout: 20000 }, async () => {
-  const pagina = await browser.newPage();
+  const pagina = await abrirPaginaSinAbortSignalModerno();
   try {
     await pagina.route(api + 'oficial', (ruta) => ruta.abort());
     await pagina.route(api + 'blue', () => {});

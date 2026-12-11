@@ -92,14 +92,20 @@ function useCotizacionEnVivo(): Cotizacion {
 
   useEffect(() => {
     const consulta = new AbortController();
-    for (const casa of ['blue', 'oficial'] as const) {
-      const signal = AbortSignal.any([consulta.signal, AbortSignal.timeout(5000)]);
+    let activa = true;
+    const limite = setTimeout(() => consulta.abort(), 5000);
+    const pedidos = (['blue', 'oficial'] as const).map((casa) => {
       const guardar = (dato: DatoCotizacion | null) => {
-        if (!consulta.signal.aborted) setDatos((prev) => ({ ...prev, [casa]: dato }));
+        if (activa) setDatos((prev) => ({ ...prev, [casa]: dato }));
       };
-      void pedirDolar(casa, signal).then(guardar, () => guardar(null));
-    }
-    return () => consulta.abort();
+      return pedirDolar(casa, consulta.signal).then((dato) => guardar(consulta.signal.aborted ? null : dato), () => guardar(null));
+    });
+    void Promise.all(pedidos).then(() => clearTimeout(limite));
+    return () => {
+      activa = false;
+      clearTimeout(limite);
+      consulta.abort();
+    };
   }, []);
 
   const fuente = seleccion ?? (datos.blue ? 'blue' : datos.oficial || datos.blue === null ? 'oficial' : 'blue');
