@@ -52,25 +52,6 @@ test('WebGL no disponible: el visor muestra alternativa y permite reintentar', {
   } finally { await pagina.close(); }
 });
 
-test('la calidad reducida limita la resolución sin recargar el visor', { timeout: 30000 }, async () => {
-  const pagina = await browser.newPage({ deviceScaleFactor: 2 });
-  try {
-    await pagina.goto(base + '/?view=3d');
-    await pagina.getByRole('button', { name: 'Más opciones' }).click();
-    const calidad = pagina.getByRole('button', { name: 'Calidad reducida' });
-    const dprEsUno = (uno) => {
-      const canvas = document.querySelector('canvas');
-      return (canvas.width === canvas.clientWidth) === uno;
-    };
-    await pagina.waitForFunction(dprEsUno, false);
-    await calidad.click();
-    await pagina.waitForFunction(dprEsUno, true);
-    assert.equal(await calidad.getAttribute('aria-pressed'), 'true');
-    await calidad.click();
-    await pagina.waitForFunction(dprEsUno, false);
-  } finally { await pagina.close(); }
-});
-
 test('el teclado abre y cierra el minimapa sin cambiar el estado; XR denegado ofrece reintento', { timeout: 30000 }, async () => {
   const pagina = await browser.newPage();
   try {
@@ -141,5 +122,24 @@ test('AR sin WebGL muestra la alternativa sin iniciar la descarga del modelo', {
     assert.equal(await pagina.getByRole('button', { name: 'Ver en mi mesa', exact: true }).isVisible(), false);
     await pagina.getByRole('button', { name: 'Reintentar maqueta' }).waitFor();
     await pagina.getByRole('link', { name: 'Ver antes y después', exact: true }).waitFor();
+  } finally { await pagina.close(); }
+});
+
+test('la calidad reducida limita la resolución sin recargar el visor', { timeout: 30000 }, async () => {
+  const pagina = await browser.newPage({ viewport: { width: 960, height: 600 }, deviceScaleFactor: 2 });
+  try {
+    await pagina.goto(base + '/?view=3d');
+    await pagina.getByRole('button', { name: 'Más opciones' }).press('Enter');
+    const calidad = pagina.getByRole('button', { name: 'Calidad reducida' });
+    const dprEsUno = (uno) => {
+      const canvas = document.querySelector('canvas');
+      return (canvas.width === canvas.clientWidth) === uno;
+    };
+    await pagina.waitForFunction(dprEsUno, false);
+    await calidad.press('Space');
+    await pagina.waitForFunction(dprEsUno, true);
+    assert.equal(await calidad.getAttribute('aria-pressed'), 'true');
+    await calidad.press('Space');
+    await pagina.waitForFunction(dprEsUno, false);
   } finally { await pagina.close(); }
 });
