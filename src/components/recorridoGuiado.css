@@ -1,0 +1,12 @@
+.recorrido-guiado { padding: clamp(24px, 6vw, 80px); color: #0b2545; background: #fff; font: 1rem/1.55 Inter, system-ui, sans-serif; }
+.recorrido-guiado h2 { margin: 0; font-size: clamp(1.8rem, 5vw, 3.2rem); line-height: 1.1; }
+.recorrido-guiado > p { max-width: 64ch; margin: .75rem 0 1.5rem; }
+.recorrido-guiado-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: clamp(16px, 3vw, 32px); margin: 0; padding: 0; list-style: none; }
+.recorrido-guiado-lista li { overflow: hidden; border: 1px solid #b6c6d7; border-radius: 12px; background: #f7f8fa; }
+.recorrido-guiado-lista img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.recorrido-guiado-texto { padding: clamp(16px, 2vw, 24px); }
+.recorrido-guiado-numero { color: #0066b3; font-weight: 700; }
+.recorrido-guiado h3 { margin: .35rem 0; font-size: 1.25rem; }
+.recorrido-guiado-texto p { margin: .5rem 0 1rem; }
+.recorrido-guiado summary { cursor: pointer; font-weight: 650; }
+.recorrido-guiado a { display: inline-flex; align-items: center; min-height: 44px; margin-top: .35rem; color: #0066b3; text-decoration: underline; font-weight: 650; }

@@ -58,10 +58,17 @@ test('WebGL no disponible: el visor muestra alternativa y permite reintentar', {
   } finally { await pagina.close(); }
 });
 
-test('un enlace restaura la vista 3D y se puede compartir otra desde el visor', { timeout: 60000 }, async () => {
+test('el recorrido muestra datos del diseño, abre una vista 3D y permite compartir otra', { timeout: 60000 }, async () => {
   const pagina = await browser.newPage();
   try {
-    await pagina.goto(base + '/?view=3d&vista=refugio');
+    await pagina.goto(base);
+    const recorrido = pagina.getByRole('region', { name: 'El nodo en tres paradas' });
+    const refugio = recorrido.getByRole('heading', { name: 'Esperar y subir con lugar' });
+    const parada = recorrido.getByRole('listitem').filter({ has: refugio });
+    await parada.getByText('Qué cambia en esta parada').press('Enter');
+    await parada.getByText(/Dársena exclusiva de 18 m/).waitFor();
+    assert.equal(await pagina.locator('canvas').count(), 0);
+    await parada.getByRole('link', { name: /Ver en 3D/ }).click();
     await pagina.getByRole('button', { name: /Nodo Educativo/, pressed: true }).waitFor();
     await pagina.getByRole('button', { name: 'Más opciones' }).press('Enter');
     await pagina.getByRole('button', { name: 'Peatón 1:1' }).waitFor();
