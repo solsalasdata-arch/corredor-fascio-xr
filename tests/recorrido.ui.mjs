@@ -32,7 +32,7 @@ test('la comparación pública no necesita WebGL ni cargar el visor', { timeout:
     assert.equal(await imagenes.nth(1).evaluate((imagen) => getComputedStyle(imagen).clipPath), 'inset(0px 0px 0px 100%)');
     await deslizador.press('End');
     assert.equal(await deslizador.getAttribute('aria-valuetext'), '0% hoy, 100% propuesta');
-    assert.equal(await imagenes.nth(1).evaluate((imagen) => getComputedStyle(imagen).clipPath), 'inset(0px)');
+    assert.equal(await imagenes.nth(1).evaluate((imagen) => getComputedStyle(imagen).clipPath), 'inset(0px 0px 0px 0%)');
     assert.equal(await pagina.locator('canvas').count(), 0);
     assert.doesNotMatch(await pagina.locator('meta[name="viewport"]').getAttribute('content'), /user-scalable=no|maximum-scale=1/);
   } finally { await pagina.close(); }
@@ -63,7 +63,7 @@ test('el recorrido muestra datos del diseño, abre una vista 3D y permite compar
   try {
     await pagina.goto(base);
     const recorrido = pagina.getByRole('region', { name: 'El nodo en tres paradas' });
-    const refugio = recorrido.getByRole('heading', { name: 'Esperar y subir con lugar' });
+    const refugio = pagina.getByRole('heading', { name: 'Esperar y subir con lugar' });
     const parada = recorrido.getByRole('listitem').filter({ has: refugio });
     await parada.getByText('Qué cambia en esta parada').press('Enter');
     await parada.getByText(/Dársena exclusiva de 18 m/).waitFor();
