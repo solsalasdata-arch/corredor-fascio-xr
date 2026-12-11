@@ -4,10 +4,11 @@ import { mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
-import { NodeIO } from '@gltf-transform/core';
+import { NodeIO, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, draco, prune, weld } from '@gltf-transform/functions';
 import draco3d from 'draco3dgltf';
+import manifiesto from '../src/ar/manifiesto.json' with { type: 'json' };
 
 // Compresión Draco: el modelo baja de ~15 MB a unos pocos MB (model-viewer trae el decodificador en public/ar/vendor/draco).
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
@@ -19,7 +20,16 @@ async function optimizar(bytes) {
   await doc.transform(dedup(), weld(), prune(), draco({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12 }));
   const glb = await io.writeBinary(doc);
   const verificado = await io.readBinary(glb);
-  if (!verificado.getRoot().listMeshes().length) throw new Error('La maqueta AR no contiene mallas');
+  const escena = verificado.getRoot().getDefaultScene();
+  if (!escena || !verificado.getRoot().listMeshes().length) throw new Error('La maqueta AR no contiene mallas');
+  const { min, max } = getBounds(escena);
+  for (const [eje, i] of [['x', 0], ['z', 2]]) {
+    const [inicio, fin] = manifiesto.recorte[eje];
+    const semiancho = (fin - inicio) / (2 * manifiesto.escala);
+    if (Math.abs(min[i] + semiancho) > 0.003 || Math.abs(max[i] - semiancho) > 0.003) {
+      throw new Error(`La maqueta AR no coincide con el recorte o la escala en ${eje}`);
+    }
+  }
   return glb;
 }
 

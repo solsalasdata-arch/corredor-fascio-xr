@@ -20,6 +20,4 @@ export const arConfig = {
   texturaMaxPx: 512,
   /** Segundo del ciclo del colectivo en el que se congela la maqueta (colectivo detenido en la parada principal). */
   instanteColectivo: 15,
-  /** Espera antes de exportar, para que terminen fuentes, texturas y animaciones de aparición. */
-  esperaCargaMs: 5000,
 } as const;
