@@ -79,6 +79,7 @@ test('el recorrido muestra datos del diseño, abre una vista 3D y permite compar
     assert.equal(await pagina.locator('canvas').count(), 0);
     await parada.getByRole('link', { name: /Ver en 3D/ }).click();
     await pagina.getByRole('button', { name: /Nodo Educativo/, pressed: true }).waitFor();
+    await pagina.waitForFunction(() => document.activeElement instanceof HTMLCanvasElement);
     await pagina.getByRole('button', { name: 'Más opciones' }).press('Enter');
     await pagina.getByRole('button', { name: 'Peatón 1:1' }).waitFor();
     await pagina.getByRole('button', { name: 'Peatón 1:1', pressed: true }).waitFor();
@@ -107,6 +108,9 @@ test('el recorrido muestra datos del diseño, abre una vista 3D y permite compar
     await receptora.getByRole('button', { name: /Vista Aérea/, pressed: true }).waitFor();
     await receptora.getByRole('button', { name: 'Más opciones' }).press('Enter');
     await receptora.getByRole('button', { name: 'Maqueta', pressed: true }).waitFor();
+    await receptora.getByRole('button', { name: /Nodo Educativo/ }).press('Enter');
+    await receptora.getByRole('button', { name: 'Peatón 1:1', pressed: true }).waitFor();
+    await receptora.waitForFunction(() => document.activeElement instanceof HTMLCanvasElement);
   } finally { await receptora.close(); }
 });
 
