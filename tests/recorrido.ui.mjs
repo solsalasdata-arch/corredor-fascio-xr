@@ -58,6 +58,20 @@ test('WebGL no disponible: el visor muestra alternativa y permite reintentar', {
   } finally { await pagina.close(); }
 });
 
+test('un enlace restaura la vista 3D y se puede compartir otra desde el visor', { timeout: 60000 }, async () => {
+  const pagina = await browser.newPage();
+  try {
+    await pagina.goto(base + '/?view=3d&vista=refugio');
+    await pagina.getByRole('button', { name: /Nodo Educativo/, pressed: true }).waitFor();
+    await pagina.getByRole('button', { name: 'Más opciones' }).press('Enter');
+    await pagina.getByRole('button', { name: 'Peatón 1:1' }).waitFor();
+    const enlace = pagina.getByRole('textbox', { name: 'Enlace a la vista seleccionada' });
+    assert.equal(await enlace.inputValue(), base + '/?view=3d&vista=refugio');
+    await pagina.getByRole('button', { name: /Vista Aérea/ }).press('Enter');
+    assert.equal(await enlace.inputValue(), base + '/?view=3d&vista=nodo');
+  } finally { await pagina.close(); }
+});
+
 test('el teclado abre y cierra el minimapa sin cambiar el estado; XR denegado ofrece reintento', { timeout: 30000 }, async () => {
   const pagina = await browser.newPage();
   try {

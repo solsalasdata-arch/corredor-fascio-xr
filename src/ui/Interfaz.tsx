@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useProgress } from '@react-three/drei';
+import { enlaceVista } from '../config/enlaceVista';
 import { propuestaConfig, type ClaveModulo } from '../config/propuestaConfig';
 import type { Horario } from '../store/useEscena';
 import { useEscena, type Estado, type ModoNav } from '../store/useEscena';
@@ -279,6 +280,13 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
             <button className={s.vehiculos ? 'activo' : ''} onClick={() => s.setVehiculos(!s.vehiculos)} aria-pressed={s.vehiculos}>Vehículos</button>
             <button className={s.calidadReducida ? 'activo' : ''} onClick={() => s.setCalidadReducida(!s.calidadReducida)} aria-pressed={s.calidadReducida}>Calidad reducida</button>
           </div>
+          {s.waypoint && (
+            <label className="vista-compartir">
+              Enlace a la vista seleccionada
+              <input type="text" readOnly value={new URL(enlaceVista(s.waypoint.id), window.location.href).href}
+                onFocus={(e) => e.currentTarget.select()} />
+            </label>
+          )}
           {C.permitirEditarModulosEnVivo && (
             <>
               <div className="micro">Módulos de la propuesta</div>
@@ -304,7 +312,7 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
         )}
         <nav className="dock">
           {C.waypoints.map((w, i) => (
-            <button key={w.id} className={`vista ${s.waypoint?.id === w.id ? 'activo' : ''}`} onClick={() => s.irAWaypoint(w.id)} title={w.titulo}>
+            <button key={w.id} className={`vista ${s.waypoint?.id === w.id ? 'activo' : ''}`} onClick={() => s.irAWaypoint(w.id)} aria-pressed={s.waypoint?.id === w.id} title={w.titulo}>
               <em>{String(i + 1).padStart(2, '0')}</em><span>{w.corto}</span>
             </button>
           ))}
