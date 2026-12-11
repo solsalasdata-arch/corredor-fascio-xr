@@ -115,6 +115,8 @@ test('AR sin WebGL muestra la alternativa sin iniciar la descarga del modelo', {
     await pagina.goto(base + '/ar/');
     await pagina.getByRole('alert').filter({ hasText: 'La maqueta necesita WebGL 2' }).waitFor();
     assert.equal(await pagina.locator('model-viewer').evaluate((el) => el.src), undefined);
+    assert.equal(await pagina.locator('.hotspot:visible').count(), 0);
+    assert.equal(await pagina.getByRole('button', { name: 'Ver en mi mesa', exact: true }).isVisible(), false);
     await pagina.getByRole('button', { name: 'Reintentar maqueta' }).waitFor();
     await pagina.getByRole('link', { name: 'Ver antes y después', exact: true }).waitFor();
   } finally { await pagina.close(); }

@@ -22,6 +22,7 @@
     header p { font-size: 13px; color: #c9d6e0; margin-top: 2px; }
     main { flex: 1; position: relative; min-height: 0; }
     model-viewer { width: 100%; height: 100%; background: linear-gradient(180deg, #e9eef3 0%, #f7f8fa 70%); --poster-color: transparent; --progress-bar-color: var(--celeste); }
+    model-viewer[hidden] { display: none; }
     .estado { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; background: #fff; border-radius: 999px; padding: 4px; box-shadow: 0 4px 18px rgba(11, 37, 69, .16); z-index: 2; }
     .estado button { border: 0; background: none; font: 700 14px Inter, system-ui, sans-serif; padding: 9px 16px; border-radius: 999px; color: var(--tinta); cursor: pointer; }
     .estado button[aria-pressed="true"] { background: var(--celeste); color: #fff; }
@@ -190,6 +191,7 @@
       });
       elegir(new URLSearchParams(location.search).get('estado') === 'actual' ? 'actual' : 'propuesta');
     } catch {
+      mv.hidden = true;
       mostrarError();
     }
   </script>
