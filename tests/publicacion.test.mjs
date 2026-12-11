@@ -52,8 +52,9 @@ test('dev:campana muestra solo el QR de campaña cuando existe', async () => {
     await mkdir(publicAR, { recursive: true });
     await copyFile(new URL('../public/ar/index.html', import.meta.url), join(publicAR, 'index.html'));
     await generarQR('https://comercial.example/ar/', publicAR, 'comercial');
-    server = await createServer({ root, configFile, mode: 'campana', logLevel: 'silent', server: { host: '127.0.0.1', port: 0 } });
+    server = await createServer({ root, configFile, mode: 'campana', logLevel: 'silent', server: { port: 0 } });
     await server.listen();
+    assert.equal(server.httpServer.address().address, '127.0.0.1');
     const base = `http://127.0.0.1:${server.httpServer.address().port}`;
     const cargar = async (ruta) => {
       const respuesta = await fetch(base + ruta);

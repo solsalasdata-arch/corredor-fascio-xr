@@ -14,14 +14,16 @@ Stack: Vite + React + TypeScript + Three.js (`@react-three/fiber`, `drei`, `post
 ```bash
 # Node.js 24.22.3 (la misma versión que usa CI)
 npm ci
-npm run dev       # desarrollo  → http://localhost:5173
+npm run dev       # desarrollo  → http://127.0.0.1:5173
 npm run build     # compila a dist/
-npm run preview   # sirve dist/ → http://localhost:4173
+npm run preview   # sirve dist/ → http://127.0.0.1:4173
 ```
 
 `dist/` es estático (base relativa `./`): se puede subir tal cual a cualquier hosting
 (Vercel, Netlify, GitHub Pages, un servidor propio). **WebXR exige HTTPS** para entrar en VR
 desde el Meta Quest (abrir el link en el navegador del casco → "Entrar en VR").
+
+Dev y preview escuchan solo en la propia máquina por defecto. Para una prueba en una LAN de confianza, pasá explícitamente `--host DIRECCION_IP_LOCAL` (por ejemplo, `npm run dev:campana -- --host 192.168.1.20`) y abrí esa IP desde el otro equipo. Vite admite direcciones IP; para un nombre de host propio y de confianza, usá `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS`. El HTTP de una IP de la LAN no habilita WebXR en el otro equipo: usá un origen HTTPS de confianza para validar VR/AR.
 
 ## AR en el celular (maqueta sobre la mesa, QR en la parada)
 

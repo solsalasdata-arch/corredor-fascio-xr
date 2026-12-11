@@ -5,7 +5,8 @@ import { preview } from 'vite';
 
 let servidor, browser, base;
 before(async () => {
-  servidor = await preview({ mode: 'campana', preview: { host: '127.0.0.1', port: 0 } });
+  servidor = await preview({ mode: 'campana', preview: { port: 0 } });
+  assert.equal(servidor.httpServer.address().address, '127.0.0.1');
   base = 'http://127.0.0.1:' + servidor.httpServer.address().port;
   browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 });

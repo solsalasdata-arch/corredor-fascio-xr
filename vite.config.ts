@@ -102,8 +102,8 @@ export default defineConfig(({ mode }) => {
   return {
     base: './',
     plugins: [sinEmuladorXR(), react(), recursosPublicados(campana), ...(campana ? [edicionCampana()] : [])],
-    server: { host: true, allowedHosts: true },
-    preview: { host: true, allowedHosts: true },
+    server: { host: '127.0.0.1' },
+    preview: { host: '127.0.0.1' },
     build: { chunkSizeWarningLimit: 2500, outDir: campana ? 'dist-campana' : 'dist' },
   };
 });
