@@ -52,6 +52,25 @@ test('WebGL no disponible: el visor muestra alternativa y permite reintentar', {
   } finally { await pagina.close(); }
 });
 
+test('la calidad reducida limita la resolución sin recargar el visor', { timeout: 30000 }, async () => {
+  const pagina = await browser.newPage({ deviceScaleFactor: 2 });
+  try {
+    await pagina.goto(base + '/?view=3d');
+    await pagina.getByRole('button', { name: 'Más opciones' }).click();
+    const calidad = pagina.getByRole('button', { name: 'Calidad reducida' });
+    const dprEsUno = (uno) => {
+      const canvas = document.querySelector('canvas');
+      return (canvas.width === canvas.clientWidth) === uno;
+    };
+    await pagina.waitForFunction(dprEsUno, false);
+    await calidad.click();
+    await pagina.waitForFunction(dprEsUno, true);
+    assert.equal(await calidad.getAttribute('aria-pressed'), 'true');
+    await calidad.click();
+    await pagina.waitForFunction(dprEsUno, false);
+  } finally { await pagina.close(); }
+});
+
 test('el teclado abre y cierra el minimapa sin cambiar el estado; XR denegado ofrece reintento', { timeout: 30000 }, async () => {
   const pagina = await browser.newPage();
   try {

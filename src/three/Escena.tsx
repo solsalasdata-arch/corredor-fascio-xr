@@ -41,10 +41,11 @@ export function Escena() {
   const sim = useEscena((s) => s.simVR && !s.enXR);
   // Passthrough simulado: la calle del Estado Actual hace de «mundo real» y la parada nueva se superpone.
   const simAR = useEscena((s) => s.simVR && s.simAR && !s.enXR);
+  const reducida = useEscena((s) => s.calidadReducida && !s.modoRender && !s.enXR);
   return (
     <Canvas
-      shadows="percentage"
-      dpr={[1, esMovil ? 1.5 : 1.75]}
+      shadows={reducida ? false : 'percentage'}
+      dpr={reducida ? 1 : [1, esMovil ? 1.5 : 1.75]}
       camera={{ position: [-18, 9.5, -7.5], fov: 55, near: 0.1, far: 1200 }}
       gl={{ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
       onCreated={({ gl }) => {
@@ -68,7 +69,7 @@ export function Escena() {
           {!sim && <Hotspots />}
           {!ar && <Comparador />}
           <VistaTecnica />
-          <PostEfectos />
+          <PostEfectos reducida={reducida} />
           <Captura />
         <PoseCamara />
         </Suspense>

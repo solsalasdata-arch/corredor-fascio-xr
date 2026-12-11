@@ -124,9 +124,12 @@ public/fonts        Inter (OFL)
 - **Modo Stand**: cámara automática que alterna Antes/Después sola.
 - **Maqueta**: órbita, zoom y desplazamiento. **Vista técnica BIM**: wireframe por fase y cotas.
 - **Vistas rápidas**: teclas `1`–`4`.
+- **Calidad reducida** (en Más opciones): baja la resolución de dibujo a 1× y desactiva sombras, oclusión ambiental y multisampling de postproceso. Conserva la geometría y la paleta. No cambia VR/AR ni el modo Render.
 - **Modo Render (Ocultar UI)**: botón superior o tecla `H`. Deja solo la escena 3D, con selector Día despejado / Hora dorada y botón **Capturar Render PNG** (descarga en 3840 px de ancho, sin interfaz; ancho editable en `escena.anchoCapturaPx`).
 - **VR (Meta Quest)**: joystick izquierdo camina, derecho gira; gatillo para tocar botones y hotspots.
   En VR el "Recorrido automático" salta entre waypoints y alterna Antes/Después.
+
+Los dos builds muestran y comprueban presupuestos: 100 KiB de JS gzip para la landing, 600 KiB de JS gzip adicional para el visor, 600 KiB para la página y motor AR (texto y JS gzip, WASM sin compresión) y 1800 KiB por GLB. Son límites de transferencia, no una medición de FPS; para comparar fluidez, medí la misma escena y horario con ambos ajustes en un teléfono Android y en un visor físico.
 
 > Traza de 2 cuadras (Senador Pérez – Lamadrid en T – Balcarce) definida en `src/config/trazado.ts` (`CALLES`).
 > Borde norte abierto sobre la barranca del Parque Xibi Xibi; el Ascensor Urbano 2 se modeló a partir de Street View
