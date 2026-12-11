@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react';
-import { readFile, rm, writeFile } from 'node:fs/promises';
+import { access, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { generarQR } from './scripts/generar-qr.mjs';
@@ -37,6 +37,23 @@ function sinEmuladorXR(): Plugin {
 function edicionCampana(): Plugin {
   return {
     name: 'edicion-campana',
+    configureServer({ config, middlewares }) {
+      const carpetaAR = resolve(config.publicDir, 'ar');
+      middlewares.use(async (req, res, next) => {
+        const ruta = req.url?.split('?')[0];
+        if ((req.method !== 'GET' && req.method !== 'HEAD') || (ruta !== '/ar/' && ruta !== '/ar/index.html')) return next();
+        try {
+          const qr = archivosQR('campana').qr;
+          const [html, tieneQR] = await Promise.all([
+            readFile(resolve(carpetaAR, 'index.html'), 'utf8'),
+            access(resolve(carpetaAR, qr)).then(() => true, () => false),
+          ]);
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-cache');
+          res.end(htmlARCampana(html, tieneQR));
+        } catch (error) { next(error); }
+      });
+    },
     // `pre`: el cambio de entrada tiene que ocurrir antes de que Vite resuelva el <script> del HTML.
     transformIndexHtml: {
       order: 'pre',
@@ -49,6 +66,11 @@ function edicionCampana(): Plugin {
         .replace(/<title>[^<]*<\/title>/, '<title>Una nueva Av. Fascio · Adriano Morone</title>'),
     },
   };
+}
+
+function htmlARCampana(html: string, tieneQR: boolean) {
+  return html.replace(` src="./${archivosQR('comercial').qr}"`,
+    tieneQR ? ` src="./${archivosQR('campana').qr}"` : '');
 }
 
 function recursosPublicados(campana: boolean): Plugin {
@@ -68,8 +90,7 @@ function recursosPublicados(campana: boolean): Plugin {
       if (campana) {
         const entrada = resolve(ar, 'index.html');
         const html = await readFile(entrada, 'utf8');
-        await writeFile(entrada, html.replace(` src="./${archivosQR('comercial').qr}"`,
-          url ? ` src="./${archivosQR(edicion).qr}"` : ''));
+        await writeFile(entrada, htmlARCampana(html, url !== null));
       }
     },
   };

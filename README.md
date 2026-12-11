@@ -68,6 +68,7 @@ Un build de campaña sin URL
 conserva la maqueta y la navegación local, pero omite su QR y cartel; no reutiliza los de la demo comercial.
 El enlace de regreso de la maqueta abre el visor de la misma edición. Para preparar un cartel desde el código
 fuente con un destino distinto podés pasar `AR_URL` a `npm run qr-ar`.
+En `dev:campana`, `ar/` muestra solo el QR de campaña si lo generaste con `npm run qr-ar -- --campana`.
 
 La edición de campaña arranca desde `src/main-campana.tsx` (modo `campana` en `vite.config.ts`), así que su bundle
 no incluye el código de la landing comercial ni las fotos de los visores. Las piezas compartidas viven en

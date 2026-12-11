@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
 import { generarQR } from '../scripts/generar-qr.mjs';
 import { urlEdicion } from '../scripts/publicacion.mjs';
 
@@ -38,4 +40,32 @@ test('generar el QR de campaña no sobrescribe los archivos comerciales', async 
     assert.equal(await readFile(join(carpeta, 'qr-ar-comercial.svg'), 'utf8'), comercial);
     assert.notEqual(await readFile(join(carpeta, 'qr-ar-campana.svg'), 'utf8'), comercial);
   } finally { await rm(carpeta, { recursive: true, force: true }); }
+});
+
+test('dev:campana muestra solo el QR de campaña cuando existe', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'fascio-vite-'));
+  const publicAR = join(root, 'public', 'ar');
+  const configFile = fileURLToPath(new URL('../vite.config.ts', import.meta.url));
+  let server;
+  try {
+    await mkdir(publicAR, { recursive: true });
+    await copyFile(new URL('../public/ar/index.html', import.meta.url), join(publicAR, 'index.html'));
+    await generarQR('https://comercial.example/ar/', publicAR, 'comercial');
+    server = await createServer({ root, configFile, mode: 'campana', logLevel: 'silent', server: { host: '127.0.0.1', port: 0 } });
+    await server.listen();
+    const base = `http://127.0.0.1:${server.httpServer.address().port}`;
+    const cargar = async (ruta) => {
+      const respuesta = await fetch(base + ruta);
+      assert.equal(respuesta.status, 200);
+      return respuesta.text();
+    };
+    assert.doesNotMatch(await cargar('/ar/?estado=actual'), /qr-ar-(?:campana|comercial)\.svg/);
+    await generarQR('https://campana.example/ar/', publicAR, 'campana');
+    const html = await cargar('/ar/index.html');
+    assert.match(html, /src="\.\/qr-ar-campana\.svg"/);
+    assert.doesNotMatch(html, /qr-ar-comercial\.svg/);
+  } finally {
+    await server?.close();
+    await rm(root, { recursive: true, force: true });
+  }
 });
