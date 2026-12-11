@@ -142,6 +142,34 @@ function TarjetaHotspot() {
   );
 }
 
+function CompartirVista({ url }: { url: string }) {
+  const campo = useRef<HTMLInputElement>(null);
+  const [aviso, setAviso] = useState('');
+
+  async function copiar() {
+    setAviso('');
+    try {
+      await navigator.clipboard.writeText(url);
+      setAviso('Enlace copiado.');
+    } catch {
+      campo.current?.focus();
+      campo.current?.select();
+      setAviso('No se pudo copiar automáticamente. Copiá el enlace seleccionado.');
+    }
+  }
+
+  return (
+    <div className="vista-compartir">
+      <label>
+        Enlace a la vista seleccionada
+        <input ref={campo} type="text" readOnly value={url} onFocus={(e) => e.currentTarget.select()} />
+      </label>
+      <div className="mas-fila"><button type="button" onClick={() => void copiar()}>Copiar enlace</button></div>
+      <div role="status">{aviso}</div>
+    </div>
+  );
+}
+
 /** Interfaz HTML superpuesta (web y tablet). */
 export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; onEnfocarVisor: () => void }) {
   const s = useEscena();
@@ -150,6 +178,7 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
   const [mas, setMas] = useState(false);
   const [planta, setPlanta] = useState(false);
   const solicitud = useSolicitudXR((st) => st.solicitud);
+  const urlVista = mas && s.waypoint ? new URL(enlaceVista(s.waypoint.id), window.location.href).href : null;
 
   useEffect(() => {
     navigator.xr?.isSessionSupported('immersive-vr').then(setVrDisponible).catch(() => setVrDisponible(false));
@@ -280,13 +309,7 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
             <button className={s.vehiculos ? 'activo' : ''} onClick={() => s.setVehiculos(!s.vehiculos)} aria-pressed={s.vehiculos}>Vehículos</button>
             <button className={s.calidadReducida ? 'activo' : ''} onClick={() => s.setCalidadReducida(!s.calidadReducida)} aria-pressed={s.calidadReducida}>Calidad reducida</button>
           </div>
-          {s.waypoint && (
-            <label className="vista-compartir">
-              Enlace a la vista seleccionada
-              <input type="text" readOnly value={new URL(enlaceVista(s.waypoint.id), window.location.href).href}
-                onFocus={(e) => e.currentTarget.select()} />
-            </label>
-          )}
+          {urlVista && <CompartirVista key={urlVista} url={urlVista} />}
           {C.permitirEditarModulosEnVivo && (
             <>
               <div className="micro">Módulos de la propuesta</div>

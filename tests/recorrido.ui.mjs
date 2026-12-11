@@ -61,6 +61,14 @@ test('WebGL no disponible: el visor muestra alternativa y permite reintentar', {
 test('el recorrido muestra datos del diseño, abre una vista 3D y permite compartir otra', { timeout: 60000 }, async () => {
   const pagina = await browser.newPage();
   try {
+    await pagina.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (url) => {
+          if (window.denegarCopia) throw new DOMException('Permiso denegado', 'NotAllowedError');
+          window.enlaceCopiado = url;
+        } },
+      });
+    });
     await pagina.goto(base);
     const recorrido = pagina.getByRole('region', { name: 'El nodo en tres paradas' });
     const refugio = pagina.getByRole('heading', { name: 'Esperar y subir con lugar' });
@@ -74,8 +82,19 @@ test('el recorrido muestra datos del diseño, abre una vista 3D y permite compar
     await pagina.getByRole('button', { name: 'Peatón 1:1' }).waitFor();
     const enlace = pagina.getByRole('textbox', { name: 'Enlace a la vista seleccionada' });
     assert.equal(await enlace.inputValue(), base + '/?view=3d&vista=refugio');
+    const copiar = pagina.getByRole('button', { name: 'Copiar enlace' });
+    await copiar.press('Enter');
+    const aviso = pagina.locator('.vista-compartir').getByRole('status');
+    await aviso.filter({ hasText: 'Enlace copiado.' }).waitFor();
+    assert.equal(await pagina.evaluate(() => window.enlaceCopiado), await enlace.inputValue());
     await pagina.getByRole('button', { name: /Vista Aérea/ }).press('Enter');
     assert.equal(await enlace.inputValue(), base + '/?view=3d&vista=nodo');
+    assert.equal(await aviso.textContent(), '');
+    await pagina.evaluate(() => { window.denegarCopia = true; });
+    await copiar.press('Enter');
+    await aviso.filter({ hasText: 'No se pudo copiar automáticamente.' }).waitFor();
+    assert.equal(await enlace.evaluate((campo) => campo === document.activeElement
+      && campo.selectionStart === 0 && campo.selectionEnd === campo.value.length), true);
   } finally { await pagina.close(); }
 });
 
