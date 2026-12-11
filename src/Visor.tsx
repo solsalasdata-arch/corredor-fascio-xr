@@ -4,9 +4,13 @@ import { Interfaz } from './ui/Interfaz';
 import { useEscena } from './store/useEscena';
 
 /** `stand`: entra directo al Modo Stand (recorrido automático) en lugar del modo de navegación inicial. */
-export default function Visor({ onVolver, stand = false }: { onVolver: () => void; stand?: boolean }) {
+export default function Visor({ onVolver, stand = false, vista3D }: { onVolver: () => void; stand?: boolean; vista3D?: string | null }) {
   const raiz = useRef<HTMLDivElement>(null);
-  useState(() => { if (stand) useEscena.getState().setModoNav('recorrido'); });
+  useState(() => {
+    const st = useEscena.getState();
+    if (stand) st.setModoNav('recorrido');
+    else if (vista3D) st.irAWaypoint(vista3D, true);
+  });
   return (
     <div className="app" ref={raiz}>
       <Escena />

@@ -76,6 +76,33 @@ function htmlARCampana(html: string, tieneQR: boolean) {
     tieneQR ? ` src="./${archivosQR('campana').qr}"` : '');
 }
 
+function metadatosPublicacion(campana: boolean): Plugin {
+  const edicion = campana ? 'campana' : 'comercial';
+  return {
+    name: 'metadatos-publicacion',
+    transformIndexHtml(html) {
+      const titulo = html.match(/<title>([^<]*)<\/title>/)?.[1];
+      const descripcion = html.match(/<meta name="description" content="([^"]*)"/)?.[1];
+      if (!titulo || !descripcion) return;
+      const url = urlEdicion(edicion);
+      const og = (clave: string, content: string) => ({ tag: 'meta', attrs: { property: `og:${clave}`, content } });
+      return [
+        { tag: 'meta', attrs: { name: 'author', content: 'Sol Brenda Salas' } },
+        og('type', 'website'),
+        og('locale', 'es_AR'),
+        og('title', titulo),
+        og('description', descripcion),
+        ...(url ? [
+          { tag: 'link', attrs: { rel: 'canonical', href: url.href } },
+          og('url', url.href),
+          og('image', new URL('img/campana/portada.webp', url).href),
+          og('image:alt', 'Render del Ascensor Urbano 2 y la parada propuesta sobre Av. Fascio'),
+        ] : []),
+      ];
+    },
+  };
+}
+
 function respetarPresupuesto(recurso: string, bytes: number, maxKiB: number) {
   const kib = bytes / 1024;
   if (kib > maxKiB) throw new Error(`${recurso}: ${kib.toFixed(1)} KiB supera el presupuesto de ${maxKiB} KiB`);
@@ -152,7 +179,7 @@ export default defineConfig(({ mode }) => {
   const campana = mode === 'campana';
   return {
     base: './',
-    plugins: [sinEmuladorXR(), react(), recursosPublicados(campana), presupuestos(), ...(campana ? [edicionCampana()] : [])],
+    plugins: [sinEmuladorXR(), react(), recursosPublicados(campana), presupuestos(), ...(campana ? [edicionCampana()] : []), metadatosPublicacion(campana)],
     server: { host: '127.0.0.1' },
     preview: { host: '127.0.0.1' },
     build: { chunkSizeWarningLimit: 2500, outDir: campana ? 'dist-campana' : 'dist' },

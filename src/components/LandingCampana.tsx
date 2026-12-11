@@ -3,6 +3,7 @@ import { propuestaConfig as cfg } from '../config/propuestaConfig';
 import './campana.css';
 import { Isotipo, useRevelado } from './landingComun';
 import { ComparacionEstatica } from './ComparacionEstatica';
+import { RecorridoGuiado } from './RecorridoGuiado';
 
 /*
  * Landing PÚBLICA de campaña (edición `campana`), estilo editorial:
@@ -130,6 +131,7 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
       </section>
 
       <ComparacionEstatica />
+      <RecorridoGuiado />
 
       {/* ───────── Por qué ───────── */}
       <section className="ed-porque" id="por-que">

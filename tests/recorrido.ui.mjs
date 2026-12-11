@@ -27,6 +27,12 @@ test('la comparación pública no necesita WebGL ni cargar el visor', { timeout:
       await pagina.waitForFunction((src) => [...document.images].some((i) => i.src === src && i.naturalWidth > 0),
         await imagen.evaluate((i) => i.src));
     }
+    const deslizador = pagina.getByRole('slider', { name: 'Mostrar propuesta' });
+    await deslizador.press('Home');
+    assert.equal(await imagenes.nth(1).evaluate((imagen) => getComputedStyle(imagen).clipPath), 'inset(0px 0px 0px 100%)');
+    await deslizador.press('End');
+    assert.equal(await deslizador.getAttribute('aria-valuetext'), '0% hoy, 100% propuesta');
+    assert.equal(await imagenes.nth(1).evaluate((imagen) => getComputedStyle(imagen).clipPath), 'inset(0px 0px 0px 0%)');
     assert.equal(await pagina.locator('canvas').count(), 0);
     assert.doesNotMatch(await pagina.locator('meta[name="viewport"]').getAttribute('content'), /user-scalable=no|maximum-scale=1/);
   } finally { await pagina.close(); }
@@ -50,6 +56,62 @@ test('WebGL no disponible: el visor muestra alternativa y permite reintentar', {
     await pagina.locator('canvas').waitFor();
     await pagina.getByRole('button', { name: 'Planta CAD' }).waitFor();
   } finally { await pagina.close(); }
+});
+
+test('el recorrido muestra datos del diseño, abre una vista 3D y permite compartir otra', { timeout: 60000 }, async () => {
+  const pagina = await browser.newPage();
+  let urlCompartida;
+  try {
+    await pagina.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (url) => {
+          if (window.denegarCopia) throw new DOMException('Permiso denegado', 'NotAllowedError');
+          window.enlaceCopiado = url;
+        } },
+      });
+    });
+    await pagina.goto(base);
+    const recorrido = pagina.getByRole('region', { name: 'El nodo en tres paradas' });
+    const refugio = pagina.getByRole('heading', { name: 'Esperar y subir con lugar' });
+    const parada = recorrido.getByRole('listitem').filter({ has: refugio });
+    await parada.getByText('Qué cambia en esta parada').press('Enter');
+    await parada.getByText(/Dársena exclusiva de 18 m/).waitFor();
+    assert.equal(await pagina.locator('canvas').count(), 0);
+    await parada.getByRole('link', { name: /Ver en 3D/ }).click();
+    await pagina.getByRole('button', { name: /Nodo Educativo/, pressed: true }).waitFor();
+    await pagina.waitForFunction(() => document.activeElement instanceof HTMLCanvasElement);
+    await pagina.getByRole('button', { name: 'Más opciones' }).press('Enter');
+    await pagina.getByRole('button', { name: 'Peatón 1:1' }).waitFor();
+    await pagina.getByRole('button', { name: 'Peatón 1:1', pressed: true }).waitFor();
+    const enlace = pagina.getByRole('textbox', { name: 'Enlace a la vista seleccionada' });
+    assert.equal(await enlace.inputValue(), base + '/?view=3d&vista=refugio');
+    const copiar = pagina.getByRole('button', { name: 'Copiar enlace' });
+    await copiar.press('Enter');
+    const aviso = pagina.locator('.vista-compartir').getByRole('status');
+    await aviso.filter({ hasText: 'Enlace copiado.' }).waitFor();
+    assert.equal(await pagina.evaluate(() => window.enlaceCopiado), await enlace.inputValue());
+    await pagina.getByRole('button', { name: /Vista Aérea/ }).press('Enter');
+    await pagina.getByRole('button', { name: 'Maqueta', pressed: true }).waitFor();
+    assert.equal(await enlace.inputValue(), base + '/?view=3d&vista=nodo');
+    assert.equal(await aviso.textContent(), '');
+    await pagina.evaluate(() => { window.denegarCopia = true; });
+    await copiar.press('Enter');
+    await aviso.filter({ hasText: 'No se pudo copiar automáticamente.' }).waitFor();
+    assert.equal(await enlace.evaluate((campo) => campo === document.activeElement
+      && campo.selectionStart === 0 && campo.selectionEnd === campo.value.length), true);
+    urlCompartida = await enlace.inputValue();
+  } finally { await pagina.close(); }
+
+  const receptora = await browser.newPage();
+  try {
+    await receptora.goto(urlCompartida, { waitUntil: 'domcontentloaded' });
+    await receptora.getByRole('button', { name: /Vista Aérea/, pressed: true }).waitFor();
+    await receptora.getByRole('button', { name: 'Más opciones' }).press('Enter');
+    await receptora.getByRole('button', { name: 'Maqueta', pressed: true }).waitFor();
+    await receptora.getByRole('button', { name: /Nodo Educativo/ }).press('Enter');
+    await receptora.getByRole('button', { name: 'Peatón 1:1', pressed: true }).waitFor();
+    await receptora.waitForFunction(() => document.activeElement instanceof HTMLCanvasElement);
+  } finally { await receptora.close(); }
 });
 
 test('el teclado abre y cierra el minimapa sin cambiar el estado; XR denegado ofrece reintento', { timeout: 30000 }, async () => {

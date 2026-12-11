@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import './landing.css';
 import { ANGULOS, Encabezado, useRevelado } from './landingComun';
 import { ComparacionEstatica } from './ComparacionEstatica';
+import { RecorridoGuiado } from './RecorridoGuiado';
 
 /** Honorarios y hardware en USD (moneda principal). El ARS se calcula con la cotización activa. */
 const HONORARIOS = { a: 350, b: 680 };
@@ -391,6 +392,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
       </section>
 
       <ComparacionEstatica />
+      <RecorridoGuiado />
 
       <section className="lp-sec lp-oscura" id="visores">
         <Encabezado indice="02 / CATÁLOGO ESCALONADO DE VISORES VR & AR" titulo={<>Equipamiento XR desde <em>flota económica con PC</em> hasta gama institucional.</>} />

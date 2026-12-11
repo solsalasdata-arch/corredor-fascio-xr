@@ -28,6 +28,27 @@ test('rechaza URLs incompatibles con la publicación de AR', () => {
   }
 });
 
+test('los metadatos sociales corresponden a la edición y no heredan su URL', async () => {
+  const plantilla = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  for (const [modo, edicion, contenido] of [
+    ['development', 'comercial', /Corredor Av\. Fascio/],
+    ['campana', 'campana', /Una nueva Av\. Fascio/],
+  ]) {
+    const server = await createServer({ mode: modo, server: { middlewareMode: true, ws: false }, logLevel: 'silent' });
+    try {
+      const html = await server.transformIndexHtml('/index.html', plantilla);
+      const og = (clave) => html.match(new RegExp(`property="og:${clave}" content="([^"]+)"`))?.[1];
+      const url = urlEdicion(edicion);
+      assert.match(og('title'), contenido);
+      assert.equal(og('description'), html.match(/name="description" content="([^"]+)"/)?.[1]);
+      assert.match(html, /name="author" content="Sol Brenda Salas"/);
+      assert.equal(og('url'), url?.href);
+      assert.equal(og('image'), url ? new URL('img/campana/portada.webp', url).href : undefined);
+      assert.equal(html.match(/rel="canonical" href="([^"]+)"/)?.[1], url?.href);
+    } finally { await server.close(); }
+  }
+});
+
 test('generar el QR de campaña no sobrescribe los archivos comerciales', async () => {
   const carpeta = await mkdtemp(join(tmpdir(), 'fascio-qr-'));
   try {

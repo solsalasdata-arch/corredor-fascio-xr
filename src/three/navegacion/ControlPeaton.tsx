@@ -79,6 +79,7 @@ export function ControlPeaton() {
     window.addEventListener('keyup', ku);
     window.addEventListener('blur', blur);
     el.style.touchAction = 'none';
+    el.focus();
     return () => {
       el.removeEventListener('pointerdown', down);
       window.removeEventListener('pointermove', move);

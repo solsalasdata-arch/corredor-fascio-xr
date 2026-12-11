@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useProgress } from '@react-three/drei';
+import { enlaceVista } from '../config/enlaceVista';
 import { propuestaConfig, type ClaveModulo } from '../config/propuestaConfig';
 import type { Horario } from '../store/useEscena';
 import { useEscena, type Estado, type ModoNav } from '../store/useEscena';
@@ -141,6 +142,34 @@ function TarjetaHotspot() {
   );
 }
 
+function CompartirVista({ url }: { url: string }) {
+  const campo = useRef<HTMLInputElement>(null);
+  const [aviso, setAviso] = useState('');
+
+  async function copiar() {
+    setAviso('');
+    try {
+      await navigator.clipboard.writeText(url);
+      setAviso('Enlace copiado.');
+    } catch {
+      campo.current?.focus();
+      campo.current?.select();
+      setAviso('No se pudo copiar automáticamente. Copiá el enlace seleccionado.');
+    }
+  }
+
+  return (
+    <div className="vista-compartir">
+      <label>
+        Enlace a la vista seleccionada
+        <input ref={campo} type="text" readOnly value={url} onFocus={(e) => e.currentTarget.select()} />
+      </label>
+      <div className="mas-fila"><button type="button" onClick={() => void copiar()}>Copiar enlace</button></div>
+      <div role="status">{aviso}</div>
+    </div>
+  );
+}
+
 /** Interfaz HTML superpuesta (web y tablet). */
 export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; onEnfocarVisor: () => void }) {
   const s = useEscena();
@@ -149,6 +178,7 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
   const [mas, setMas] = useState(false);
   const [planta, setPlanta] = useState(false);
   const solicitud = useSolicitudXR((st) => st.solicitud);
+  const urlVista = mas && s.waypoint ? new URL(enlaceVista(s.waypoint.id), window.location.href).href : null;
 
   useEffect(() => {
     navigator.xr?.isSessionSupported('immersive-vr').then(setVrDisponible).catch(() => setVrDisponible(false));
@@ -160,7 +190,7 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
       if (ignorarAtajo(e)) return;
       const st = useEscena.getState();
       if (e.code === 'Space') { e.preventDefault(); st.alternarEstado(); }
-      if (/^Digit[1-4]$/.test(e.code)) st.irAWaypoint(C.waypoints[Number(e.code.slice(5)) - 1].id);
+      if (/^Digit[1-4]$/.test(e.code)) st.irAWaypoint(C.waypoints[Number(e.code.slice(5)) - 1].id, true);
       if (e.code === 'KeyC') st.setEstado('comparar');
       if (e.code === 'Escape') { st.setHotspot(null); if (st.simVR) st.setSimVR(false); }
       if (e.code === 'KeyH') st.setModoRender(!st.modoRender);
@@ -270,7 +300,7 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
               <button key={m.id} className={s.modoNav === m.id ? 'activo' : ''} onClick={() => {
                 s.setModoNav(m.id);
                 if (m.id === 'peaton') onEnfocarVisor();
-              }} title={m.sub}>{m.titulo}</button>
+              }} aria-pressed={s.modoNav === m.id} title={m.sub}>{m.titulo}</button>
             ))}
           </div>
           <div className="mas-fila">
@@ -279,6 +309,7 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
             <button className={s.vehiculos ? 'activo' : ''} onClick={() => s.setVehiculos(!s.vehiculos)} aria-pressed={s.vehiculos}>Vehículos</button>
             <button className={s.calidadReducida ? 'activo' : ''} onClick={() => s.setCalidadReducida(!s.calidadReducida)} aria-pressed={s.calidadReducida}>Calidad reducida</button>
           </div>
+          {urlVista && <CompartirVista key={urlVista} url={urlVista} />}
           {C.permitirEditarModulosEnVivo && (
             <>
               <div className="micro">Módulos de la propuesta</div>
@@ -304,7 +335,7 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
         )}
         <nav className="dock">
           {C.waypoints.map((w, i) => (
-            <button key={w.id} className={`vista ${s.waypoint?.id === w.id ? 'activo' : ''}`} onClick={() => s.irAWaypoint(w.id)} title={w.titulo}>
+            <button key={w.id} className={`vista ${s.waypoint?.id === w.id ? 'activo' : ''}`} onClick={() => s.irAWaypoint(w.id, true)} aria-pressed={s.waypoint?.id === w.id} title={w.titulo}>
               <em>{String(i + 1).padStart(2, '0')}</em><span>{w.corto}</span>
             </button>
           ))}

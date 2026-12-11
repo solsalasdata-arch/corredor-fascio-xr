@@ -51,6 +51,9 @@
 .mas-fila { display: flex; flex-wrap: wrap; gap: 6px; }
 .mas-fila button { padding: 7px 12px; border: var(--borde); font-size: 12px; letter-spacing: 0.06em; }
 .mas-fila button.activo { background: var(--primario); border-color: transparent; }
+.vista-compartir { display: grid; gap: 5px; font-size: 12px; }
+.vista-compartir label { display: grid; gap: 5px; }
+.vista-compartir input { width: 100%; box-sizing: border-box; padding: 8px; color: var(--marino); background: var(--claro); border: var(--borde); border-radius: 8px; }
 .modulo { display: flex; align-items: center; gap: 10px; font-size: 13px; cursor: pointer; opacity: .9; }
 .modulo input { accent-color: var(--primario); width: 15px; height: 15px; }
 
