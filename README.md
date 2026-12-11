@@ -31,7 +31,7 @@ sobre una mesa, un banco o la vereda con la cámara del celular. Botones **Hoy /
 
 - **Android** (Chrome con ARCore): AR WebXR con etiquetas. **iPhone** (Safari): AR Quick Look. Sin instalar apps.
   Scene Viewer queda fuera a propósito: los GLB usan Draco y Scene Viewer no lo garantiza.
-- Usa [`<model-viewer>`](https://modelviewer.dev) 4.4 y el decodificador Draco servidos desde `public/ar/vendor/` (sin CDN).
+- Usa [`<model-viewer>`](https://modelviewer.dev) 4.4 y el decodificador Draco servidos desde `public/ar/vendor/` (sin CDN). Consultá el [inventario de versiones y licencias](public/ar/vendor/README.md).
 - Modelos: `public/ar/maqueta-propuesta.glb` y `maqueta-actual.glb` (~1–1,5 MB c/u, Draco). Se generan desde la misma escena:
 
 ```bash
