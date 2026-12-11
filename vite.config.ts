@@ -1,7 +1,9 @@
 import react from '@vitejs/plugin-react';
-import { rmSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
+import { generarQR } from './scripts/generar-qr.mjs';
+import { urlEdicion } from './scripts/publicacion.mjs';
 
 /**
  * El store de @react-three/xr importa de forma diferida su emulador de visor (iwer + salas sintéticas, ~6 MB).
@@ -46,9 +48,20 @@ function edicionCampana(): Plugin {
         )
         .replace(/<title>[^<]*<\/title>/, '<title>Una nueva Av. Fascio · Adriano Morone</title>'),
     },
-    // Las fotos de producto de los visores son de la landing comercial: no se publican en la edición de campaña.
-    closeBundle() {
-      rmSync(resolve(__dirname, 'dist-campana/headsets'), { recursive: true, force: true });
+  };
+}
+
+function recursosPublicados(campana: boolean): Plugin {
+  return {
+    name: 'recursos-publicados',
+    apply: 'build',
+    async writeBundle({ dir }) {
+      if (!dir) return;
+      const ar = resolve(dir, 'ar');
+      const url = urlEdicion(campana ? 'campana' : 'comercial');
+      if (campana) await rm(resolve(dir, 'headsets'), { recursive: true, force: true });
+      if (url) await generarQR(new URL('ar/', url).href, ar);
+      else await Promise.all(['qr-ar.svg', 'cartel-parada.svg'].map((archivo) => rm(resolve(ar, archivo), { force: true })));
     },
   };
 }
@@ -58,7 +71,7 @@ export default defineConfig(({ mode }) => {
   const campana = mode === 'campana';
   return {
     base: './',
-    plugins: [sinEmuladorXR(), react(), ...(campana ? [edicionCampana()] : [])],
+    plugins: [sinEmuladorXR(), react(), recursosPublicados(campana), ...(campana ? [edicionCampana()] : [])],
     server: { host: true, allowedHosts: true },
     preview: { host: true, allowedHosts: true },
     build: { chunkSizeWarningLimit: 2500, outDir: campana ? 'dist-campana' : 'dist' },

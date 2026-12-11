@@ -8,6 +8,7 @@ import { useEscena } from '../../store/useEscena';
 import { alturaPiso, waypointPendiente, waypointPorId, yawHacia } from '../navegacion/waypoints';
 import type { Waypoint } from '../../config/propuestaConfig';
 import { PanelVR } from './PanelVR';
+import { cerrarSesionXR } from './xrStore';
 
 /** Origen del jugador en VR (Meta Quest): joystick para caminar, giro por pasos y saltos a waypoints. */
 export function OrigenXR() {
@@ -36,6 +37,11 @@ export function OrigenXR() {
     setEnXR(enXR, modo === 'immersive-ar');
     if (enXR) colocar(waypointPendiente() ?? waypointPorId('refugio'));
   }, [enXR, modo]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => () => {
+    setEnXR(false);
+    void cerrarSesionXR();
+  }, [setEnXR]);
 
   useEffect(() => {
     if (!enXR) return;

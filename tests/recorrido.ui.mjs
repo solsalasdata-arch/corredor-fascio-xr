@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { chromium } from 'playwright';
+import { preview } from 'vite';
+
+let servidor, browser, base;
+before(async () => {
+  servidor = await preview({ mode: 'campana', preview: { host: '127.0.0.1', port: 0 } });
+  base = 'http://127.0.0.1:' + servidor.httpServer.address().port;
+  browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+});
+after(async () => {
+  try { await browser?.close(); } finally { await servidor?.close(); }
+});
+
+test('la comparación pública no necesita WebGL ni cargar el visor', { timeout: 30000 }, async () => {
+  const pagina = await browser.newPage();
+  try {
+    await pagina.route('**/assets/Visor-*.js', (ruta) => ruta.abort());
+    await pagina.goto(base + '/?view=comparar');
+    await pagina.getByRole('heading', { name: 'Antes y después' }).waitFor();
+    const imagenes = pagina.locator('.comparacion-estatica img');
+    assert.equal(await imagenes.count(), 2);
+    for (const imagen of await imagenes.all()) {
+      await imagen.scrollIntoViewIfNeeded();
+      await pagina.waitForFunction((src) => [...document.images].some((i) => i.src === src && i.naturalWidth > 0),
+        await imagen.evaluate((i) => i.src));
+    }
+    assert.equal(await pagina.locator('canvas').count(), 0);
+    assert.doesNotMatch(await pagina.locator('meta[name="viewport"]').getAttribute('content'), /user-scalable=no|maximum-scale=1/);
+  } finally { await pagina.close(); }
+});
+
+test('WebGL no disponible: el visor muestra alternativa y permite reintentar', { timeout: 30000 }, async () => {
+  const pagina = await browser.newPage();
+  try {
+    await pagina.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      window.reactivarWebGL = () => { HTMLCanvasElement.prototype.getContext = original; };
+      HTMLCanvasElement.prototype.getContext = function (tipo, ...args) {
+        return tipo.startsWith('webgl') ? null : original.call(this, tipo, ...args);
+      };
+    });
+    await pagina.goto(base + '/?view=3d');
+    await pagina.getByRole('alert').filter({ hasText: 'No pudimos abrir el recorrido 3D' }).waitFor();
+    await pagina.getByRole('heading', { name: 'Antes y después' }).waitFor();
+    await pagina.evaluate(() => window.reactivarWebGL());
+    await pagina.getByRole('button', { name: 'Reintentar 3D' }).click();
+    await pagina.locator('canvas').waitFor();
+    await pagina.getByRole('button', { name: 'Planta CAD' }).waitFor();
+  } finally { await pagina.close(); }
+});
+
+test('el teclado abre y cierra el minimapa sin cambiar el estado; XR denegado ofrece reintento', { timeout: 30000 }, async () => {
+  const pagina = await browser.newPage();
+  try {
+    await pagina.addInitScript(() => {
+      const xr = new EventTarget();
+      xr.isSessionSupported = async () => true;
+      xr.requestSession = async () => { throw new DOMException('Permiso denegado', 'NotAllowedError'); };
+      Object.defineProperty(navigator, 'xr', { value: xr });
+    });
+    await pagina.goto(base + '/?view=3d');
+    const estado = pagina.locator('[role="tab"][aria-selected="true"]');
+    const inicial = await estado.textContent();
+    await pagina.getByRole('button', { name: 'Planta CAD' }).press('Space');
+    const ampliar = pagina.getByRole('button', { name: 'Ampliar planta del tramo' });
+    await ampliar.press('Space');
+    const dialogo = pagina.getByRole('dialog', { name: 'Planta ampliada del tramo' });
+    await dialogo.waitFor();
+    assert.equal(await estado.textContent(), inicial);
+    await pagina.keyboard.press('Escape');
+    await dialogo.waitFor({ state: 'hidden' });
+    assert.equal(await ampliar.evaluate((el) => el === document.activeElement), true);
+    const vr = pagina.getByRole('button', { name: 'VR', exact: true });
+    await vr.press('Enter');
+    await pagina.getByRole('alert').filter({ hasText: 'No se pudo iniciar VR' }).waitFor();
+    await pagina.getByRole('button', { name: 'Reintentar VR' }).waitFor();
+  } finally { await pagina.close(); }
+});
+
+test('un fallo al cargar el GLB muestra una alternativa y se puede reintentar', { timeout: 30000 }, async () => {
+  const pagina = await browser.newPage();
+  try {
+    const modelo = '**/maqueta-actual.glb';
+    await pagina.route(modelo, (ruta) => ruta.abort());
+    await pagina.goto(base + '/ar/?estado=actual');
+    await pagina.getByRole('alert').filter({ hasText: 'No pudimos cargar la maqueta' }).waitFor();
+    assert.equal(await pagina.getByRole('link', { name: 'Ver antes y después', exact: true }).getAttribute('href'), '../?view=comparar');
+    await pagina.unroute(modelo);
+    await pagina.getByRole('button', { name: 'Reintentar maqueta' }).click();
+    await pagina.waitForFunction(() => document.querySelector('model-viewer').loaded);
+    await pagina.getByRole('alert').filter({ hasText: 'No pudimos cargar la maqueta' }).waitFor({ state: 'hidden' });
+  } finally { await pagina.close(); }
+});

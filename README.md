@@ -3,7 +3,7 @@
 Experiencia WebXR / 3D interactiva del tramo real de **Av. Gdor. José María Fascio entre Av. Senador Pérez
 y Balcarce** (sentido único Este → Oeste), con eje en el **Ascensor Urbano 2 (Gral. Lamadrid)** y las paradas en la vereda norte, San Salvador de Jujuy, con foco en **Transporte Educativo y Remodelación Urbana**.
 
-Demo: https://solsalasdata-arch.github.io/corredor-fascio-xr/
+Demo comercial: https://solsalasdata-arch.github.io/corredor-fascio-xr/
 
 Autora: Lic. Sol Brenda Salas.
 
@@ -12,7 +12,8 @@ Stack: Vite + React + TypeScript + Three.js (`@react-three/fiber`, `drei`, `post
 ## Uso rápido
 
 ```bash
-npm install
+# Node.js 24.22.3 (la misma versión que usa CI)
+npm ci
 npm run dev       # desarrollo  → http://localhost:5173
 npm run build     # compila a dist/
 npm run preview   # sirve dist/ → http://localhost:4173
@@ -24,7 +25,7 @@ desde el Meta Quest (abrir el link en el navegador del casco → "Entrar en VR")
 
 ## AR en el celular (maqueta sobre la mesa, QR en la parada)
 
-Página liviana en **`/ar/`** (demo: https://solsalasdata-arch.github.io/corredor-fascio-xr/ar/) que no carga la app 3D:
+Página liviana en **`ar/`** dentro de cada edición (demo comercial: https://solsalasdata-arch.github.io/corredor-fascio-xr/ar/) que no carga la app 3D:
 muestra la maqueta del tramo Senador Pérez → Lamadrid → parada principal a escala **1:200** (~70 cm) y la apoya
 sobre una mesa, un banco o la vereda con la cámara del celular. Botones **Hoy / Propuesta**; `?estado=actual` abre "Hoy".
 
@@ -34,9 +35,10 @@ sobre una mesa, un banco o la vereda con la cámara del celular. Botones **Hoy /
 - Modelos: `public/ar/maqueta-propuesta.glb` y `maqueta-actual.glb` (~1–1,5 MB c/u, Draco). Se generan desde la misma escena:
 
 ```bash
+npx playwright install chromium
 npm run exportar-ar   # Vite + Chromium sin interfaz → hornea la escena en GLB (recorte y escala en src/ar/arConfig.ts)
-npm run qr-ar         # QR + cartel A5 imprimible: public/ar/qr-ar.svg y public/ar/cartel-parada.svg
-AR_URL=https://otro-dominio/ar/ npm run qr-ar   # si el sitio se publica en otra dirección
+npm run qr-ar         # QR + cartel A5 para la demo comercial: public/ar/qr-ar.svg y public/ar/cartel-parada.svg
+CAMPANA_URL=https://ejemplo.org/fascio/ npm run qr-ar -- --campana # material imprimible para campaña
 ```
 
 Volver a correr `exportar-ar` después de cambiar la escena, para que la maqueta del celular quede al día.
@@ -51,13 +53,29 @@ El mismo modelo 3D se publica con dos landings distintas, compiladas por separad
 | **Comercial** | Equipo de campaña / cliente | `src/components/LandingPage.tsx`: catálogo de visores, calculadora de inversión, honorarios en USD con cotización (dolarapi) | `npm run dev` · `npm run build` | `dist/` |
 | **Pública de campaña** | Vecinos y prensa | `src/components/LandingCampana.tsx`: cómo está hoy, la propuesta y cómo recorrerla. **Sin precios, honorarios ni cotización** | `npm run dev:campana` · `npm run build:campana` · `npm run preview:campana` | `dist-campana/` |
 
+Cada edición debe publicarse en su propia URL HTTPS. La variable `COMERCIAL_URL` tiene como valor predeterminado
+la demo de GitHub Pages. Para campaña no hay una URL predeterminada: configurá `CAMPANA_URL` con la URL final,
+incluida la subruta si corresponde. No publiques la edición comercial como si fuera la pública.
+
+```bash
+COMERCIAL_URL=https://comercial.ejemplo.org/fascio/ npm run build
+CAMPANA_URL=https://ejemplo.org/fascio/ npm run build:campana
+```
+
+El build genera su propio QR y cartel bajo `ar/` usando la URL de esa edición. Un build de campaña sin URL
+conserva la maqueta y la navegación local, pero omite su QR y cartel; no reutiliza los de la demo comercial.
+El enlace de regreso de la maqueta abre el visor de la misma edición. Para preparar un cartel desde el código
+fuente con un destino distinto podés pasar `AR_URL` a `npm run qr-ar`.
+
 La edición de campaña arranca desde `src/main-campana.tsx` (modo `campana` en `vite.config.ts`), así que su bundle
 no incluye el código de la landing comercial ni las fotos de los visores. Las piezas compartidas viven en
 `src/components/landingComun.tsx`, que no debe importar nada con precios. Para chequear antes de publicar:
 
 ```bash
-npm run build:campana && grep -rlE "dolarapi|[Hh]onorario|[0-9] USD|[Cc]otizaci" dist-campana/assets || echo "OK: sin precios"
+npm run build:campana && npm run check:campana
 ```
+
+El chequeo de campaña, lint, las pruebas y ambos builds también corren en GitHub Actions.
 
 ## Dónde se edita cada cosa
 

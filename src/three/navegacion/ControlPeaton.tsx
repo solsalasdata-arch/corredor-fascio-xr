@@ -7,6 +7,7 @@ import { useEscena } from '../../store/useEscena';
 import { suave } from '../util/geometria';
 import { alturaPiso, waypointPendiente, waypointPorId, yawHacia } from './waypoints';
 import type { Waypoint } from '../../config/propuestaConfig';
+import { ignorarAtajo } from '../../ui/atajos';
 
 /**
  * Modo 1: peatón a escala 1:1. Arrastrar para mirar, WASD / flechas para caminar
@@ -68,7 +69,7 @@ export function ControlPeaton() {
       anim.current = null;
     };
     const up = () => { arrastrando = false; };
-    const kd = (e: KeyboardEvent) => { if ((e.target as HTMLElement)?.tagName !== 'INPUT') teclas.current.add(e.code); };
+    const kd = (e: KeyboardEvent) => { if (!ignorarAtajo(e)) teclas.current.add(e.code); };
     const ku = (e: KeyboardEvent) => teclas.current.delete(e.code);
     const blur = () => teclas.current.clear();
     el.addEventListener('pointerdown', down);

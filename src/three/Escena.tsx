@@ -1,5 +1,5 @@
-import { Suspense } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Suspense, useEffect, useState } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
 import { XR } from '@react-three/xr';
 import { xrStore } from './xr/xrStore';
 import { muestraActual, muestraPropuesta, useEscena } from '../store/useEscena';
@@ -21,7 +21,17 @@ import { OrigenXR } from './xr/OrigenXR';
 import { PanelSimulador } from './xr/PanelSimulador';
 import { esMovil } from './util/dispositivo';
 
-export { xrStore };
+function VigilarWebGL() {
+  const canvas = useThree((s) => s.gl.domElement);
+  const [perdido, setPerdido] = useState(false);
+  useEffect(() => {
+    const perder = () => setPerdido(true);
+    canvas.addEventListener('webglcontextlost', perder);
+    return () => canvas.removeEventListener('webglcontextlost', perder);
+  }, [canvas]);
+  if (perdido) throw new Error('Se perdió el contexto WebGL');
+  return null;
+}
 
 /** Escena 3D completa del corredor Av. Fascio. */
 export function Escena() {
@@ -39,7 +49,9 @@ export function Escena() {
       gl={{ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
       onCreated={({ gl }) => { gl.localClippingEnabled = true; }}
       onPointerMissed={() => useEscena.getState().setHotspot(null)}
+      fallback={<a href="?view=comparar">Tu navegador no puede mostrar el visor. Ver antes y después.</a>}
     >
+      <VigilarWebGL />
       <XR store={xrStore}>
         <Suspense fallback={null}>
           <Entorno />

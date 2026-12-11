@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { propuestaConfig as cfg } from '../config/propuestaConfig';
 import './campana.css';
 import { Isotipo, useRevelado } from './landingComun';
+import { ComparacionEstatica } from './ComparacionEstatica';
 
 /*
  * Landing PÚBLICA de campaña (edición `campana`), estilo editorial:
@@ -48,7 +49,7 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
     <div className="ed" ref={raiz}>
       <nav className={`ed-nav ${arriba ? '' : 'ed-nav-solida'}`} aria-label="Secciones">
         <a href="#propuesta">Propuesta</a>
-        <a href="#hoy" className="ed-nav-ocultable">Hoy</a>
+        <a href="#antes-despues" className="ed-nav-ocultable">Antes y después</a>
         <a className="ed-nav-marca" href="#inicio" aria-label={`${cfg.candidato} · inicio`}><Isotipo /></a>
         <a href="#por-que" className="ed-nav-ocultable">Por qué</a>
         <button type="button" onClick={() => onAbrirVisor()}>Ver en 3D</button>
@@ -106,7 +107,7 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
         <div className="ed-propuesta-pie">
           <figure className="ed-mini lp-rev"><img src={IMG('aerea')} alt="Vista aérea del nodo intermodal con la dársena y el refugio" loading="lazy" /></figure>
           <figure className="ed-mini lp-rev"><img src={IMG('ascensor')} alt="Explanada del Ascensor Urbano 2 con el tótem, el pórtico y la nueva parada" loading="lazy" /></figure>
-          <p className="lp-rev">Refugio con cubierta solar, pantalla de arribos en tiempo real, dársena exclusiva para colectivos y veredas nuevas con guía podotáctil.</p>
+          <p className="lp-rev">Refugio con cubierta solar, dársena exclusiva para colectivos y veredas nuevas con guía podotáctil. La propuesta prevé una pantalla de arribos en tiempo real; en la maqueta se muestran datos simulados, no horarios del servicio.</p>
           <p className="lp-rev">Todo pensado para el horario escolar: ascenso y descenso seguros, iluminación LED y un botón de emergencia conectado las 24 horas.</p>
         </div>
       </section>
@@ -127,6 +128,8 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
           ))}
         </ol>
       </section>
+
+      <ComparacionEstatica />
 
       {/* ───────── Por qué ───────── */}
       <section className="ed-porque" id="por-que">

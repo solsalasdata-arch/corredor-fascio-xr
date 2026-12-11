@@ -3,9 +3,10 @@ import { useProgress } from '@react-three/drei';
 import { propuestaConfig, type ClaveModulo } from '../config/propuestaConfig';
 import type { Horario } from '../store/useEscena';
 import { useEscena, type Estado, type ModoNav } from '../store/useEscena';
-import { xrStore } from '../three/xr/xrStore';
+import { solicitarXR, useSolicitudXR } from '../three/xr/xrStore';
 import './interfaz.css';
 import { Minimapa } from './Minimapa';
+import { ignorarAtajo } from './atajos';
 
 const C = propuestaConfig;
 const P = C.paletaCampana;
@@ -147,6 +148,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
   const [arDisponible, setArDisponible] = useState(false);
   const [mas, setMas] = useState(false);
   const [planta, setPlanta] = useState(false);
+  const solicitud = useSolicitudXR((st) => st.solicitud);
 
   useEffect(() => {
     navigator.xr?.isSessionSupported('immersive-vr').then(setVrDisponible).catch(() => setVrDisponible(false));
@@ -155,7 +157,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
 
   useEffect(() => {
     const kd = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      if (ignorarAtajo(e)) return;
       const st = useEscena.getState();
       if (e.code === 'Space') { e.preventDefault(); st.alternarEstado(); }
       if (/^Digit[1-4]$/.test(e.code)) st.irAWaypoint(C.waypoints[Number(e.code.slice(5)) - 1].id);
@@ -176,10 +178,20 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
   ];
   const vars = { '--primario': P.primario, '--rojo': P.secundario, '--marino': P.oscuro, '--claro': P.claro } as CSSProperties;
 
+  const avisoSolicitud = solicitud && (
+    <div className="solicitud-xr">
+      {solicitud.estado === 'pendiente' ? <p role="status">Abriendo {solicitud.modo}…</p> : <>
+        <p role="alert">No se pudo iniciar {solicitud.modo}. Revisá los permisos y volvé a intentar, o seguí en el visor web.</p>
+        <button className="pildora" onClick={() => void solicitarXR(solicitud.modo)}>Reintentar {solicitud.modo}</button>
+      </>}
+    </div>
+  );
+
   if (s.modoRender && !s.enXR) {
     return (
       <div className="ui" style={vars}>
         <Cargando />
+        {avisoSolicitud}
         <div className="render-barra">
           {HORARIOS.filter((h) => h.id !== 'tarde').map((h) => (
             <button key={h.id} className={s.horario === h.id ? 'activo' : ''} onClick={() => s.setHorario(h.id)}>{h.id === 'dia' ? 'Día despejado' : h.texto}</button>
@@ -195,6 +207,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
     return (
       <div className="ui sim" style={vars}>
         <Cargando />
+        {avisoSolicitud}
         <div className="sim-marco" aria-hidden="true" />
         <div className="sim-barra">
           <span className="sim-rotulo"><i />SIMULADOR WEBXR · VISTA DENTRO DEL CASCO META QUEST{s.simAR ? ' · PASSTHROUGH SIMULADO' : ''}</span>
@@ -211,6 +224,7 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
   return (
     <div className="ui" style={vars}>
       <Cargando />
+      {avisoSolicitud}
 
       <header className="barra">
         <div className="barra-izq">
@@ -227,9 +241,9 @@ export function Interfaz({ onVolver }: { onVolver?: () => void }) {
             ))}
           </div>
           <button className="pildora" onClick={() => s.setModoRender(true)} title="Ocultar la interfaz (tecla H)">Modo Render <kbd>H</kbd></button>
-          <button className="pildora" disabled={!vrDisponible} onClick={() => xrStore.enterVR()} title={vrDisponible ? 'Entrar en VR' : 'Abrí este link desde el navegador del Meta Quest'}>VR</button>
+          <button className="pildora" disabled={!vrDisponible || solicitud?.estado === 'pendiente'} onClick={() => void solicitarXR('VR')} title={vrDisponible ? 'Entrar en VR' : 'Abrí este link desde el navegador del Meta Quest'}>VR</button>
           <button className="pildora" onClick={() => s.setSimVR(true)} title="Ver en este monitor lo que verá un pasajero con el visor puesto">Simular Visor VR</button>
-          {arDisponible && <button className="pildora" onClick={() => xrStore.enterAR()} title="Realidad mixta (passthrough) en Meta Quest 3 / 3S">AR</button>}
+          {arDisponible && <button className="pildora" disabled={solicitud?.estado === 'pendiente'} onClick={() => void solicitarXR('AR')} title="Realidad mixta (passthrough) en Meta Quest 3 / 3S">AR</button>}
         </div>
       </header>
 

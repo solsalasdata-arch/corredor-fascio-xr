@@ -3,7 +3,7 @@ import { Text } from '@react-three/drei';
 import { propuestaConfig } from '../../config/propuestaConfig';
 import { useEscena } from '../../store/useEscena';
 import { FUENTE_BOLD, FUENTE_EXTRA } from '../util/fuentes';
-import { cambiarModoXR } from './xrStore';
+import { solicitarXR, useSolicitudXR } from './xrStore';
 
 const P = propuestaConfig.paletaCampana;
 
@@ -32,7 +32,10 @@ export function Boton({ x, y, w, h = 0.1, texto, activo, onClick, color = P.prim
  */
 export function PanelVR() {
   const s = useEscena();
+  const solicitud = useSolicitudXR((st) => st.solicitud);
   const A = 0.4, B = 0.262;
+  const textoModo = (modo: 'VR' | 'AR', texto: string) =>
+    solicitud?.modo !== modo ? texto : solicitud.estado === 'fallida' ? `Reintentar ${modo}` : `Abriendo ${modo}…`;
   return (
     <group position={[0, 1.12, -0.72]} rotation={[-0.42, 0, 0]}>
       <mesh position={[0, 0, -0.012]}>
@@ -44,8 +47,8 @@ export function PanelVR() {
       <Boton x={-0.205} y={0.18} w={A} texto="Estado Actual" activo={s.estado === 'actual'} color={P.alerta} onClick={() => s.setEstado('actual')} />
       <Boton x={0.205} y={0.18} w={A} texto="Propuesta Morone" activo={s.estado === 'propuesta'} onClick={() => s.setEstado('propuesta')} />
       {/* 2 · Realidad mixta / VR */}
-      <Boton x={-0.205} y={0.065} w={A} texto="Modo Realidad Mixta (AR)" activo={s.enAR} onClick={() => { if (!s.enAR) void cambiarModoXR(true); }} />
-      <Boton x={0.205} y={0.065} w={A} texto="Modo VR Completo" activo={!s.enAR} onClick={() => { if (s.enAR) void cambiarModoXR(false); }} />
+      <Boton x={-0.205} y={0.065} w={A} texto={textoModo('AR', 'Modo Realidad Mixta (AR)')} activo={s.enAR} onClick={() => { if (!s.enAR) void solicitarXR('AR'); }} />
+      <Boton x={0.205} y={0.065} w={A} texto={textoModo('VR', 'Modo VR Completo')} activo={!s.enAR} onClick={() => { if (s.enAR) void solicitarXR('VR'); }} />
       {/* 3 · Iluminación */}
       <Boton x={-0.205} y={-0.05} w={A} texto="Día" activo={s.horario !== 'noche'} onClick={() => s.setHorario('dia')} />
       <Boton x={0.205} y={-0.05} w={A} texto="Noche" activo={s.horario === 'noche'} onClick={() => s.setHorario('noche')} />

@@ -34,18 +34,14 @@ function dibujar(t: number) {
   ctx.textBaseline = 'middle';
   ctx.fillText('PRÓXIMOS ARRIBOS', 24, 38);
   ctx.font = '22px Inter, Arial, sans-serif';
-  ctx.fillText(cfg.nombreParada, 24, 74);
+  ctx.fillText(cfg.nombreParada, 24, 74, W - 205);
   const ahora = new Date();
   ctx.textAlign = 'right';
   ctx.font = 'bold 28px Inter, Arial, sans-serif';
   ctx.fillText(ahora.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }), W - 20, 38);
-  ctx.fillStyle = Math.floor(t * 2) % 2 ? '#4dff7a' : '#1d6b33';
-  ctx.beginPath();
-  ctx.arc(W - 120, 74, 7, 0, Math.PI * 2);
-  ctx.fill();
   ctx.fillStyle = '#c8ffd6';
   ctx.font = 'bold 18px Inter, Arial, sans-serif';
-  ctx.fillText('EN VIVO', W - 20, 75);
+  ctx.fillText('Datos simulados', W - 20, 75);
   ctx.textAlign = 'left';
 
   cfg.lineasColectivo.forEach((l, i) => {

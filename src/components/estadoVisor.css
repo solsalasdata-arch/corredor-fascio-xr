@@ -1,0 +1,3 @@
+.estado-visor { height: 100%; overflow: auto; background: #f7f8fa; color: #0b2545; font: 1rem/1.5 Inter, system-ui, sans-serif; }
+.estado-visor-controles, .estado-visor > p { padding: 20px clamp(20px, 6vw, 80px); }
+.estado-visor button { padding: .65em 1em; margin: 0 .5em .5em 0; color: inherit; font: inherit; cursor: pointer; }
