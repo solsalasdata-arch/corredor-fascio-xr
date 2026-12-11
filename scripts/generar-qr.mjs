@@ -27,7 +27,7 @@ const W = 148, H = 210, Q = 82, qx = (W - Q) / 2, qy = 68; // margen blanco ≥ 
 const cartel = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">
   <rect width="${W}" height="${H}" fill="#fff"/>
   <rect width="${W}" height="52" fill="${TINTA}"/>
-  <text x="12" y="15" font-size="4.2" font-weight="700" letter-spacing=".6" fill="#9fc6e8">PROPUESTA ADRIANO MORONE</text>
+  <text x="12" y="15" font-size="4.2" font-weight="700" letter-spacing=".6" fill="#9fc6e8">PROPUESTA DE SOL BRENDA SALAS</text>
   <text x="12" y="29" font-size="11" font-weight="800" fill="#fff">Mirá la nueva parada</text>
   <text x="12" y="42" font-size="11" font-weight="800" fill="${CELESTE}">en tu celular</text>
   <rect x="${qx - 8}" y="${qy - 8}" width="${Q + 16}" height="${Q + 16}" rx="4" fill="#fff" stroke="${CELESTE}" stroke-width="1.2"/>

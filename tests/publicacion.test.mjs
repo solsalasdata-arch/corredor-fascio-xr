@@ -33,6 +33,7 @@ test('generar el QR de campaña no sobrescribe los archivos comerciales', async 
   try {
     await generarQR('https://comercial.example/ar/', carpeta, 'comercial');
     const comercial = await readFile(join(carpeta, 'qr-ar-comercial.svg'), 'utf8');
+    assert.match(await readFile(join(carpeta, 'cartel-parada-comercial.svg'), 'utf8'), /PROPUESTA DE SOL BRENDA SALAS/);
     await generarQR('https://campana.example/ar/', carpeta, 'campana');
     assert.deepEqual((await readdir(carpeta)).sort(), [
       'cartel-parada-campana.svg', 'cartel-parada-comercial.svg', 'qr-ar-campana.svg', 'qr-ar-comercial.svg',

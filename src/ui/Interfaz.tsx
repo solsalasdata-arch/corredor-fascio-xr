@@ -122,7 +122,7 @@ function TarjetaHotspot() {
     return (
       <div className="tarjeta" style={{ '--tc': P.primario } as CSSProperties}>
         <button className="tarjeta-cerrar" onClick={() => set(null)} aria-label="Cerrar">×</button>
-        <div className="tarjeta-etiqueta">Propuesta · {C.candidato}</div>
+        <div className="tarjeta-etiqueta">{C.hud.firma}</div>
         <h3>{b.titulo}</h3>
         <p className="tarjeta-beneficio">{b.beneficio}</p>
         <ul>{b.detalles.map((d) => <li key={d}>{d}</li>)}</ul>
@@ -231,7 +231,7 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
           {onVolver && <button className="pildora volver" onClick={onVolver} title="Volver a la presentación de la propuesta">← Propuesta</button>}
           <div className="titulo">
             <span className="titulo-pral">{C.hud.titulo} <i>·</i> {C.hud.lugar}</span>
-            <span className="titulo-firma">{C.hud.firma} <i>|</i> {C.hud.autora}</span>
+            <span className="titulo-firma">{C.hud.firma}</span>
           </div>
         </div>
         <div className="acciones">

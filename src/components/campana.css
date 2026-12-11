@@ -1,7 +1,7 @@
 /*
  * Landing pública de campaña · estilo editorial (referencia de arquitectura: tipografía enorme en minúscula
  * sobre el render, tarjetas de vidrio, cifras y bloques de texto en mayúscula con palabras de color).
- * Paleta "ADRIANO · Una nueva ciudad": rojo, celeste / azul intenso y blanco.
+ * Paleta de la propuesta: rojo, celeste / azul intenso y blanco.
  */
 .ed {
   --rojo: #D62828; --rojo-osc: #B31E1E; --celeste: #008FD5; --azul: #0066B3; --marino: #0B2545;

@@ -61,9 +61,9 @@ function edicionCampana(): Plugin {
         .replace('/src/main.tsx', '/src/main-campana.tsx')
         .replace(
           /<meta name="description" content="[^"]*" \/>/,
-          '<meta name="description" content="Una nueva Avenida Fascio: Nodo de Transporte Educativo junto al Ascensor Urbano 2, San Salvador de Jujuy. Propuesta Adriano Morone." />',
+          '<meta name="description" content="Una nueva Avenida Fascio: Nodo de Transporte Educativo junto al Ascensor Urbano 2, San Salvador de Jujuy. Propuesta de Sol Brenda Salas." />',
         )
-        .replace(/<title>[^<]*<\/title>/, '<title>Una nueva Av. Fascio · Adriano Morone</title>'),
+        .replace(/<title>[^<]*<\/title>/, '<title>Una nueva Av. Fascio · Sol Brenda Salas</title>'),
     },
   };
 }

@@ -350,7 +350,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
         <div className="lp-meta">
           <span>SAN SALVADOR DE JUJUY · AV. GDOR. J. M. FASCIO (900–1100)</span>
           <span className="lp-mono">RENDERS DEL MODELO 3D · ESCALA 1:1</span>
-          <span>PROPUESTA ADRIANO MORONE · LIC. SOL BRENDA SALAS</span>
+          <span>PROPUESTA DE SOL BRENDA SALAS</span>
         </div>
       </header>
 

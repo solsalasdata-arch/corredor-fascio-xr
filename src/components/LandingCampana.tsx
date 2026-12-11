@@ -7,7 +7,7 @@ import { ComparacionEstatica } from './ComparacionEstatica';
 /*
  * Landing PÚBLICA de campaña (edición `campana`), estilo editorial:
  * tipografía enorme en minúscula sobre renders del propio modelo 3D, tarjetas de vidrio y paleta
- * "ADRIANO · Una nueva ciudad" (rojo, celeste/azul intenso y blanco).
+ * de la propuesta (rojo, celeste/azul intenso y blanco).
  * Sin catálogo de visores con precios, sin calculadora de inversión, sin honorarios y sin cotización del dólar.
  * No importar nada de `LandingPage.tsx` (la landing comercial) desde acá.
  */
@@ -43,14 +43,14 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
     return () => el.removeEventListener('scroll', alScroll);
   }, [raiz]);
 
-  const nombre = cfg.candidato.split(' ')[0].toLowerCase();
+  const nombre = cfg.nombreProponente.split(' ')[0].toLowerCase();
 
   return (
     <div className="ed" ref={raiz}>
       <nav className={`ed-nav ${arriba ? '' : 'ed-nav-solida'}`} aria-label="Secciones">
         <a href="#propuesta">Propuesta</a>
         <a href="#antes-despues" className="ed-nav-ocultable">Antes y después</a>
-        <a className="ed-nav-marca" href="#inicio" aria-label={`${cfg.candidato} · inicio`}><Isotipo /></a>
+        <a className="ed-nav-marca" href="#inicio" aria-label={`${cfg.nombreProponente} · inicio`}><Isotipo /></a>
         <a href="#por-que" className="ed-nav-ocultable">Por qué</a>
         <button type="button" onClick={() => onAbrirVisor()}>Ver en 3D</button>
       </nav>
@@ -73,7 +73,7 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
         </h1>
 
         <p className="ed-hero-bajada lp-rev">
-          <b>Propuesta {cfg.candidato}</b>
+          <b>{cfg.hud.firma}</b>
           un nodo de transporte educativo<br />junto al ascensor urbano 2
         </p>
 
