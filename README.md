@@ -37,7 +37,7 @@ sobre una mesa, un banco o la vereda con la cámara del celular. Botones **Hoy /
 ```bash
 npx playwright install chromium
 npm run exportar-ar   # Vite + Chromium sin interfaz → hornea la escena en GLB (recorte y escala en src/ar/arConfig.ts)
-npm run qr-ar         # QR + cartel A5 para la demo comercial: public/ar/qr-ar.svg y public/ar/cartel-parada.svg
+npm run qr-ar         # QR + cartel A5 para la demo comercial: public/ar/qr-ar-comercial.svg y public/ar/cartel-parada-comercial.svg
 CAMPANA_URL=https://ejemplo.org/fascio/ npm run qr-ar -- --campana # material imprimible para campaña
 ```
 
@@ -62,7 +62,9 @@ COMERCIAL_URL=https://comercial.ejemplo.org/fascio/ npm run build
 CAMPANA_URL=https://ejemplo.org/fascio/ npm run build:campana
 ```
 
-El build genera su propio QR y cartel bajo `ar/` usando la URL de esa edición. Un build de campaña sin URL
+El build genera su propio QR y cartel bajo `ar/` usando la URL y el sufijo de esa edición:
+`qr-ar-comercial.svg` y `cartel-parada-comercial.svg`, o `qr-ar-campana.svg` y `cartel-parada-campana.svg`.
+Un build de campaña sin URL
 conserva la maqueta y la navegación local, pero omite su QR y cartel; no reutiliza los de la demo comercial.
 El enlace de regreso de la maqueta abre el visor de la misma edición. Para preparar un cartel desde el código
 fuente con un destino distinto podés pasar `AR_URL` a `npm run qr-ar`.

@@ -1,9 +1,9 @@
 import react from '@vitejs/plugin-react';
-import { rm } from 'node:fs/promises';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { generarQR } from './scripts/generar-qr.mjs';
-import { urlEdicion } from './scripts/publicacion.mjs';
+import { archivosQR, urlEdicion } from './scripts/publicacion.mjs';
 
 /**
  * El store de @react-three/xr importa de forma diferida su emulador de visor (iwer + salas sintéticas, ~6 MB).
@@ -58,10 +58,19 @@ function recursosPublicados(campana: boolean): Plugin {
     async writeBundle({ dir }) {
       if (!dir) return;
       const ar = resolve(dir, 'ar');
-      const url = urlEdicion(campana ? 'campana' : 'comercial');
+      const edicion = campana ? 'campana' : 'comercial';
+      const url = urlEdicion(edicion);
       if (campana) await rm(resolve(dir, 'headsets'), { recursive: true, force: true });
-      if (url) await generarQR(new URL('ar/', url).href, ar);
-      else await Promise.all(['qr-ar.svg', 'cartel-parada.svg'].map((archivo) => rm(resolve(ar, archivo), { force: true })));
+      const otrasEdiciones = url ? [campana ? 'comercial' : 'campana'] as const : ['comercial', 'campana'] as const;
+      await Promise.all(otrasEdiciones.flatMap((otra) => Object.values(archivosQR(otra)))
+        .map((archivo) => rm(resolve(ar, archivo), { force: true })));
+      if (url) await generarQR(new URL('ar/', url).href, ar, edicion);
+      if (campana) {
+        const entrada = resolve(ar, 'index.html');
+        const html = await readFile(entrada, 'utf8');
+        await writeFile(entrada, html.replace(` src="./${archivosQR('comercial').qr}"`,
+          url ? ` src="./${archivosQR(edicion).qr}"` : ''));
+      }
     },
   };
 }

@@ -11,3 +11,8 @@ export function urlEdicion(edicion, env = process.env) {
   if (!url.pathname.endsWith('/')) url.pathname += '/';
   return url;
 }
+
+/** @param {'campana' | 'comercial'} edicion */
+export function archivosQR(edicion) {
+  return { qr: `qr-ar-${edicion}.svg`, cartel: `cartel-parada-${edicion}.svg` };
+}

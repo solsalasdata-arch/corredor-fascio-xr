@@ -3,10 +3,10 @@ import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import QRCode from 'qrcode';
-import { urlEdicion } from './publicacion.mjs';
+import { archivosQR, urlEdicion } from './publicacion.mjs';
 
-/** @param {string} URL_AR @param {string} carpeta */
-export async function generarQR(URL_AR, carpeta) {
+/** @param {string} URL_AR @param {string} carpeta @param {'campana' | 'comercial'} edicion */
+export async function generarQR(URL_AR, carpeta, edicion) {
 const TINTA = '#0B2545', CELESTE = '#008FD5', ROJO = '#D62828';
 
 // Nivel de corrección "Q" (25 %): aguanta suciedad, rayones o un sticker gastado en la parada.
@@ -39,9 +39,10 @@ const cartel = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="$
   </g>
   <text x="${W / 2}" y="205" font-size="3.2" fill="#52637a" text-anchor="middle">Av. Fascio · Senador Pérez – Balcarce · Nodo Ascensor Urbano 2 · Sin descargar apps</text>
 </svg>\n`;
+const { qr: archivoQR, cartel: archivoCartel } = archivosQR(edicion);
 await Promise.all([
-  writeFile(resolve(carpeta, 'qr-ar.svg'), qrSvg),
-  writeFile(resolve(carpeta, 'cartel-parada.svg'), cartel),
+  writeFile(resolve(carpeta, archivoQR), qrSvg),
+  writeFile(resolve(carpeta, archivoCartel), cartel),
 ]);
 console.log(`✓ QR (${n}×${n} módulos) → ${URL_AR}`);
 }
@@ -51,5 +52,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const base = urlEdicion(edicion);
   const url = process.env.AR_URL || (base && new URL('ar/', base).href);
   if (!url) throw new Error('Configurá CAMPANA_URL o AR_URL para generar el QR de campaña.');
-  await generarQR(url, 'public/ar');
+  await generarQR(url, 'public/ar', edicion);
 }
