@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Billboard, Text } from '@react-three/drei';
 import { PLAZA_ASCENSOR } from './escena/AscensorUrbano';
@@ -34,8 +34,7 @@ export function VistaTecnica() {
   const activa = useEscena((s) => s.vistaTecnica);
   const estado = useEscena((s) => s.estado);
   const scene = useThree((s) => s.scene);
-  const prev = useRef(false);
-  useFrame(() => {
+  useFrame(({ scene }) => {
     if (activa) {
       scene.background = FONDO;
       scene.traverse((o) => {
@@ -45,7 +44,6 @@ export function VistaTecnica() {
         m.material = materialTecnico(grupoDe(m));
       });
     }
-    prev.current = activa;
   });
   useEffect(() => {
     if (activa) return;

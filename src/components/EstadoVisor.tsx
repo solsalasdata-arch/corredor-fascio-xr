@@ -1,8 +1,7 @@
 import { Component, type ReactNode } from 'react';
 import { ComparacionEstatica } from './ComparacionEstatica';
+import { ErrorCargaVisor } from './ErrorCargaVisor';
 import './estadoVisor.css';
-
-export class ErrorCargaVisor extends Error {}
 
 export function CargandoVisor() {
   return <main className="estado-visor"><p role="status">Cargando el visor 3D…</p></main>;
