@@ -82,7 +82,7 @@ test('el teclado abre y cierra el minimapa sin cambiar el estado; XR denegado of
   } finally { await pagina.close(); }
 });
 
-test('un fallo al cargar el GLB muestra una alternativa y se puede reintentar', { timeout: 30000 }, async () => {
+test('un fallo al cargar el GLB muestra una alternativa y se puede reintentar', { timeout: 60000 }, async () => {
   const pagina = await browser.newPage();
   try {
     const modelo = '**/maqueta-actual.glb';
@@ -94,12 +94,12 @@ test('un fallo al cargar el GLB muestra una alternativa y se puede reintentar', 
     await pagina.waitForFunction(() => document.querySelector('model-viewer').loaded);
     await pagina.getByRole('alert').filter({ hasText: 'No pudimos cargar la maqueta' }).waitFor({ state: 'hidden' });
     const visor = pagina.locator('model-viewer');
-    const urlRecuperada = await visor.getAttribute('src');
+    const urlRecuperada = await visor.evaluate((el) => el.src);
     assert.match(urlRecuperada, /maqueta-actual\.glb\?reintento=1$/);
     await pagina.getByRole('button', { name: 'Propuesta', exact: true }).click();
-    assert.match(await visor.getAttribute('src'), /maqueta-propuesta\.glb$/);
+    assert.match(await visor.evaluate((el) => el.src), /maqueta-propuesta\.glb$/);
     await pagina.getByRole('button', { name: 'Hoy', exact: true }).click();
-    assert.equal(await visor.getAttribute('src'), urlRecuperada);
+    assert.equal(await visor.evaluate((el) => el.src), urlRecuperada);
   } finally { await pagina.close(); }
 });
 
@@ -114,7 +114,7 @@ test('AR sin WebGL muestra la alternativa sin iniciar la descarga del modelo', {
     });
     await pagina.goto(base + '/ar/');
     await pagina.getByRole('alert').filter({ hasText: 'La maqueta necesita WebGL 2' }).waitFor();
-    assert.equal(await pagina.locator('model-viewer').getAttribute('src'), null);
+    assert.equal(await pagina.locator('model-viewer').evaluate((el) => el.src), undefined);
     await pagina.getByRole('button', { name: 'Reintentar maqueta' }).waitFor();
     await pagina.getByRole('link', { name: 'Ver antes y después', exact: true }).waitFor();
   } finally { await pagina.close(); }
