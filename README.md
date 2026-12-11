@@ -70,6 +70,8 @@ El build genera su propio QR y cartel bajo `ar/` usando la URL y el sufijo de es
 `qr-ar-comercial.svg` y `cartel-parada-comercial.svg`, o `qr-ar-campana.svg` y `cartel-parada-campana.svg`.
 Un build de campaña sin URL
 conserva la maqueta y la navegación local, pero omite su QR y cartel; no reutiliza los de la demo comercial.
+La landing usa esa misma URL para su enlace canónico y su tarjeta para redes. Sin URL pública de campaña,
+conserva su título y descripción pero no anuncia una URL ni una imagen de otra edición.
 El enlace de regreso de la maqueta abre el visor de la misma edición. Para preparar un cartel desde el código
 fuente con un destino distinto podés pasar `AR_URL` a `npm run qr-ar`.
 En `dev:campana`, `ar/` muestra solo el QR de campaña si lo generaste con `npm run qr-ar -- --campana`.
