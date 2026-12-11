@@ -81,7 +81,7 @@ async function pedirDolar(casa: FuenteRemota, signal: AbortSignal): Promise<Dato
   const r = await fetch(`https://dolarapi.com/v1/dolares/${casa}`, { cache: 'no-store', signal });
   if (!r.ok) throw new Error(String(r.status));
   const d = (await r.json()) as { venta?: number; fechaActualizacion?: string };
-  if (!Number.isFinite(d.venta) || !(d.venta > 0)) throw new Error('sin venta');
+  if (typeof d.venta !== 'number' || !Number.isFinite(d.venta) || d.venta <= 0) throw new Error('sin venta');
   return { valor: d.venta, fecha: d.fechaActualizacion ?? null };
 }
 

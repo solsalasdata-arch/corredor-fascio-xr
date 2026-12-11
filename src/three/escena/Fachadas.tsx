@@ -349,16 +349,16 @@ function Rasgos({ e, hormigon }: { e: Edificio; hormigon: THREE.Material }) {
 export function Fachadas() {
   const horario = useEscena((s) => s.horario);
   const datos = useMemo(() => {
-      const rev = texRevoque();
-      return generar().map((e) => {
-        const { map, bumpMap, emissiveMap } = texturasFachada(e);
-        // el propio dibujo del frente da el relieve: vanos y vidrieras hundidos, marcos y molduras salientes
-        const frente = new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: 2.2, emissiveMap, emissive: '#ffffff', emissiveIntensity: 0, roughness: 0.88 });
-        const resto = new THREE.MeshStandardMaterial({ color: e.color, map: rev.map, bumpMap: rev.bumpMap, bumpScale: 1.2, roughness: 0.94 });
-        const mats = [resto, resto, resto, resto, resto, resto];
-        mats[e.lado > 0 ? 5 : 4] = frente;
-        return { e, mats, frente };
-      });
+    const rev = texRevoque();
+    return generar().map((e) => {
+      const { map, bumpMap, emissiveMap } = texturasFachada(e);
+      // el propio dibujo del frente da el relieve: vanos y vidrieras hundidos, marcos y molduras salientes
+      const frente = new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: 2.2, emissiveMap, emissive: '#ffffff', emissiveIntensity: 0, roughness: 0.88 });
+      const resto = new THREE.MeshStandardMaterial({ color: e.color, map: rev.map, bumpMap: rev.bumpMap, bumpScale: 1.2, roughness: 0.94 });
+      const mats = [resto, resto, resto, resto, resto, resto];
+      mats[e.lado > 0 ? 5 : 4] = frente;
+      return { e, mats, frente };
+    });
   }, []);
   useEffect(() => {
     datos.forEach((d) => (d.frente.emissiveIntensity = horario === 'tarde' ? 0.9 : horario === 'dorada' ? 0.25 : 0));
@@ -385,7 +385,7 @@ export function Fachadas() {
         );
       })}
       {/* Árboles en cazuelas frente a las viviendas (912–954 y cuadra del 1000) */}
-      {edificios.filter((e) => e.numero && e.detalle === 'rejas').map((e, i) => (
+      {datos.filter(({ e }) => e.numero && e.detalle === 'rejas').map(({ e }, i) => (
         <Arbol key={e.numero} position={[e.x + 1.2, T.alturaCordon, T.medioAnchoCalzada + 0.75]} tipo="verde" escala={0.62 + (i % 3) * 0.06} semilla={40 + i} cazuela />
       ))}
     </group>

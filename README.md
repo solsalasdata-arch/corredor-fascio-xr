@@ -45,7 +45,7 @@ CAMPANA_URL=https://ejemplo.org/fascio/ npm run qr-ar -- --campana # material im
 ```
 
 Volver a correr `exportar-ar` después de cambiar la escena, para que la maqueta del celular quede al día.
-El recorte, la escala y las coordenadas de las etiquetas se comparten mediante `public/ar/manifiesto.json`.
+El recorte, la escala y las coordenadas de las etiquetas se comparten mediante `src/ar/manifiesto.json`, que se publica en `ar/manifiesto.json`.
 Los carteles de texto 3D (nombres de calles, pantalla de arribos) no viajan al GLB: en la página se reemplazan por etiquetas.
 
 ## Dos ediciones: comercial y pública de campaña
@@ -114,7 +114,7 @@ La suite usa Chromium y simula el rechazo de WebXR o la ausencia de WebGL. No ce
 | Tipografía `public/fonts/` | [Inter](https://rsms.me/inter/), [SIL Open Font License 1.1](https://github.com/rsms/inter/blob/master/LICENSE.txt). |
 | Cielos `public/hdri/` | [Poly Haven](https://polyhaven.com/), [CC0](https://polyhaven.com/license). |
 | Renders, vistas comparativas, QR y maquetas GLB | Generados para este proyecto a partir de la escena o de los scripts del repositorio. |
-| Fotos comerciales `public/headsets/` | Las fuentes y licencias individuales no están registradas en el repositorio. Verificá los permisos antes de redistribuirlas; la edición pública no las incluye. |
+| Fotos comerciales `public/headsets/` | Wikimedia Commons: Quest 2, M. Prandstätter (CC BY 2.0); Quest 3S, WiiBoi (CC BY 4.0); PICO 4 Ultra, Kachi-lan, y Quest 3, Kyu3a (ambas CC BY-SA 4.0). Vive XR Elite: imagen oficial de HTC; verificá sus permisos antes de redistribuirla. La edición pública no incluye estas fotos. |
 | Visor AR y decodificadores | [Inventario de dependencias AR](public/ar/vendor/README.md). |
 
 ## Dónde se edita cada cosa

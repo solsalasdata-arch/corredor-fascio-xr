@@ -96,7 +96,7 @@ const interp = (a: Vertice, b: Vertice, t: number): Vertice => ({ p: a.p.clone()
  * Corta la geometría (no indexada, en coordenadas de mundo) contra el rectángulo de la maqueta en planta:
  * los tramos largos de calle y vereda quedan exactamente en el borde, como una maqueta física cortada.
  */
-function recortar(g: THREE.BufferGeometry, r: { x: [number, number]; z: [number, number] }): THREE.BufferGeometry | null {
+function recortar(g: THREE.BufferGeometry, r: typeof arConfig.recorte): THREE.BufferGeometry | null {
   const P = g.attributes.position as THREE.BufferAttribute, N = g.attributes.normal as THREE.BufferAttribute, U = g.attributes.uv as THREE.BufferAttribute;
   g.computeBoundingBox();
   const b = g.boundingBox!;

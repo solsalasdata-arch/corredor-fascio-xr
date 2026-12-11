@@ -1,10 +1,12 @@
 import react from '@vitejs/plugin-react';
-import { access, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, copyFile, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { defineConfig, type Plugin } from 'vite';
 import { generarQR } from './scripts/generar-qr.mjs';
 import { archivosQR, urlEdicion } from './scripts/publicacion.mjs';
+
+const manifiestoAR = resolve(import.meta.dirname, 'src/ar/manifiesto.json');
 
 /**
  * El store de @react-three/xr importa de forma diferida su emulador de visor (iwer + salas sintéticas, ~6 MB).
@@ -99,8 +101,8 @@ function presupuestos(): Plugin {
       respetarPresupuesto('JS de la landing (gzip)', medirJS(landing.fileName), 100);
       respetarPresupuesto('JS adicional del visor (gzip)', medirJS(visor.fileName), 600);
       const ar = resolve(dir, 'ar');
-      const archivos = ['index.html', 'manifiesto.json', 'vendor/model-viewer.min.js', 'vendor/draco/draco_decoder.js', 'vendor/draco/draco_wasm_wrapper.js', 'vendor/draco/draco_decoder.wasm'];
-      const [html, manifiesto, visorAR, decoder, wrapper, wasm] = await Promise.all(archivos.map((nombre) => readFile(resolve(ar, nombre))));
+      const archivos = ['index.html', 'vendor/model-viewer.min.js', 'vendor/draco/draco_decoder.js', 'vendor/draco/draco_wasm_wrapper.js', 'vendor/draco/draco_decoder.wasm'];
+      const [manifiesto, html, visorAR, decoder, wrapper, wasm] = await Promise.all([readFile(manifiestoAR), ...archivos.map((nombre) => readFile(resolve(ar, nombre)))]);
       const comprimido = (archivo: Buffer) => gzipSync(archivo).byteLength;
       respetarPresupuesto('página y motor AR (gzip + WASM)', comprimido(html) + comprimido(manifiesto) + comprimido(visorAR) +
         Math.max(comprimido(decoder), comprimido(wrapper) + wasm.byteLength), 600);
@@ -114,10 +116,21 @@ function presupuestos(): Plugin {
 function recursosPublicados(campana: boolean): Plugin {
   return {
     name: 'recursos-publicados',
-    apply: 'build',
+    configureServer({ middlewares }) {
+      middlewares.use(async (req, res, next) => {
+        if ((req.method !== 'GET' && req.method !== 'HEAD') || req.url?.split('?')[0] !== '/ar/manifiesto.json') return next();
+        try {
+          const manifiesto = await readFile(manifiestoAR);
+          res.setHeader('Content-Type', 'application/json');
+          res.setHeader('Cache-Control', 'no-cache');
+          res.end(manifiesto);
+        } catch (error) { next(error); }
+      });
+    },
     async writeBundle({ dir }) {
       if (!dir) return;
       const ar = resolve(dir, 'ar');
+      await copyFile(manifiestoAR, resolve(ar, 'manifiesto.json'));
       const edicion = campana ? 'campana' : 'comercial';
       const url = urlEdicion(edicion);
       if (campana) await rm(resolve(dir, 'headsets'), { recursive: true, force: true });
