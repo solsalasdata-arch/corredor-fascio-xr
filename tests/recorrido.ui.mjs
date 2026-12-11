@@ -90,9 +90,15 @@ test('un fallo al cargar el GLB muestra una alternativa y se puede reintentar', 
     await pagina.goto(base + '/ar/?estado=actual');
     await pagina.getByRole('alert').filter({ hasText: 'No pudimos cargar la maqueta' }).waitFor();
     assert.equal(await pagina.getByRole('link', { name: 'Ver antes y después', exact: true }).getAttribute('href'), '../?view=comparar');
-    await pagina.unroute(modelo);
     await pagina.getByRole('button', { name: 'Reintentar maqueta' }).click();
     await pagina.waitForFunction(() => document.querySelector('model-viewer').loaded);
     await pagina.getByRole('alert').filter({ hasText: 'No pudimos cargar la maqueta' }).waitFor({ state: 'hidden' });
+    const visor = pagina.locator('model-viewer');
+    const urlRecuperada = await visor.getAttribute('src');
+    assert.match(urlRecuperada, /maqueta-actual\.glb\?reintento=1$/);
+    await pagina.getByRole('button', { name: 'Propuesta', exact: true }).click();
+    assert.match(await visor.getAttribute('src'), /maqueta-propuesta\.glb$/);
+    await pagina.getByRole('button', { name: 'Hoy', exact: true }).click();
+    assert.equal(await visor.getAttribute('src'), urlRecuperada);
   } finally { await pagina.close(); }
 });

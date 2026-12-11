@@ -134,14 +134,18 @@
     mostrarQR();
 
     let visorListo = false;
-    let reintento = 0;
+    const reintentos = new Map();
     const mostrarError = () => { carga.hidden = true; error.hidden = false; };
     const elegir = (estado, reintentar = false) => {
       carga.hidden = false;
       error.hidden = true;
       errorAR.classList.remove('visible');
       const modelo = new URL(`./maqueta-${estado}.glb`, location.href);
-      if (reintentar) modelo.searchParams.set('reintento', String(++reintento));
+      const reintento = (reintentos.get(estado) ?? 0) + Number(reintentar);
+      if (reintento) {
+        reintentos.set(estado, reintento);
+        modelo.searchParams.set('reintento', String(reintento));
+      }
       mv.dataset.estado = estado;
       mv.alt = estado === 'actual' ? 'Maqueta de la parada actual y el Ascensor Urbano 2' : 'Maqueta de la parada propuesta y el Ascensor Urbano 2';
       botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.estado === estado)));
