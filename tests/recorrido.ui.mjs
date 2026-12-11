@@ -94,6 +94,8 @@ test('un fallo al cargar el GLB muestra una alternativa y se puede reintentar', 
     await pagina.waitForFunction(() => document.querySelector('model-viewer').loaded);
     await pagina.getByRole('alert').filter({ hasText: 'No pudimos cargar la maqueta' }).waitFor({ state: 'hidden' });
     const visor = pagina.locator('model-viewer');
+    const parada = await visor.evaluate((el) => el.queryHotspot('hotspot-parada')?.position.toString());
+    assert.equal(parada, '0.125m 0.021m -0.025m');
     const urlRecuperada = await visor.evaluate((el) => el.src);
     assert.match(urlRecuperada, /maqueta-actual\.glb\?reintento=1$/);
     await pagina.getByRole('button', { name: 'Propuesta', exact: true }).click();

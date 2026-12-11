@@ -36,12 +36,14 @@ sobre una mesa, un banco o la vereda con la cámara del celular. Botones **Hoy /
 
 ```bash
 npx playwright install chromium
-npm run exportar-ar   # Vite + Chromium sin interfaz → hornea la escena en GLB (recorte y escala en src/ar/arConfig.ts)
+npm run exportar-ar   # Vite + Chromium sin interfaz → hornea y valida los dos GLB antes de reemplazarlos
+npm run exportar-ar -- --verificar  # hace la misma exportación sin sobrescribir los GLB versionados
 npm run qr-ar         # QR + cartel A5 para la demo comercial: public/ar/qr-ar-comercial.svg y public/ar/cartel-parada-comercial.svg
 CAMPANA_URL=https://ejemplo.org/fascio/ npm run qr-ar -- --campana # material imprimible para campaña
 ```
 
 Volver a correr `exportar-ar` después de cambiar la escena, para que la maqueta del celular quede al día.
+El recorte, la escala y las coordenadas de las etiquetas se comparten mediante `public/ar/manifiesto.json`.
 Los carteles de texto 3D (nombres de calles, pantalla de arribos) no viajan al GLB: en la página se reemplazan por etiquetas.
 
 ## Dos ediciones: comercial y pública de campaña

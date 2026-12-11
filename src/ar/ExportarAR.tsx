@@ -129,7 +129,7 @@ function recortar(g: THREE.BufferGeometry, r: { x: [number, number]; z: [number,
   return o;
 }
 
-function recolectar(raiz: THREE.Object3D, recorte: { x: [number, number]; z: [number, number] }): Pieza[] {
+function recolectar(raiz: THREE.Object3D, recorte: typeof arConfig.recorte): Pieza[] {
   raiz.updateMatrixWorld(true);
   const piezas: Pieza[] = [];
   const cacheMat = new Map<string, THREE.Material>();
