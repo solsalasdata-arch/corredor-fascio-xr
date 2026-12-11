@@ -190,7 +190,7 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
       if (ignorarAtajo(e)) return;
       const st = useEscena.getState();
       if (e.code === 'Space') { e.preventDefault(); st.alternarEstado(); }
-      if (/^Digit[1-4]$/.test(e.code)) st.irAWaypoint(C.waypoints[Number(e.code.slice(5)) - 1].id);
+      if (/^Digit[1-4]$/.test(e.code)) st.irAWaypoint(C.waypoints[Number(e.code.slice(5)) - 1].id, true);
       if (e.code === 'KeyC') st.setEstado('comparar');
       if (e.code === 'Escape') { st.setHotspot(null); if (st.simVR) st.setSimVR(false); }
       if (e.code === 'KeyH') st.setModoRender(!st.modoRender);
@@ -300,7 +300,7 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
               <button key={m.id} className={s.modoNav === m.id ? 'activo' : ''} onClick={() => {
                 s.setModoNav(m.id);
                 if (m.id === 'peaton') onEnfocarVisor();
-              }} title={m.sub}>{m.titulo}</button>
+              }} aria-pressed={s.modoNav === m.id} title={m.sub}>{m.titulo}</button>
             ))}
           </div>
           <div className="mas-fila">
@@ -335,7 +335,7 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
         )}
         <nav className="dock">
           {C.waypoints.map((w, i) => (
-            <button key={w.id} className={`vista ${s.waypoint?.id === w.id ? 'activo' : ''}`} onClick={() => s.irAWaypoint(w.id)} aria-pressed={s.waypoint?.id === w.id} title={w.titulo}>
+            <button key={w.id} className={`vista ${s.waypoint?.id === w.id ? 'activo' : ''}`} onClick={() => s.irAWaypoint(w.id, true)} aria-pressed={s.waypoint?.id === w.id} title={w.titulo}>
               <em>{String(i + 1).padStart(2, '0')}</em><span>{w.corto}</span>
             </button>
           ))}

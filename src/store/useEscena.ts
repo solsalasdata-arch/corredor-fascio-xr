@@ -47,7 +47,7 @@ interface EstadoEscena {
   setVistaTecnica: (v: boolean) => void;
   toggleModulo: (k: ClaveModulo) => void;
   setHotspot: (h: HotspotActivo | null) => void;
-  irAWaypoint: (id: string) => void;
+  irAWaypoint: (id: string, usarModoSugerido?: boolean) => void;
   setDivisor: (x: number) => void;
   setJoystick: (x: number, y: number) => void;
   setEnXR: (v: boolean, ar?: boolean) => void;
@@ -90,11 +90,12 @@ export const useEscena = create<EstadoEscena>((set, get) => ({
   setVistaTecnica: (vistaTecnica) => set({ vistaTecnica }),
   toggleModulo: (k) => set({ modulos: { ...get().modulos, [k]: !get().modulos[k] } }),
   setHotspot: (hotspot) => set({ hotspot }),
-  irAWaypoint: (id) => {
+  irAWaypoint: (id, usarModoSugerido = false) => {
     const wp = propuestaConfig.waypoints.find((w) => w.id === id);
     if (!wp) return;
-    const cambios: Partial<EstadoEscena> = { waypoint: { id, n: (get().waypoint?.n ?? 0) + 1 } };
-    if (get().modoNav === 'recorrido' && !get().enXR) cambios.modoNav = wp.modoSugerido;
+    const { waypoint, modoNav, enXR, simVR } = get();
+    const cambios: Partial<EstadoEscena> = { waypoint: { id, n: (waypoint?.n ?? 0) + 1 } };
+    if (!enXR && (modoNav === 'recorrido' || (usarModoSugerido && !simVR))) cambios.modoNav = wp.modoSugerido;
     set(cambios);
   },
   setDivisor: (divisor) => set({ divisor }),

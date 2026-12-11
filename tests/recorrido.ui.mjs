@@ -60,6 +60,7 @@ test('WebGL no disponible: el visor muestra alternativa y permite reintentar', {
 
 test('el recorrido muestra datos del diseño, abre una vista 3D y permite compartir otra', { timeout: 60000 }, async () => {
   const pagina = await browser.newPage();
+  let urlCompartida;
   try {
     await pagina.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {
@@ -80,6 +81,7 @@ test('el recorrido muestra datos del diseño, abre una vista 3D y permite compar
     await pagina.getByRole('button', { name: /Nodo Educativo/, pressed: true }).waitFor();
     await pagina.getByRole('button', { name: 'Más opciones' }).press('Enter');
     await pagina.getByRole('button', { name: 'Peatón 1:1' }).waitFor();
+    await pagina.getByRole('button', { name: 'Peatón 1:1', pressed: true }).waitFor();
     const enlace = pagina.getByRole('textbox', { name: 'Enlace a la vista seleccionada' });
     assert.equal(await enlace.inputValue(), base + '/?view=3d&vista=refugio');
     const copiar = pagina.getByRole('button', { name: 'Copiar enlace' });
@@ -88,6 +90,7 @@ test('el recorrido muestra datos del diseño, abre una vista 3D y permite compar
     await aviso.filter({ hasText: 'Enlace copiado.' }).waitFor();
     assert.equal(await pagina.evaluate(() => window.enlaceCopiado), await enlace.inputValue());
     await pagina.getByRole('button', { name: /Vista Aérea/ }).press('Enter');
+    await pagina.getByRole('button', { name: 'Maqueta', pressed: true }).waitFor();
     assert.equal(await enlace.inputValue(), base + '/?view=3d&vista=nodo');
     assert.equal(await aviso.textContent(), '');
     await pagina.evaluate(() => { window.denegarCopia = true; });
@@ -95,7 +98,16 @@ test('el recorrido muestra datos del diseño, abre una vista 3D y permite compar
     await aviso.filter({ hasText: 'No se pudo copiar automáticamente.' }).waitFor();
     assert.equal(await enlace.evaluate((campo) => campo === document.activeElement
       && campo.selectionStart === 0 && campo.selectionEnd === campo.value.length), true);
+    urlCompartida = await enlace.inputValue();
   } finally { await pagina.close(); }
+
+  const receptora = await browser.newPage();
+  try {
+    await receptora.goto(urlCompartida, { waitUntil: 'domcontentloaded' });
+    await receptora.getByRole('button', { name: /Vista Aérea/, pressed: true }).waitFor();
+    await receptora.getByRole('button', { name: 'Más opciones' }).press('Enter');
+    await receptora.getByRole('button', { name: 'Maqueta', pressed: true }).waitFor();
+  } finally { await receptora.close(); }
 });
 
 test('el teclado abre y cierra el minimapa sin cambiar el estado; XR denegado ofrece reintento', { timeout: 30000 }, async () => {
