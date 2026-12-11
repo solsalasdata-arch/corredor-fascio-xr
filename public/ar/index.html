@@ -92,7 +92,7 @@
     </div>
     <p class="ar-aviso" id="cargando-modelo" role="status">Cargando la maqueta…</p>
     <div class="ar-aviso" id="error-modelo" hidden>
-      <p role="alert">No pudimos cargar la maqueta. Podés reintentar o ver las imágenes.</p>
+      <p role="alert" id="mensaje-modelo">No pudimos cargar la maqueta. Podés reintentar o ver las imágenes.</p>
       <button type="button" id="reintentar-modelo">Reintentar maqueta</button>
       <a href="../?view=comparar">Ver antes y después</a>
     </div>
@@ -167,6 +167,13 @@
     });
     botones.forEach((b) => { b.disabled = true; });
     try {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      if (!gl) {
+        document.getElementById('mensaje-modelo').textContent =
+          'La maqueta necesita WebGL 2. Podés reintentar o ver las imágenes sin 3D.';
+        throw new Error('WebGL 2 no está disponible');
+      }
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
       await import('./vendor/model-viewer.min.js');
       const MV = customElements.get('model-viewer');
       MV.dracoDecoderLocation = new URL('./vendor/draco/', location.href).href;

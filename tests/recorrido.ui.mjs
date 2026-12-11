@@ -102,3 +102,20 @@ test('un fallo al cargar el GLB muestra una alternativa y se puede reintentar', 
     assert.equal(await visor.getAttribute('src'), urlRecuperada);
   } finally { await pagina.close(); }
 });
+
+test('AR sin WebGL muestra la alternativa sin iniciar la descarga del modelo', { timeout: 30000 }, async () => {
+  const pagina = await browser.newPage();
+  try {
+    await pagina.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (tipo, ...args) {
+        return tipo.startsWith('webgl') ? null : original.call(this, tipo, ...args);
+      };
+    });
+    await pagina.goto(base + '/ar/');
+    await pagina.getByRole('alert').filter({ hasText: 'La maqueta necesita WebGL 2' }).waitFor();
+    assert.equal(await pagina.locator('model-viewer').getAttribute('src'), null);
+    await pagina.getByRole('button', { name: 'Reintentar maqueta' }).waitFor();
+    await pagina.getByRole('link', { name: 'Ver antes y después', exact: true }).waitFor();
+  } finally { await pagina.close(); }
+});
