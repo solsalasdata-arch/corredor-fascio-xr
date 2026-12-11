@@ -1,10 +1,12 @@
 // Genera el QR de la AR en celular y un cartel imprimible para la parada.
-// Uso: npm run qr-ar                      (URL por defecto: demo de GitHub Pages)
-//      AR_URL=https://mi-dominio/ar/ npm run qr-ar
 import { writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import QRCode from 'qrcode';
+import { archivosQR, urlEdicion } from './publicacion.mjs';
 
-const URL_AR = process.env.AR_URL ?? 'https://solsalasdata-arch.github.io/corredor-fascio-xr/ar/';
+/** @param {string} URL_AR @param {string} carpeta @param {'campana' | 'comercial'} edicion */
+export async function generarQR(URL_AR, carpeta, edicion) {
 const TINTA = '#0B2545', CELESTE = '#008FD5', ROJO = '#D62828';
 
 // Nivel de corrección "Q" (25 %): aguanta suciedad, rayones o un sticker gastado en la parada.
@@ -19,7 +21,6 @@ const camino = (x0, y0, tam) => {
 
 const borde = 4; // zona silenciosa de 4 módulos
 const qrSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + borde * 2} ${n + borde * 2}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path fill="${TINTA}" d="${camino(borde, borde, n)}"/></svg>\n`;
-await writeFile('public/ar/qr-ar.svg', qrSvg);
 
 // Cartel A5 vertical (148 × 210 mm) para pegar en el refugio. Texto en Inter / sans del sistema.
 const W = 148, H = 210, Q = 82, qx = (W - Q) / 2, qy = 68; // margen blanco ≥ 3 módulos dentro del marco
@@ -38,6 +39,18 @@ const cartel = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="$
   </g>
   <text x="${W / 2}" y="205" font-size="3.2" fill="#52637a" text-anchor="middle">Av. Fascio · Senador Pérez – Balcarce · Nodo Ascensor Urbano 2 · Sin descargar apps</text>
 </svg>\n`;
-await writeFile('public/ar/cartel-parada.svg', cartel);
+const { qr: archivoQR, cartel: archivoCartel } = archivosQR(edicion);
+await Promise.all([
+  writeFile(resolve(carpeta, archivoQR), qrSvg),
+  writeFile(resolve(carpeta, archivoCartel), cartel),
+]);
 console.log(`✓ QR (${n}×${n} módulos) → ${URL_AR}`);
-console.log('  public/ar/qr-ar.svg · public/ar/cartel-parada.svg (A5 para imprimir)');
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const edicion = process.argv.includes('--campana') ? 'campana' : 'comercial';
+  const base = urlEdicion(edicion);
+  const url = process.env.AR_URL || (base && new URL('ar/', base).href);
+  if (!url) throw new Error('Configurá CAMPANA_URL o AR_URL para generar el QR de campaña.');
+  await generarQR(url, 'public/ar', edicion);
+}

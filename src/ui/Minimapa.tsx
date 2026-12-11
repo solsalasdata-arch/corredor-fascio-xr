@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useRef, useState } from 'react';
 import { T, CALLES, bordes, MEDIO_LARGO, NOMBRE_AVENIDA, LINEA_BUS, LINEA_GENERAL, tramos } from '../config/trazado';
 import { PLAZA_ASCENSOR } from '../three/escena/AscensorUrbano';
 import { CRUCES_FASCIO } from '../three/modulos/Accesibilidad';
@@ -11,16 +10,22 @@ const titulo = (t: string) => t.toLowerCase().replace(/(^|[\s.])(\p{L})/gu, (_, 
 
 /** Planta CAD del tramo real: Av. Senador Pérez – Gral. Lamadrid – Balcarce (norte arriba). */
 export function Minimapa() {
+  const dialogo = useRef<HTMLDialogElement>(null);
   const [grande, setGrande] = useState(false);
   return (
     <>
-      <Plano onClick={() => setGrande(true)} />
-      {grande && createPortal(<div className="minimapa-fondo" onClick={() => setGrande(false)}><Plano grande /></div>, document.body)}
+      <button className="minimapa-abrir" type="button" aria-label="Ampliar planta del tramo" onClick={() => { dialogo.current?.showModal(); setGrande(true); }}>
+        <Plano />
+      </button>
+      <dialog ref={dialogo} className="minimapa-dialogo" aria-label="Planta ampliada del tramo" onClose={() => setGrande(false)} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
+        <form method="dialog"><button type="submit" autoFocus>Cerrar planta ampliada</button></form>
+        {grande && <Plano grande />}
+      </dialog>
     </>
   );
 }
 
-function Plano({ grande = false, onClick }: { grande?: boolean; onClick?: () => void }) {
+function Plano({ grande = false }: { grande?: boolean }) {
   const [, setTick] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setTick((t) => t + 1), 150);
@@ -30,7 +35,7 @@ function Plano({ grande = false, onClick }: { grande?: boolean; onClick?: () => 
   const P = PLAZA_ASCENSOR;
   const cx = Math.max(-L, Math.min(L, poseCamara.x)), cz = Math.max(Z0, Math.min(Z1, poseCamara.z));
   return (
-    <svg className={grande ? 'minimapa minimapa-grande' : 'minimapa'} onClick={onClick} role="button" viewBox={`${-L} ${Z0} ${2 * L} ${Z1 - Z0}`} preserveAspectRatio="xMidYMid meet" aria-label="Planta del tramo (clic para ampliar)">
+    <svg className="minimapa" role="img" viewBox={`${-L} ${Z0} ${2 * L} ${Z1 - Z0}`} preserveAspectRatio="xMidYMid meet" aria-label="Planta del tramo de Av. Fascio, con el ascensor y las paradas">
       <rect x={-L} y={Z0} width={2 * L} height={Z1 - Z0} fill="#0a1f3a" />
       <rect x={-L} y={Z0} width={2 * L} height={-F - Z0} fill="#17324a" />
       <text x={-L + 4} y={Z0 + 7} className="mm-zona">Barranca · Parque Xibi Xibi</text>

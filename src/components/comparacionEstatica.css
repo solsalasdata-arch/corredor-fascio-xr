@@ -1,0 +1,10 @@
+.comparacion-estatica { color: #0b2545; background: #f7f8fa; padding: clamp(20px, 6vw, 80px); font: 1rem/1.55 Inter, system-ui, sans-serif; }
+.comparacion-estatica h2 { margin: 0; font-size: clamp(1.8rem, 5vw, 3.2rem); }
+.comparacion-estatica p { margin: .5rem 0 1.5rem; }
+.comparacion-estatica-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 3vw, 32px); }
+.comparacion-estatica article { border: 1px solid #b6c6d7; border-radius: 12px; padding: clamp(12px, 2vw, 24px); background: #fff; }
+.comparacion-estatica h3 { margin: 0 0 .7rem; }
+.comparacion-estatica img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.comparacion-estatica ul { margin: 1rem 0 0; padding-inline-start: 1.3rem; }
+.comparacion-estatica li + li { margin-top: .55rem; }
+@media (max-width: 680px) { .comparacion-estatica-grid { grid-template-columns: 1fr; } }

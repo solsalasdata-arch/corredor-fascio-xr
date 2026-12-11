@@ -7,8 +7,6 @@
   <title>Av. Fascio en tu mesa · Realidad aumentada</title>
   <meta name="description" content="Maqueta en realidad aumentada del corredor Av. Fascio (Senador Pérez – Balcarce) y el Nodo Ascensor Urbano 2. Apoyala sobre una mesa desde el celular." />
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-  <!-- model-viewer 4.4.0 (Google, BSD-3/Apache-2.0) servido desde el mismo sitio: no depende de CDNs externos. -->
-  <script type="module" src="./vendor/model-viewer.min.js"></script>
   <style>
     @font-face { font-family: Inter; src: url(../fonts/Inter-Regular.woff) format('woff'); font-weight: 400; font-display: swap; }
     @font-face { font-family: Inter; src: url(../fonts/Inter-Bold.woff) format('woff'); font-weight: 700; font-display: swap; }
@@ -24,6 +22,7 @@
     header p { font-size: 13px; color: #c9d6e0; margin-top: 2px; }
     main { flex: 1; position: relative; min-height: 0; }
     model-viewer { width: 100%; height: 100%; background: linear-gradient(180deg, #e9eef3 0%, #f7f8fa 70%); --poster-color: transparent; --progress-bar-color: var(--celeste); }
+    model-viewer[hidden] { display: none; }
     .estado { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; background: #fff; border-radius: 999px; padding: 4px; box-shadow: 0 4px 18px rgba(11, 37, 69, .16); z-index: 2; }
     .estado button { border: 0; background: none; font: 700 14px Inter, system-ui, sans-serif; padding: 9px 16px; border-radius: 999px; color: var(--tinta); cursor: pointer; }
     .estado button[aria-pressed="true"] { background: var(--celeste); color: #fff; }
@@ -44,13 +43,15 @@
     .ayuda a { color: var(--cobalto); font-weight: 700; }
     .sin-ar { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #fff4e5; color: #7a4a00; font-size: 13px; }
     .sin-ar.visible { display: block; }
+    .ar-aviso { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); z-index: 3; width: min(90%, 370px); padding: 10px 15px; border-radius: 12px; background: #fff; text-align: center; }
+    .ar-aviso button { margin: 8px 0; padding: 6px 12px; font: inherit; }
     .escritorio { display: none; }
     @media (min-width: 900px) and (hover: hover) {
       body { flex-direction: row; flex-wrap: wrap; }
       header { width: 100%; }
       main { height: calc(100% - 82px); flex: 1 1 60%; }
       .ayuda { flex: 0 0 360px; border-top: 0; border-left: 1px solid rgba(11, 37, 69, .1); overflow: auto; }
-      .escritorio { display: block; margin-top: 14px; text-align: center; }
+      .escritorio:not([hidden]) { display: block; margin-top: 14px; text-align: center; }
       .escritorio img { width: 200px; height: 200px; }
       .escritorio p { font-size: 13px; color: #52637a; }
     }
@@ -65,8 +66,8 @@
 
   <main>
     <model-viewer id="maqueta" data-estado="propuesta"
-      src="./maqueta-propuesta.glb"
       alt="Maqueta 3D del corredor Av. Fascio con la parada remodelada y el Ascensor Urbano 2"
+      loading="eager"
       ar ar-modes="webxr quick-look" ar-placement="floor" ar-scale="auto"
       camera-controls touch-action="pan-y" interaction-prompt="auto"
       camera-orbit="-20deg 48deg auto" min-camera-orbit="auto 10deg auto" max-camera-orbit="auto 85deg auto"
@@ -90,6 +91,12 @@
       <button type="button" data-estado="actual" aria-pressed="false">Hoy</button>
       <button type="button" data-estado="propuesta" aria-pressed="true">Propuesta</button>
     </div>
+    <p class="ar-aviso" id="cargando-modelo" role="status">Cargando la maqueta…</p>
+    <div class="ar-aviso" id="error-modelo" hidden>
+      <p role="alert" id="mensaje-modelo">No pudimos cargar la maqueta. Podés reintentar o ver las imágenes.</p>
+      <button type="button" id="reintentar-modelo">Reintentar maqueta</button>
+      <a href="../?view=comparar">Ver antes y después</a>
+    </div>
   </main>
 
   <section class="ayuda">
@@ -99,12 +106,14 @@
       <li>Pellizcá para agrandarla: podés llevarla hasta tamaño real.</li>
     </ol>
     <p class="sin-ar" id="sin-ar">Este navegador no abre la realidad aumentada. Podés mirar la maqueta en 3D acá arriba, o abrir este link desde Chrome (Android) o Safari (iPhone).</p>
-    <div class="escritorio">
-      <img src="./qr-ar.svg" alt="Código QR para abrir esta página en el celular" />
+    <p class="sin-ar" id="error-ar">No pudimos entrar en realidad aumentada. Revisá el permiso de cámara o mirá la maqueta en 3D.</p>
+    <div class="escritorio" hidden>
+      <img src="./qr-ar-comercial.svg" alt="Código QR para abrir esta página en el celular" />
       <p>Escaneá con el celular para verla en realidad aumentada.</p>
     </div>
     <div class="pie">
       <a href="../?view=3d">Recorrido 3D completo →</a>
+      <a href="../?view=comparar">Antes y después sin 3D →</a>
       <span>Maqueta esquemática 1:200 · medidas aproximadas</span>
     </div>
   </section>
@@ -114,31 +123,77 @@
     const RECORTE = { x: [-95, 45], z: [-34, 26] }, ESCALA = 200;
     const cx = (RECORTE.x[0] + RECORTE.x[1]) / 2, cz = (RECORTE.z[0] + RECORTE.z[1]) / 2;
 
-    await customElements.whenDefined('model-viewer');
-    const MV = customElements.get('model-viewer');
-    MV.dracoDecoderLocation = new URL('./vendor/draco/', location.href).href;
-
     const mv = document.getElementById('maqueta');
-    // data-position ya viene escrito en el HTML; si se cambia el recorte o la escala, se recalcula acá.
-    for (const h of mv.querySelectorAll('[data-metros]')) {
-      const [x, y, z] = h.dataset.metros.split(' ').map(Number);
-      mv.updateHotspot({ name: h.slot, position: `${(x - cx) / ESCALA}m ${y / ESCALA}m ${(z - cz) / ESCALA}m`, normal: '0m 1m 0m' });
-    }
-
-    // ?estado=actual abre directamente la situación de hoy (útil para un segundo QR).
-    const inicial = new URLSearchParams(location.search).get('estado') === 'actual' ? 'actual' : 'propuesta';
+    const carga = document.getElementById('cargando-modelo');
+    const error = document.getElementById('error-modelo');
+    const errorAR = document.getElementById('error-ar');
+    const sinAR = document.getElementById('sin-ar');
     const botones = document.querySelectorAll('.estado button');
-    const elegir = (estado) => {
-      mv.src = `./maqueta-${estado}.glb`;
-      mv.dataset.estado = estado;
-      botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.estado === estado)));
-    };
-    botones.forEach((b) => b.addEventListener('click', () => elegir(b.dataset.estado)));
-    if (inicial !== 'propuesta') elegir(inicial);
+    const qr = document.querySelector('.escritorio img');
+    const mostrarQR = () => { qr.parentElement.hidden = qr.naturalWidth === 0; };
+    qr.addEventListener('load', mostrarQR);
+    mostrarQR();
 
-    mv.addEventListener('load', () => {
-      if (!mv.canActivateAR && matchMedia('(hover: none)').matches) document.getElementById('sin-ar').classList.add('visible');
+    let visorListo = false;
+    const reintentos = new Map();
+    const mostrarError = () => { carga.hidden = true; error.hidden = false; };
+    const elegir = (estado, reintentar = false) => {
+      carga.hidden = false;
+      error.hidden = true;
+      errorAR.classList.remove('visible');
+      const modelo = new URL(`./maqueta-${estado}.glb`, location.href);
+      const reintento = (reintentos.get(estado) ?? 0) + Number(reintentar);
+      if (reintento) {
+        reintentos.set(estado, reintento);
+        modelo.searchParams.set('reintento', String(reintento));
+      }
+      mv.dataset.estado = estado;
+      mv.alt = estado === 'actual' ? 'Maqueta de la parada actual y el Ascensor Urbano 2' : 'Maqueta de la parada propuesta y el Ascensor Urbano 2';
+      botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.estado === estado)));
+      mv.src = modelo.href;
+    };
+
+    document.getElementById('reintentar-modelo').addEventListener('click', () => {
+      if (visorListo) elegir(mv.dataset.estado, true);
+      else location.reload();
     });
+    mv.addEventListener('error', mostrarError);
+    mv.addEventListener('load', () => {
+      carga.hidden = true;
+      error.hidden = true;
+      sinAR.classList.toggle('visible', !mv.canActivateAR && matchMedia('(hover: none)').matches);
+    });
+    mv.addEventListener('ar-status', (evento) => {
+      errorAR.classList.toggle('visible', evento.detail.status === 'failed');
+    });
+    botones.forEach((b) => { b.disabled = true; });
+    try {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      if (!gl) {
+        document.getElementById('mensaje-modelo').textContent =
+          'La maqueta necesita WebGL 2. Podés reintentar o ver las imágenes sin 3D.';
+        throw new Error('WebGL 2 no está disponible');
+      }
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      await import('./vendor/model-viewer.min.js');
+      const MV = customElements.get('model-viewer');
+      MV.dracoDecoderLocation = new URL('./vendor/draco/', location.href).href;
+      for (const h of mv.querySelectorAll('[data-metros]')) {
+        const [x, y, z] = h.dataset.metros.split(' ').map(Number);
+        mv.updateHotspot({ name: h.slot, position: `${(x - cx) / ESCALA}m ${y / ESCALA}m ${(z - cz) / ESCALA}m`, normal: '0m 1m 0m' });
+      }
+      visorListo = true;
+      botones.forEach((b) => {
+        b.disabled = false;
+        b.addEventListener('click', () => {
+          if (b.dataset.estado !== mv.dataset.estado) elegir(b.dataset.estado);
+        });
+      });
+      elegir(new URLSearchParams(location.search).get('estado') === 'actual' ? 'actual' : 'propuesta');
+    } catch {
+      mv.hidden = true;
+      mostrarError();
+    }
   </script>
 </body>
 </html>

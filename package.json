@@ -8,6 +8,9 @@
     "dev:campana": "vite --mode campana",
     "build": "tsc -b && vite build",
     "build:campana": "tsc -b && vite build --mode campana",
+    "check:campana": "node scripts/verificar-campana.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:ui": "node --test tests/*.ui.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "preview:campana": "vite preview --mode campana",
@@ -24,6 +27,9 @@
     "react-dom": "^19.3.1",
     "three": "^0.187.0",
     "zustand": "^5.1.0"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.1"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",

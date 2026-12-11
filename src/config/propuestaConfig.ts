@@ -85,7 +85,7 @@ export interface LineaColectivo {
   /** Empresa / nombre comercial (ej. 'Santa Ana'). */
   empresa: string;
   destino: string;
-  /** Minutos iniciales hasta el arribo (la pantalla los descuenta en vivo). `null` = sin cuenta regresiva. */
+  /** Minutos iniciales del arribo simulado. `null` = sin cuenta regresiva. */
   minutos: number | null;
   /** Texto adicional que se muestra junto al tiempo (ej. 'Unidad accesible'). */
   nota?: string;
@@ -286,7 +286,7 @@ export const propuestaConfig = {
   ] satisfies Waypoint[] as Waypoint[],
 
   // ───────────────────── 7. PANTALLA DE ARRIBOS ─────────────────────
-  // Líneas urbanas que pasan por el nodo. Los minutos se descuentan en vivo.
+  // Líneas y tiempos de ejemplo para la simulación de la pantalla.
   lineasColectivo: [
     { linea: '9', empresa: 'Santa Ana', destino: 'Alto Comedero / Escuelas Técnicas', minutos: 2, nota: 'Unidad accesible', frecuenciaEscolar: true, color: '#E5484D' },
     { linea: '4', empresa: 'Xibi Xibi', destino: 'Centro / B° Los Perales', minutos: 4, frecuenciaEscolar: true, color: '#0A6CC2' },
