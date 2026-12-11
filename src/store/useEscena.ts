@@ -30,6 +30,7 @@ interface EstadoEscena {
   vehiculos: boolean;
   /** Modo Render: oculta toda la interfaz y etiquetas para capturas limpias. */
   modoRender: boolean;
+  calidadReducida: boolean;
   /** Contador de pedidos de captura PNG. */
   capturaN: number;
   /** Simulador de visor en la computadora: primera persona con marco óptico y panel espacial. */
@@ -52,6 +53,7 @@ interface EstadoEscena {
   setEnXR: (v: boolean, ar?: boolean) => void;
   setVehiculos: (v: boolean) => void;
   setModoRender: (v: boolean) => void;
+  setCalidadReducida: (v: boolean) => void;
   pedirCaptura: () => void;
 }
 
@@ -69,6 +71,7 @@ export const useEscena = create<EstadoEscena>((set, get) => ({
   enAR: false,
   vehiculos: true,
   modoRender: false,
+  calidadReducida: false,
   capturaN: 0,
   simVR: false,
   simAR: false,
@@ -99,6 +102,7 @@ export const useEscena = create<EstadoEscena>((set, get) => ({
   setEnXR: (enXR, ar = false) => set({ enXR, enAR: enXR && ar }),
   setVehiculos: (vehiculos) => set({ vehiculos }),
   setModoRender: (modoRender) => set(modoRender ? { modoRender, vistaTecnica: false, hotspot: null } : { modoRender }),
+  setCalidadReducida: (calidadReducida) => set({ calidadReducida }),
   pedirCaptura: () => set({ capturaN: get().capturaN + 1 }),
 }));
 

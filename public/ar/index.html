@@ -59,7 +59,7 @@
 </head>
 <body>
   <header>
-    <div class="firma">Propuesta Adriano Morone</div>
+    <div class="firma">Propuesta de Sol Brenda Salas</div>
     <h1>Av. Fascio <b>en tu mesa</b></h1>
     <p>Senador Pérez – Balcarce · Nodo Ascensor Urbano 2</p>
   </header>
@@ -74,11 +74,11 @@
       shadow-intensity="1" shadow-softness="0.8" exposure="1.05" tone-mapping="neutral"
       environment-image="neutral">
       <!-- Etiquetas: se ven en la vista 3D y en la AR de Chrome (WebXR). Posición en metros reales, ver script abajo. -->
-      <button class="hotspot prop" slot="hotspot-parada" data-metros="0 4.2 -9" data-position="0.1250m 0.0210m -0.0250m" data-normal="0m 1m 0m">Parada Educativa nueva</button>
-      <button class="hotspot" slot="hotspot-ascensor" data-metros="-15 13 -19" data-position="0.0500m 0.0650m -0.0750m" data-normal="0m 1m 0m">Ascensor Urbano 2</button>
-      <button class="hotspot prop" slot="hotspot-apoyo" data-metros="-80 4.2 -9" data-position="-0.2750m 0.0210m -0.0250m" data-normal="0m 1m 0m">Parada de apoyo</button>
-      <button class="hotspot calle" slot="hotspot-lamadrid" data-metros="-18 0.4 19" data-position="0.0350m 0.0020m 0.1150m" data-normal="0m 1m 0m">Gral. Lamadrid</button>
-      <button class="hotspot calle" slot="hotspot-fascio" data-metros="30 0.4 1.5" data-position="0.2750m 0.0020m 0.0275m" data-normal="0m 1m 0m">Av. Fascio →  sentido Oeste</button>
+      <button class="hotspot prop" slot="hotspot-parada" data-normal="0m 1m 0m">Parada Educativa nueva</button>
+      <button class="hotspot" slot="hotspot-ascensor" data-normal="0m 1m 0m">Ascensor Urbano 2</button>
+      <button class="hotspot prop" slot="hotspot-apoyo" data-normal="0m 1m 0m">Parada de apoyo</button>
+      <button class="hotspot calle" slot="hotspot-lamadrid" data-normal="0m 1m 0m">Gral. Lamadrid</button>
+      <button class="hotspot calle" slot="hotspot-fascio" data-normal="0m 1m 0m">Av. Fascio →  sentido Oeste</button>
 
       <button slot="ar-button" class="boton-ar" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
@@ -119,10 +119,6 @@
   </section>
 
   <script type="module">
-    // Debe coincidir con src/ar/arConfig.ts (recorte y escala con que se exportó el GLB).
-    const RECORTE = { x: [-95, 45], z: [-34, 26] }, ESCALA = 200;
-    const cx = (RECORTE.x[0] + RECORTE.x[1]) / 2, cz = (RECORTE.z[0] + RECORTE.z[1]) / 2;
-
     const mv = document.getElementById('maqueta');
     const carga = document.getElementById('cargando-modelo');
     const error = document.getElementById('error-modelo');
@@ -175,13 +171,18 @@
         throw new Error('WebGL 2 no está disponible');
       }
       gl.getExtension('WEBGL_lose_context')?.loseContext();
+      const manifiesto = await fetch('./manifiesto.json');
+      if (!manifiesto.ok) throw new Error('No se pudo cargar el manifiesto AR');
+      const { version, escala, recorte, etiquetas } = await manifiesto.json();
+      if (version !== 1) throw new Error('Versión del manifiesto AR no compatible');
+      const cx = (recorte.x[0] + recorte.x[1]) / 2, cz = (recorte.z[0] + recorte.z[1]) / 2;
+      for (const h of mv.querySelectorAll('.hotspot')) {
+        const [x, y, z] = etiquetas[h.slot];
+        h.dataset.position = `${(x - cx) / escala}m ${y / escala}m ${(z - cz) / escala}m`;
+      }
       await import('./vendor/model-viewer.min.js');
       const MV = customElements.get('model-viewer');
       MV.dracoDecoderLocation = new URL('./vendor/draco/', location.href).href;
-      for (const h of mv.querySelectorAll('[data-metros]')) {
-        const [x, y, z] = h.dataset.metros.split(' ').map(Number);
-        mv.updateHotspot({ name: h.slot, position: `${(x - cx) / ESCALA}m ${y / ESCALA}m ${(z - cz) / ESCALA}m`, normal: '0m 1m 0m' });
-      }
       visorListo = true;
       botones.forEach((b) => {
         b.disabled = false;

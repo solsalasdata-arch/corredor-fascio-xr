@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -96,7 +96,7 @@ const interp = (a: Vertice, b: Vertice, t: number): Vertice => ({ p: a.p.clone()
  * Corta la geometría (no indexada, en coordenadas de mundo) contra el rectángulo de la maqueta en planta:
  * los tramos largos de calle y vereda quedan exactamente en el borde, como una maqueta física cortada.
  */
-function recortar(g: THREE.BufferGeometry, r: { x: [number, number]; z: [number, number] }): THREE.BufferGeometry | null {
+function recortar(g: THREE.BufferGeometry, r: typeof arConfig.recorte): THREE.BufferGeometry | null {
   const P = g.attributes.position as THREE.BufferAttribute, N = g.attributes.normal as THREE.BufferAttribute, U = g.attributes.uv as THREE.BufferAttribute;
   g.computeBoundingBox();
   const b = g.boundingBox!;
@@ -129,7 +129,7 @@ function recortar(g: THREE.BufferGeometry, r: { x: [number, number]; z: [number,
   return o;
 }
 
-function recolectar(raiz: THREE.Object3D, recorte: { x: [number, number]; z: [number, number] }): Pieza[] {
+function recolectar(raiz: THREE.Object3D, recorte: typeof arConfig.recorte): Pieza[] {
   raiz.updateMatrixWorld(true);
   const piezas: Pieza[] = [];
   const cacheMat = new Map<string, THREE.Material>();
@@ -232,17 +232,15 @@ function achicarTexturas(g: THREE.Object3D, max: number) {
 }
 
 function Exportador({ estado }: { estado: Estado }) {
-  const { scene, clock, invalidate } = useThree();
-  const hecho = useRef(false);
+  const { scene, advance } = useThree();
   useEffect(() => {
-    if (hecho.current) return;
-    hecho.current = true;
-    // Deja que carguen fuentes/texturas y que el colectivo principal quede detenido en la parada.
-    const t = setTimeout(async () => {
+    let cancelado = false;
+    async function exportar() {
       try {
-        clock.elapsedTime = arConfig.instanteColectivo;
-        invalidate();
-        await new Promise((r) => setTimeout(r, 400));
+        await document.fonts.ready;
+        if (cancelado) return;
+        advance(0, false);
+        advance(arConfig.instanteColectivo, false);
         const piezas = recolectar(scene, arConfig.recorte);
         const maqueta = hornear(piezas);
         achicarTexturas(maqueta, arConfig.texturaMaxPx);
@@ -261,17 +259,19 @@ function Exportador({ estado }: { estado: Estado }) {
         for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000));
         const caja = new THREE.Box3().setFromObject(raiz);
         const tam = caja.getSize(new THREE.Vector3());
+        if (cancelado) return;
         window.__maquetaAR = {
           listo: true,
           base64: btoa(s),
           resumen: `${estado}: ${piezas.length} piezas → ${maqueta.children.length} mallas · ${(glb.byteLength / 1e6).toFixed(2)} MB · ${tam.x.toFixed(2)} × ${tam.y.toFixed(2)} × ${tam.z.toFixed(2)} m`,
         };
       } catch (e) {
-        window.__maquetaAR = { listo: true, error: String((e as Error)?.stack ?? e) };
+        if (!cancelado) window.__maquetaAR = { listo: true, error: String((e as Error)?.stack ?? e) };
       }
-    }, arConfig.esperaCargaMs);
-    return () => clearTimeout(t);
-  }, [scene, clock, invalidate, estado]);
+    }
+    void exportar();
+    return () => { cancelado = true; };
+  }, [scene, advance, estado]);
   return null;
 }
 
@@ -282,7 +282,7 @@ export default function ExportarAR() {
   aplicarHorario('dia');
   return (
     <div style={{ position: 'fixed', inset: 0 }}>
-      <Canvas camera={{ position: [-18, 60, 80], fov: 50, far: 2000 }} gl={{ preserveDrawingBuffer: true }}>
+      <Canvas frameloop="never" camera={{ position: [-18, 60, 80], fov: 50, far: 2000 }} gl={{ preserveDrawingBuffer: true }}>
         <ambientLight intensity={1.5} />
         <directionalLight position={[-30, 60, -40]} intensity={2} />
         <Suspense fallback={null}>

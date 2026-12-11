@@ -14,14 +14,16 @@ Stack: Vite + React + TypeScript + Three.js (`@react-three/fiber`, `drei`, `post
 ```bash
 # Node.js 24.22.3 (la misma versión que usa CI)
 npm ci
-npm run dev       # desarrollo  → http://localhost:5173
+npm run dev       # desarrollo  → http://127.0.0.1:5173
 npm run build     # compila a dist/
-npm run preview   # sirve dist/ → http://localhost:4173
+npm run preview   # sirve dist/ → http://127.0.0.1:4173
 ```
 
 `dist/` es estático (base relativa `./`): se puede subir tal cual a cualquier hosting
 (Vercel, Netlify, GitHub Pages, un servidor propio). **WebXR exige HTTPS** para entrar en VR
 desde el Meta Quest (abrir el link en el navegador del casco → "Entrar en VR").
+
+Dev y preview escuchan solo en la propia máquina por defecto. Para una prueba en una LAN de confianza, pasá explícitamente `--host DIRECCION_IP_LOCAL` (por ejemplo, `npm run dev:campana -- --host 192.168.1.20`) y abrí esa IP desde el otro equipo. Vite admite direcciones IP; para un nombre de host propio y de confianza, usá `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS`. El HTTP de una IP de la LAN no habilita WebXR en el otro equipo: usá un origen HTTPS de confianza para validar VR/AR.
 
 ## AR en el celular (maqueta sobre la mesa, QR en la parada)
 
@@ -31,17 +33,19 @@ sobre una mesa, un banco o la vereda con la cámara del celular. Botones **Hoy /
 
 - **Android** (Chrome con ARCore): AR WebXR con etiquetas. **iPhone** (Safari): AR Quick Look. Sin instalar apps.
   Scene Viewer queda fuera a propósito: los GLB usan Draco y Scene Viewer no lo garantiza.
-- Usa [`<model-viewer>`](https://modelviewer.dev) 4.4 y el decodificador Draco servidos desde `public/ar/vendor/` (sin CDN).
+- Usa [`<model-viewer>`](https://modelviewer.dev) 4.4 y el decodificador Draco servidos desde `public/ar/vendor/` (sin CDN). Consultá el [inventario de versiones y licencias](public/ar/vendor/README.md).
 - Modelos: `public/ar/maqueta-propuesta.glb` y `maqueta-actual.glb` (~1–1,5 MB c/u, Draco). Se generan desde la misma escena:
 
 ```bash
 npx playwright install chromium
-npm run exportar-ar   # Vite + Chromium sin interfaz → hornea la escena en GLB (recorte y escala en src/ar/arConfig.ts)
+npm run exportar-ar   # Vite + Chromium sin interfaz → hornea y valida los dos GLB antes de reemplazarlos
+npm run exportar-ar -- --verificar  # hace la misma exportación sin sobrescribir los GLB versionados
 npm run qr-ar         # QR + cartel A5 para la demo comercial: public/ar/qr-ar-comercial.svg y public/ar/cartel-parada-comercial.svg
 CAMPANA_URL=https://ejemplo.org/fascio/ npm run qr-ar -- --campana # material imprimible para campaña
 ```
 
 Volver a correr `exportar-ar` después de cambiar la escena, para que la maqueta del celular quede al día.
+El recorte, la escala y las coordenadas de las etiquetas se comparten mediante `src/ar/manifiesto.json`, que se publica en `ar/manifiesto.json`.
 Los carteles de texto 3D (nombres de calles, pantalla de arribos) no viajan al GLB: en la página se reemplazan por etiquetas.
 
 ## Dos ediciones: comercial y pública de campaña
@@ -79,6 +83,40 @@ npm run build:campana && npm run check:campana
 ```
 
 El chequeo de campaña, lint, las pruebas y ambos builds también corren en GitHub Actions.
+
+## Pruebas y compatibilidad
+
+Con Node.js 24.22.3 y las dependencias instaladas por `npm ci`:
+
+```bash
+npx playwright install chromium   # en Linux sin dependencias del navegador: --with-deps chromium
+npm run lint
+npm test
+npm run build && npm run build:campana && npm run check:campana
+npm run test:ui                     # requiere dist/ y dist-campana/ recién compilados
+npm audit
+```
+
+| Superficie | Requisitos y comprobación |
+|---|---|
+| Comparación estática | Navegador moderno; no usa WebGL. Probá las dos vistas también con WebGL desactivado. |
+| Visor en PC o móvil | WebGL 2; si el equipo se queda corto, probá Calidad reducida o la comparación estática. |
+| VR inmersiva | Navegador del casco con WebXR y sitio HTTPS. En Meta Quest, probá iniciar sesión, caminar y alternar Hoy/Propuesta con los mandos. |
+| AR en Android | Chrome, dispositivo compatible con ARCore/WebXR, HTTPS y permiso de cámara. Probá colocar la maqueta con etiquetas. |
+| AR en iOS | Safari en un iPhone/iPad compatible con Quick Look. Probá la colocación de Hoy y Propuesta; las etiquetas WebXR no aparecen en Quick Look. |
+
+La suite usa Chromium y simula el rechazo de WebXR o la ausencia de WebGL. No certifica compatibilidad ni rendimiento en dispositivos físicos.
+
+## Fuentes y licencias de recursos
+
+| Recurso | Fuente |
+|---|---|
+| Tipografía `public/fonts/` | [Inter](https://rsms.me/inter/), [SIL Open Font License 1.1](https://github.com/rsms/inter/blob/master/LICENSE.txt). |
+| Tipografía web de la landing | Instrument Serif, Outfit, JetBrains Mono y Plus Jakarta Sans desde [Google Fonts](https://fonts.google.com/), SIL Open Font License 1.1. |
+| Cielos `public/hdri/` | [Poly Haven](https://polyhaven.com/), [CC0](https://polyhaven.com/license). |
+| Renders, vistas comparativas, QR y maquetas GLB | Generados para este proyecto a partir de la escena o de los scripts del repositorio. |
+| Fotos comerciales `public/headsets/` | Wikimedia Commons: Quest 2, M. Prandstätter (CC BY 2.0); Quest 3S, WiiBoi (CC BY 4.0); PICO 4 Ultra, Kachi-lan, y Quest 3, Kyu3a (ambas CC BY-SA 4.0). Vive XR Elite: imagen oficial de HTC; verificá sus permisos antes de redistribuirla. La edición pública no incluye estas fotos. |
+| Visor AR y decodificadores | [Inventario de dependencias AR](public/ar/vendor/README.md). |
 
 ## Dónde se edita cada cosa
 
@@ -120,9 +158,12 @@ public/fonts        Inter (OFL)
 - **Modo Stand**: cámara automática que alterna Antes/Después sola.
 - **Maqueta**: órbita, zoom y desplazamiento. **Vista técnica BIM**: wireframe por fase y cotas.
 - **Vistas rápidas**: teclas `1`–`4`.
+- **Calidad reducida** (en Más opciones): baja la resolución de dibujo a 1× y desactiva sombras, oclusión ambiental y multisampling de postproceso. Conserva la geometría y la paleta. No cambia VR/AR ni el modo Render.
 - **Modo Render (Ocultar UI)**: botón superior o tecla `H`. Deja solo la escena 3D, con selector Día despejado / Hora dorada y botón **Capturar Render PNG** (descarga en 3840 px de ancho, sin interfaz; ancho editable en `escena.anchoCapturaPx`).
 - **VR (Meta Quest)**: joystick izquierdo camina, derecho gira; gatillo para tocar botones y hotspots.
   En VR el "Recorrido automático" salta entre waypoints y alterna Antes/Después.
+
+Los dos builds muestran y comprueban presupuestos: 100 KiB de JS gzip para la landing, 600 KiB de JS gzip adicional para el visor, 600 KiB para la página y motor AR (texto y JS gzip, WASM sin compresión) y 1800 KiB por GLB. Son límites de transferencia, no una medición de FPS; para comparar fluidez, medí la misma escena y horario con ambos ajustes en un teléfono Android y en un visor físico.
 
 > Traza de 2 cuadras (Senador Pérez – Lamadrid en T – Balcarce) definida en `src/config/trazado.ts` (`CALLES`).
 > Borde norte abierto sobre la barranca del Parque Xibi Xibi; el Ascensor Urbano 2 se modeló a partir de Street View

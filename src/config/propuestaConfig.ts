@@ -103,7 +103,7 @@ export const propuestaConfig = {
    * Cambiar acá para adaptar la presentación (campaña, organismo, etc.).
    */
   encabezado: {
-    titulo: 'Adriano Morone',
+    titulo: 'Sol Brenda Salas',
     subtitulo: 'Transporte Educativo y Remodelación Urbana',
     detalle: 'Av. Fascio entre Senador Pérez y Balcarce · Nodo Intermodal Ascensor Urbano 2 (Gral. Lamadrid) · San Salvador de Jujuy',
   },
@@ -114,14 +114,13 @@ export const propuestaConfig = {
   hud: {
     titulo: 'Corredor Av. Fascio',
     lugar: 'Nodo Ascensor Urbano 2',
-    firma: 'Propuesta Adriano Morone',
-    autora: 'Lic. Sol Brenda Salas',
+    firma: 'Propuesta de Sol Brenda Salas',
     metricas: [
       { valor: '18.0 m', texto: 'dársena exclusiva' },
       { valor: '10 m', texto: 'al Ascensor Urbano' },
     ],
   },
-  candidato: 'Adriano Morone',
+  nombreProponente: 'Sol Brenda Salas',
   eslogan: 'Transporte Educativo y Remodelación Urbana',
   autor: 'Lic. Sol Brenda Salas',
   tituloProyecto: 'Esqueleto Paramétrico de Remodelación Urbana',
@@ -131,7 +130,7 @@ export const propuestaConfig = {
   /** Cartel de la torre del ascensor (referencia de conectividad multimodal). */
   nombreAscensor: 'ASCENSOR URBANO',
   etiquetaEstadoActual: 'ESTADO ACTUAL',
-  etiquetaPropuesta: 'PROPUESTA REMODELADA (ADRIANO MORONE)',
+  etiquetaPropuesta: 'PROPUESTA REMODELADA (SOL BRENDA SALAS)',
   etiquetaComparador: 'COMPARAR',
   /** Texto que aparece en el refugio y en la pantalla. */
   nombreParada: 'Nodo de Transporte Educativo · Fascio y Lamadrid',
@@ -139,7 +138,7 @@ export const propuestaConfig = {
   // ─────────────────────── 2. PALETA DE CAMPAÑA ───────────────────────
   // Valores de ejemplo: reemplazar por los colores oficiales de la campaña.
   paletaCampana: {
-    // Paleta de campaña "ADRIANO · Una nueva ciudad" (afiche).
+    // Paleta de la propuesta.
     primario: '#008FD5', // azul principal: HUD, botones activos, señalética
     secundario: '#D62828', // rojo acento: etiquetas de propuesta e indicadores clave
     acento: '#0B2545', // azul marino profundo: fondos del HUD y de paneles 3D

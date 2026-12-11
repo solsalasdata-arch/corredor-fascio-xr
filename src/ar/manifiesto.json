@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "escala": 200,
+  "recorte": { "x": [-95, 45], "z": [-34, 26] },
+  "etiquetas": {
+    "hotspot-parada": [0, 4.2, -9],
+    "hotspot-ascensor": [-15, 13, -19],
+    "hotspot-apoyo": [-80, 4.2, -9],
+    "hotspot-lamadrid": [-18, 0.4, 19],
+    "hotspot-fascio": [30, 0.4, 1.5]
+  }
+}

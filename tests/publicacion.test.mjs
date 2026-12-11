@@ -33,6 +33,7 @@ test('generar el QR de campaña no sobrescribe los archivos comerciales', async 
   try {
     await generarQR('https://comercial.example/ar/', carpeta, 'comercial');
     const comercial = await readFile(join(carpeta, 'qr-ar-comercial.svg'), 'utf8');
+    assert.match(await readFile(join(carpeta, 'cartel-parada-comercial.svg'), 'utf8'), /PROPUESTA DE SOL BRENDA SALAS/);
     await generarQR('https://campana.example/ar/', carpeta, 'campana');
     assert.deepEqual((await readdir(carpeta)).sort(), [
       'cartel-parada-campana.svg', 'cartel-parada-comercial.svg', 'qr-ar-campana.svg', 'qr-ar-comercial.svg',
@@ -51,9 +52,14 @@ test('dev:campana muestra solo el QR de campaña cuando existe', async () => {
     await mkdir(publicAR, { recursive: true });
     await copyFile(new URL('../public/ar/index.html', import.meta.url), join(publicAR, 'index.html'));
     await generarQR('https://comercial.example/ar/', publicAR, 'comercial');
-    server = await createServer({ root, configFile, mode: 'campana', logLevel: 'silent', server: { host: '127.0.0.1', port: 0 } });
+    server = await createServer({ root, configFile, mode: 'campana', logLevel: 'silent', server: { port: 0 } });
     await server.listen();
+    assert.equal(server.httpServer.address().address, '127.0.0.1');
     const base = `http://127.0.0.1:${server.httpServer.address().port}`;
+    const manifiesto = await readFile(new URL('../src/ar/manifiesto.json', import.meta.url), 'utf8');
+    const respuestaAR = await fetch(base + '/ar/manifiesto.json');
+    assert.equal(respuestaAR.status, 200);
+    assert.equal(await respuestaAR.text(), manifiesto);
     const cargar = async (ruta) => {
       const respuesta = await fetch(base + ruta);
       assert.equal(respuesta.status, 200);

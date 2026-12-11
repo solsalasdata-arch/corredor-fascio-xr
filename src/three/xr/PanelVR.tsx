@@ -45,7 +45,7 @@ export function PanelVR() {
       <Text font={FUENTE_EXTRA} fontSize={0.026} color="#fff" anchorX="center" position={[0, 0.265, 0.002]}>{propuestaConfig.hud.titulo} · {propuestaConfig.hud.lugar}</Text>
       {/* 1 · Estado */}
       <Boton x={-0.205} y={0.18} w={A} texto="Estado Actual" activo={s.estado === 'actual'} color={P.alerta} onClick={() => s.setEstado('actual')} />
-      <Boton x={0.205} y={0.18} w={A} texto="Propuesta Morone" activo={s.estado === 'propuesta'} onClick={() => s.setEstado('propuesta')} />
+      <Boton x={0.205} y={0.18} w={A} texto="Propuesta de Sol" activo={s.estado === 'propuesta'} onClick={() => s.setEstado('propuesta')} />
       {/* 2 · Realidad mixta / VR */}
       <Boton x={-0.205} y={0.065} w={A} texto={textoModo('AR', 'Modo Realidad Mixta (AR)')} activo={s.enAR} onClick={() => { if (!s.enAR) void solicitarXR('AR'); }} />
       <Boton x={0.205} y={0.065} w={A} texto={textoModo('VR', 'Modo VR Completo')} activo={!s.enAR} onClick={() => { if (s.enAR) void solicitarXR('VR'); }} />

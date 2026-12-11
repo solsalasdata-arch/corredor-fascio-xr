@@ -5,7 +5,8 @@ import { preview } from 'vite';
 
 let servidor, browser, base;
 before(async () => {
-  servidor = await preview({ mode: 'campana', preview: { host: '127.0.0.1', port: 0 } });
+  servidor = await preview({ mode: 'campana', preview: { port: 0 } });
+  assert.equal(servidor.httpServer.address().address, '127.0.0.1');
   base = 'http://127.0.0.1:' + servidor.httpServer.address().port;
   browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 });
@@ -94,6 +95,8 @@ test('un fallo al cargar el GLB muestra una alternativa y se puede reintentar', 
     await pagina.waitForFunction(() => document.querySelector('model-viewer').loaded);
     await pagina.getByRole('alert').filter({ hasText: 'No pudimos cargar la maqueta' }).waitFor({ state: 'hidden' });
     const visor = pagina.locator('model-viewer');
+    const parada = await visor.evaluate((el) => el.queryHotspot('hotspot-parada')?.position.toString());
+    assert.equal(parada, '0.125m 0.021m -0.025m');
     const urlRecuperada = await visor.evaluate((el) => el.src);
     assert.match(urlRecuperada, /maqueta-actual\.glb\?reintento=1$/);
     await pagina.getByRole('button', { name: 'Propuesta', exact: true }).click();
@@ -119,5 +122,24 @@ test('AR sin WebGL muestra la alternativa sin iniciar la descarga del modelo', {
     assert.equal(await pagina.getByRole('button', { name: 'Ver en mi mesa', exact: true }).isVisible(), false);
     await pagina.getByRole('button', { name: 'Reintentar maqueta' }).waitFor();
     await pagina.getByRole('link', { name: 'Ver antes y después', exact: true }).waitFor();
+  } finally { await pagina.close(); }
+});
+
+test('la calidad reducida limita la resolución sin recargar el visor', { timeout: 30000 }, async () => {
+  const pagina = await browser.newPage({ viewport: { width: 960, height: 600 }, deviceScaleFactor: 2 });
+  try {
+    await pagina.goto(base + '/?view=3d');
+    await pagina.getByRole('button', { name: 'Más opciones' }).press('Enter');
+    const calidad = pagina.getByRole('button', { name: 'Calidad reducida' });
+    const dprEsUno = (uno) => {
+      const canvas = document.querySelector('canvas');
+      return (canvas.width === canvas.clientWidth) === uno;
+    };
+    await pagina.waitForFunction(dprEsUno, false);
+    await calidad.press('Space');
+    await pagina.waitForFunction(dprEsUno, true);
+    assert.equal(await calidad.getAttribute('aria-pressed'), 'true');
+    await calidad.press('Space');
+    await pagina.waitForFunction(dprEsUno, false);
   } finally { await pagina.close(); }
 });

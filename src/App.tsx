@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useState, type ComponentType } from 'react';
-import { CargandoVisor, ErrorCargaVisor, LimiteVisor, VistaSin3D } from './components/EstadoVisor';
+import { CargandoVisor, LimiteVisor, VistaSin3D } from './components/EstadoVisor';
+import { ErrorCargaVisor } from './components/ErrorCargaVisor';
 
 // El visor 3D (Canvas, Three.js, WebXR) se descarga y se monta solo al entrar a `viewer`.
 const Visor = lazy(() => import('./Visor').catch((error: unknown) => {

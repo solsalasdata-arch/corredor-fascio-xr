@@ -1,9 +1,12 @@
 import react from '@vitejs/plugin-react';
-import { access, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, copyFile, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { defineConfig, type Plugin } from 'vite';
 import { generarQR } from './scripts/generar-qr.mjs';
 import { archivosQR, urlEdicion } from './scripts/publicacion.mjs';
+
+const manifiestoAR = resolve(import.meta.dirname, 'src/ar/manifiesto.json');
 
 /**
  * El store de @react-three/xr importa de forma diferida su emulador de visor (iwer + salas sintéticas, ~6 MB).
@@ -61,9 +64,9 @@ function edicionCampana(): Plugin {
         .replace('/src/main.tsx', '/src/main-campana.tsx')
         .replace(
           /<meta name="description" content="[^"]*" \/>/,
-          '<meta name="description" content="Una nueva Avenida Fascio: Nodo de Transporte Educativo junto al Ascensor Urbano 2, San Salvador de Jujuy. Propuesta Adriano Morone." />',
+          '<meta name="description" content="Una nueva Avenida Fascio: Nodo de Transporte Educativo junto al Ascensor Urbano 2, San Salvador de Jujuy. Propuesta de Sol Brenda Salas." />',
         )
-        .replace(/<title>[^<]*<\/title>/, '<title>Una nueva Av. Fascio · Adriano Morone</title>'),
+        .replace(/<title>[^<]*<\/title>/, '<title>Una nueva Av. Fascio · Sol Brenda Salas</title>'),
     },
   };
 }
@@ -73,13 +76,61 @@ function htmlARCampana(html: string, tieneQR: boolean) {
     tieneQR ? ` src="./${archivosQR('campana').qr}"` : '');
 }
 
+function respetarPresupuesto(recurso: string, bytes: number, maxKiB: number) {
+  const kib = bytes / 1024;
+  if (kib > maxKiB) throw new Error(`${recurso}: ${kib.toFixed(1)} KiB supera el presupuesto de ${maxKiB} KiB`);
+  console.log(`✓ Presupuesto ${recurso}: ${kib.toFixed(1)} / ${maxKiB} KiB`);
+}
+
+function presupuestos(): Plugin {
+  return {
+    name: 'presupuestos-de-publicacion',
+    apply: 'build',
+    async writeBundle({ dir }, bundle) {
+      if (!dir) return;
+      const landing = Object.values(bundle).find((chunk) => chunk.type === 'chunk' && chunk.isEntry);
+      const visor = Object.values(bundle).find((chunk) => chunk.type === 'chunk' && chunk.facadeModuleId?.endsWith('/src/Visor.tsx'));
+      if (!landing || !visor) throw new Error('No se encontraron la landing y el visor para medir el build');
+      const medidos = new Set<string>();
+      function medirJS(nombre: string): number {
+        const chunk = bundle[nombre];
+        if (medidos.has(nombre) || chunk?.type !== 'chunk') return 0;
+        medidos.add(nombre);
+        return gzipSync(chunk.code).byteLength + chunk.imports.reduce((total, dependencia) => total + medirJS(dependencia), 0);
+      }
+      respetarPresupuesto('JS de la landing (gzip)', medirJS(landing.fileName), 100);
+      respetarPresupuesto('JS adicional del visor (gzip)', medirJS(visor.fileName), 600);
+      const ar = resolve(dir, 'ar');
+      const archivos = ['index.html', 'vendor/model-viewer.min.js', 'vendor/draco/draco_decoder.js', 'vendor/draco/draco_wasm_wrapper.js', 'vendor/draco/draco_decoder.wasm'];
+      const [manifiesto, html, visorAR, decoder, wrapper, wasm] = await Promise.all([readFile(manifiestoAR), ...archivos.map((nombre) => readFile(resolve(ar, nombre)))]);
+      const comprimido = (archivo: Buffer) => gzipSync(archivo).byteLength;
+      respetarPresupuesto('página y motor AR (gzip + WASM)', comprimido(html) + comprimido(manifiesto) + comprimido(visorAR) +
+        Math.max(comprimido(decoder), comprimido(wrapper) + wasm.byteLength), 600);
+      for (const estado of ['actual', 'propuesta']) {
+        respetarPresupuesto(`GLB AR ${estado}`, (await readFile(resolve(ar, `maqueta-${estado}.glb`))).byteLength, 1800);
+      }
+    },
+  };
+}
+
 function recursosPublicados(campana: boolean): Plugin {
   return {
     name: 'recursos-publicados',
-    apply: 'build',
+    configureServer({ middlewares }) {
+      middlewares.use(async (req, res, next) => {
+        if ((req.method !== 'GET' && req.method !== 'HEAD') || req.url?.split('?')[0] !== '/ar/manifiesto.json') return next();
+        try {
+          const manifiesto = await readFile(manifiestoAR);
+          res.setHeader('Content-Type', 'application/json');
+          res.setHeader('Cache-Control', 'no-cache');
+          res.end(manifiesto);
+        } catch (error) { next(error); }
+      });
+    },
     async writeBundle({ dir }) {
       if (!dir) return;
       const ar = resolve(dir, 'ar');
+      await copyFile(manifiestoAR, resolve(ar, 'manifiesto.json'));
       const edicion = campana ? 'campana' : 'comercial';
       const url = urlEdicion(edicion);
       if (campana) await rm(resolve(dir, 'headsets'), { recursive: true, force: true });
@@ -101,9 +152,9 @@ export default defineConfig(({ mode }) => {
   const campana = mode === 'campana';
   return {
     base: './',
-    plugins: [sinEmuladorXR(), react(), recursosPublicados(campana), ...(campana ? [edicionCampana()] : [])],
-    server: { host: true, allowedHosts: true },
-    preview: { host: true, allowedHosts: true },
+    plugins: [sinEmuladorXR(), react(), recursosPublicados(campana), presupuestos(), ...(campana ? [edicionCampana()] : [])],
+    server: { host: '127.0.0.1' },
+    preview: { host: '127.0.0.1' },
     build: { chunkSizeWarningLimit: 2500, outDir: campana ? 'dist-campana' : 'dist' },
   };
 });
