@@ -84,6 +84,39 @@ npm run build:campana && npm run check:campana
 
 El chequeo de campaña, lint, las pruebas y ambos builds también corren en GitHub Actions.
 
+## Pruebas y compatibilidad
+
+Con Node.js 24.22.3 y las dependencias instaladas por `npm ci`:
+
+```bash
+npx playwright install chromium   # en Linux sin dependencias del navegador: --with-deps chromium
+npm run lint
+npm test
+npm run build && npm run build:campana && npm run check:campana
+npm run test:ui                     # requiere dist/ y dist-campana/ recién compilados
+npm audit
+```
+
+| Superficie | Requisitos y comprobación |
+|---|---|
+| Comparación estática | Navegador moderno; no usa WebGL. Probá las dos vistas también con WebGL desactivado. |
+| Visor en PC o móvil | WebGL 2; si el equipo se queda corto, probá Calidad reducida o la comparación estática. |
+| VR inmersiva | Navegador del casco con WebXR y sitio HTTPS. En Meta Quest, probá iniciar sesión, caminar y alternar Hoy/Propuesta con los mandos. |
+| AR en Android | Chrome, dispositivo compatible con ARCore/WebXR, HTTPS y permiso de cámara. Probá colocar la maqueta con etiquetas. |
+| AR en iOS | Safari en un iPhone/iPad compatible con Quick Look. Probá la colocación de Hoy y Propuesta; las etiquetas WebXR no aparecen en Quick Look. |
+
+La suite usa Chromium y simula el rechazo de WebXR o la ausencia de WebGL. No certifica compatibilidad ni rendimiento en dispositivos físicos.
+
+## Fuentes y licencias de recursos
+
+| Recurso | Fuente |
+|---|---|
+| Tipografía `public/fonts/` | [Inter](https://rsms.me/inter/), [SIL Open Font License 1.1](https://github.com/rsms/inter/blob/master/LICENSE.txt). |
+| Cielos `public/hdri/` | [Poly Haven](https://polyhaven.com/), [CC0](https://polyhaven.com/license). |
+| Renders, vistas comparativas, QR y maquetas GLB | Generados para este proyecto a partir de la escena o de los scripts del repositorio. |
+| Fotos comerciales `public/headsets/` | Las fuentes y licencias individuales no están registradas en el repositorio. Verificá los permisos antes de redistribuirlas; la edición pública no las incluye. |
+| Visor AR y decodificadores | [Inventario de dependencias AR](public/ar/vendor/README.md). |
+
 ## Dónde se edita cada cosa
 
 | Qué querés cambiar | Archivo |

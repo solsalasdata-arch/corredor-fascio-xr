@@ -67,6 +67,7 @@ export function VistaTecnica() {
       ))}
       <Cota p={[PLAZA_ASCENSOR.x0 + 15, 7, PLAZA_ASCENSOR.z0]} texto="Ascensor Urbano 2 · Δ 22 m a calle Storni" color="#ffe08a" />
       <Cota p={[-20, 0.8, 0]} texto={`Calzada ${(2 * H).toFixed(1).replace('.', ',')} m`} color="#cfe3ff" />
+      <Cota p={[-20, 0.35, 0]} texto="Cotas aproximadas · no topográficas" color="#cfe3ff" />
       {muestraActual(estado) && <Cota p={[-12, 2.4, 10.2]} texto={`Vereda actual ${(T.lineaFachada - H).toFixed(2).replace('.', ',')} m`} color="#ff8a3d" />}
       {muestraPropuesta(estado) && (
         <>
