@@ -4,17 +4,22 @@ import { materiales } from '../util/materiales';
 import { Bloque, Caja, Cartel } from '../escena/Elementos';
 import { usePantallaArribos } from './PantallaArribos';
 
-const X0 = -3.6, X1 = 3.6;
-const ZF = 7.65; // frente del techo (lado calle)
-const ZB = 10.95; // muro de vidrio trasero
-const HT = 2.85; // altura del techo
+// Medidas tomadas del modelo de la arquitecta (PARADA 3D.skp), en metros.
+const ZB = 10.95; // plano del bastidor trasero
+const ANCHO = 2.5; // bastidor trasero
+const ALTO = 2.313;
+const TUBO = 0.08;
+const TECHO_ANCHO = 3.2, TECHO_PROF = 1.6, TECHO_SUBE = 0.21, TUBO_TECHO = 0.04;
+const PASO = 3.5; // separación entre módulos en fila
+const PANEL_X: [number, number] = [0.37, 1.17]; // paño opaco (pantalla de arribos)
+const VIDRIO_X: [number, number] = [-1.17, 0.29];
 
-/** Pantalla interior del refugio (solo se monta si el módulo de pantallas está activo). */
+/** Pantalla de arribos sobre el paño opaco (solo se monta si el módulo de pantallas está activo). */
 function PantallaInterior() {
   const mat = usePantallaArribos();
   return (
-    <mesh position={[X1 - 0.17, 1.55, 10.15]} rotation={[0, -Math.PI / 2, 0]} material={mat}>
-      <planeGeometry args={[0.85, 1.49]} />
+    <mesh position={[(PANEL_X[0] + PANEL_X[1]) / 2, 1.47, -0.035]} rotation={[0, Math.PI, 0]} material={mat}>
+      <planeGeometry args={[0.66, 1.157]} />
     </mesh>
   );
 }
@@ -33,47 +38,71 @@ function PuertosUSB({ x, z }: { x: number; z: number }) {
   );
 }
 
-const CZ = (ZF + ZB) / 2 + 0.1; // eje del techo
-const PROF = ZB + 0.2 - ZF; // profundidad del techo
-
-/** Techo plano en voladizo, levemente inclinado hacia la calle, con los paneles fotovoltaicos enrasados entre vigas. */
-function Techo({ paneles }: { paneles: boolean }) {
+/** Techo a un agua que sube hacia la calle: marco de tubo, 5 correas y 6 paños fotovoltaicos (o vidrio). */
+function Techo({ paneles, nombre }: { paneles: boolean; nombre: boolean }) {
   const m = materiales('propuesta');
-  const L = X1 - X0, n = 7, paso = L / n;
+  const t = TUBO_TECHO, L = TECHO_ANCHO, P = TECHO_PROF;
+  const largo = Math.hypot(P, TECHO_SUBE);
+  const correas = [-1.04, -0.52, 0, 0.52, 1.04];
+  const bordes = [-L / 2 + t, ...correas, L / 2 - t];
   return (
-    <group position={[0, T.alturaCordon + HT + 0.12, CZ]} rotation={[0.055, 0, 0]}>
-      {/* marco perimetral */}
-      {[-1, 1].map((k) => (
-        <group key={k}>
-          <Caja p={[0, 0, k * (PROF / 2 - 0.05)]} s={[L, 0.14, 0.1]} m={m.aceroOscuro} />
-          <Caja p={[k * (L / 2 - 0.05), 0, 0]} s={[0.1, 0.14, PROF]} m={m.aceroOscuro} />
-        </group>
-      ))}
-      {/* vigas entre paneles */}
-      {Array.from({ length: n - 1 }, (_, i) => (
-        <Caja key={i} p={[X0 + (i + 1) * paso, 0, 0]} s={[0.06, 0.12, PROF - 0.2]} m={m.aceroOscuro} />
-      ))}
-      <Caja p={[0, 0, 0]} s={[L - 0.2, 0.1, 0.05]} m={m.aceroOscuro} />
-      {/* paños: fotovoltaicos (vidrio-vidrio, se ven también desde abajo) o chapa */}
-      {Array.from({ length: n }, (_, i) => [-1, 1].map((k) => (
-        <mesh key={`${i}${k}`} position={[X0 + (i + 0.5) * paso, 0.02, k * (PROF / 4 - 0.02)]} material={paneles ? m.panelSolar : m.aceroOscuro} castShadow receiveShadow>
-          <boxGeometry args={[paso - 0.07, 0.03, PROF / 2 - 0.16]} />
+    <group position={[0, ALTO + 0.025, 0.1]} rotation={[Math.atan2(TECHO_SUBE, P), 0, 0]}>
+      {[0, -largo].map((z) => <Caja key={z} p={[0, 0, z + (z ? t / 2 : -t / 2)]} s={[L, t, t]} m={m.aceroOscuro} />)}
+      {[-1, 1].map((k) => <Caja key={k} p={[k * (L / 2 - t / 2), 0, -largo / 2]} s={[t, t, largo]} m={m.aceroOscuro} />)}
+      {correas.map((x) => <Caja key={x} p={[x, 0, -largo / 2]} s={[t, t, largo - 2 * t]} m={m.aceroOscuro} />)}
+      {bordes.slice(0, -1).map((x, i) => (
+        <mesh key={i} position={[(x + bordes[i + 1]) / 2, t / 2 + 0.006, -largo / 2]} material={paneles ? m.panelSolar : m.vidrio} castShadow={paneles} receiveShadow>
+          <boxGeometry args={[bordes[i + 1] - x - 0.02, 0.012, largo - 2 * t]} />
         </mesh>
-      )))}
-      {/* canto al frente: nombre de la parada y líneas LED */}
-      <Cartel texto={propuestaConfig.nombreParada.toUpperCase()} ancho={3.4} alto={0.11} position={[0, 0, -PROF / 2 - 0.004]} rotation={[0, Math.PI, 0]} fondo="#15181c" />
-      <Caja p={[0, -0.085, -PROF / 2 + 0.03]} s={[L, 0.03, 0.05]} m={m.ledCeleste} sombra={false} />
-      <Caja p={[0, -0.075, -PROF / 2 + 0.3]} s={[L - 0.4, 0.02, 0.08]} m={m.ledCalido} sombra={false} />
-      <Caja p={[0, -0.075, 0.45]} s={[L - 0.8, 0.02, 0.1]} m={m.ledCalido} sombra={false} />
+      ))}
+      {nombre && <Cartel texto={propuestaConfig.nombreParada.toUpperCase()} ancho={2.6} alto={0.085} position={[0, -0.07, -largo - 0.004]} rotation={[0, Math.PI, 0]} fondo="#15181c" />}
+      <Caja p={[0, -t / 2 - 0.008, -largo + 0.12]} s={[L - 0.3, 0.014, 0.05]} m={m.ledCalido} sombra={false} />
+      <Caja p={[0, -t / 2 - 0.008, -0.55]} s={[L - 0.9, 0.014, 0.05]} m={m.ledCalido} sombra={false} />
+    </group>
+  );
+}
+
+/** Un módulo de parada: bastidor trasero de tubo 80×80, paño opaco, vidrio de seguridad, lateral vidriado y banco de madera. */
+function Modulo({ paneles, pantalla, nombre }: { paneles: boolean; pantalla: boolean; nombre: boolean }) {
+  const m = materiales('propuesta');
+  const xp = ANCHO / 2 - TUBO / 2;
+  const yInf = 0.66, ySup = ALTO - TUBO / 2;
+  const altoFrente = 2.382;
+  return (
+    <group>
+      {/* Bastidor trasero */}
+      {[-xp, xp].map((x) => <Caja key={x} p={[x, ALTO / 2, 0]} s={[TUBO, ALTO, TUBO]} m={m.aceroOscuro} />)}
+      {[yInf, ySup].map((y) => <Caja key={y} p={[0, y, 0]} s={[ANCHO - 2 * TUBO, TUBO, TUBO]} m={m.aceroOscuro} />)}
+      <Caja p={[0.33, (yInf + ySup) / 2, 0]} s={[TUBO, ySup - yInf - TUBO, TUBO]} m={m.aceroOscuro} />
+      <Bloque x={PANEL_X} y={[yInf + 0.04, ySup - 0.04]} z={[-0.03, 0.03]} m={m.aceroOscuro} />
+      <Bloque x={VIDRIO_X} y={[yInf + 0.04, ySup - 0.04]} z={[-0.005, 0.005]} m={m.vidrio} sombra={false} />
+      {pantalla && <PantallaInterior />}
+      {/* Lateral: parante delantero, travesaños y vidrio */}
+      <Caja p={[-xp, altoFrente / 2, -0.66]} s={[TUBO, altoFrente, TUBO]} m={m.aceroOscuro} />
+      {[yInf, ALTO - 0.02].map((y) => <Caja key={y} p={[-xp, y, -0.33]} s={[TUBO, TUBO, 0.58]} m={m.aceroOscuro} />)}
+      <Bloque x={[-xp - 0.003, -xp + 0.003]} y={[yInf + 0.04, ALTO - 0.06]} z={[-0.62, -0.04]} m={m.vidrio} sombra={false} />
+      <Techo paneles={paneles} nombre={nombre} />
+      {/* Banco 1,62 × 0,45 m de madera sobre dos patas, bajo el paño vidriado */}
+      <group position={[-0.36, 0, -0.3]}>
+        {[-0.6, 0.6].map((x) => (
+          <group key={x}>
+            <Caja p={[x, 0.21, 0]} s={[0.05, 0.42, 0.05]} m={m.aceroOscuro} />
+            <Caja p={[x, 0.42, 0.02]} s={[0.05, 0.03, 0.48]} m={m.aceroOscuro} />
+          </group>
+        ))}
+        {[-0.171, -0.057, 0.057, 0.171].map((dz) => (
+          <Caja key={dz} p={[0, 0.46, dz]} s={[1.62, 0.05, 0.108]} m={m.madera} />
+        ))}
+      </group>
     </group>
   );
 }
 
 /**
- * Parada Inteligente Modular: estructura de acero, vidrio laminado, techo con
- * paneles solares, banco ergonómico, carga USB y luminaria LED cálida.
+ * Parada Inteligente Modular: módulos en fila según el modelo de la arquitecta, con
+ * techo fotovoltaico, pantalla de arribos, banco de madera, carga USB y LED cálido.
  */
-export function RefugioInteligente({ paneles, pantalla, soloEnergia = false }: { paneles: boolean; pantalla: boolean; soloEnergia?: boolean }) {
+export function RefugioInteligente({ paneles, pantalla, soloEnergia = false, modulos = 3 }: { paneles: boolean; pantalla: boolean; soloEnergia?: boolean; modulos?: number }) {
   const m = materiales('propuesta');
   const hc = T.alturaCordon;
   if (soloEnergia) {
@@ -92,46 +121,18 @@ export function RefugioInteligente({ paneles, pantalla, soloEnergia = false }: {
       </group>
     );
   }
+  const xs = Array.from({ length: modulos }, (_, i) => (i - (modulos - 1) / 2) * PASO);
+  const medio = TECHO_ANCHO / 2 + xs[xs.length - 1];
   return (
     <group name="refugio-inteligente" position={[T.paradaX, 0, 0]}>
-      {/* Base / plataforma */}
-      <Bloque x={[X0 - 0.1, X1 + 0.1]} y={[hc, hc + 0.03]} z={[ZF + 0.6, ZB + 0.15]} m={m.hormigon} esc={1} sombra={false} />
-      {/* Columnas traseras negras y ménsulas en voladizo */}
-      {[X0 + 0.1, 0, X1 - 0.1].map((x) => (
-        <group key={x}>
-          <Caja p={[x, hc + (HT + 0.02) / 2, ZB + 0.05]} s={[0.16, HT + 0.02, 0.22]} m={m.aceroOscuro} />
-          <Caja p={[x, hc + HT - 0.02, CZ + 0.15]} s={[0.1, 0.16, PROF - 0.5]} m={m.aceroOscuro} rot={[0.055, 0, 0]} />
+      <Bloque x={[-medio, medio]} y={[hc, hc + 0.03]} z={[ZB - 1.6, ZB + 0.15]} m={m.hormigon} esc={1} sombra={false} />
+      {xs.map((x, i) => (
+        <group key={x} position={[x, hc, ZB]}>
+          <Modulo paneles={paneles} pantalla={pantalla} nombre={i === Math.floor(modulos / 2)} />
         </group>
       ))}
-      <Techo paneles={paneles} />
-      {/* Fondo de vidrio laminado en paños, con zócalo y baranda negra */}
-      <Bloque x={[X0 + 0.18, X1 - 0.18]} y={[hc + 0.95, hc + HT - 0.14]} z={[ZB + 0.04, ZB + 0.06]} m={m.vidrio} sombra={false} />
-      <Bloque x={[X0 + 0.18, X1 - 0.18]} y={[hc + 0.86, hc + 0.95]} z={[ZB + 0.01, ZB + 0.09]} m={m.aceroOscuro} />
-      <Bloque x={[X0 + 0.18, X1 - 0.18]} y={[hc + HT - 0.14, hc + HT - 0.08]} z={[ZB + 0.02, ZB + 0.08]} m={m.aceroOscuro} />
-      {[-2.34, -1.17, 1.17, 2.34].map((x) => (
-        <Caja key={x} p={[x, hc + (0.95 + HT - 0.14) / 2, ZB + 0.05]} s={[0.035, HT - 1.09, 0.04]} m={m.aceroOscuro} sombra={false} />
-      ))}
-      {[-1.75, 1.75].map((x) => (
-        <Caja key={'p' + x} p={[x, hc + 0.43, ZB + 0.05]} s={[0.04, 0.86, 0.04]} m={m.aceroOscuro} />
-      ))}
-      {/* Lateral este: panel negro de información */}
-      <Bloque x={[X1 - 0.18, X1 - 0.02]} y={[hc + 0.1, hc + HT - 0.1]} z={[9.25, ZB]} m={m.aceroOscuro} />
-      {pantalla && <PantallaInterior />}
-      {/* Banco de listones de madera sobre dos apoyos; el extremo oeste queda libre para silla de ruedas */}
-      <group position={[0.45, hc, 10.42]}>
-        {[-1.45, 1.45].map((x) => (
-          <group key={x}>
-            <Caja p={[x, 0.2, 0]} s={[0.1, 0.4, 0.1]} m={m.aceroOscuro} />
-            <Caja p={[x, 0.41, 0]} s={[0.08, 0.04, 0.5]} m={m.aceroOscuro} />
-          </group>
-        ))}
-        {[-0.21, -0.105, 0, 0.105, 0.21].map((dz) => (
-          <Caja key={dz} p={[0, 0.46, dz]} s={[4.2, 0.055, 0.09]} m={m.madera} />
-        ))}
-      </group>
-      {paneles && <PuertosUSB x={2.95} z={10.45} />}
-      {/* Pictograma de espacio reservado */}
-      <Cartel texto="ESPACIO RESERVADO" ancho={0.62} alto={0.1} position={[-2.95, hc + 1.2, ZB - 0.02]} rotation={[0, Math.PI, 0]} fondo="#0A6CC2" />
+      {paneles && <PuertosUSB x={xs[xs.length - 1] + ANCHO / 2 + 0.25} z={ZB - 0.25} />}
+      <Cartel texto="ESPACIO RESERVADO" ancho={0.62} alto={0.1} position={[xs[0] - ANCHO / 2 - 0.4, hc + 0.03, ZB - 0.7]} rotation={[-Math.PI / 2, 0, Math.PI]} fondo="#0A6CC2" />
     </group>
   );
 }

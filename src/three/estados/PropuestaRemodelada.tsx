@@ -83,7 +83,7 @@ export function PropuestaRemodelada() {
         {!ar && (mod.refugioInteligenteLED || mod.panelesSolaresYUsb) && (
           <group position={[T.paradaSecundariaX, 0, 0]} rotation={[0, Math.PI, 0]}>
             <Aparecer retardo={0.2}>
-              <RefugioInteligente paneles={mod.panelesSolaresYUsb} pantalla={false} soloEnergia={!mod.refugioInteligenteLED} />
+              <RefugioInteligente paneles={mod.panelesSolaresYUsb} pantalla={false} soloEnergia={!mod.refugioInteligenteLED} modulos={1} />
             </Aparecer>
             {mod.accesibilidadUniversal && <AccesoParada />}
           </group>
