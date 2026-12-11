@@ -27,6 +27,12 @@ test('la comparación pública no necesita WebGL ni cargar el visor', { timeout:
       await pagina.waitForFunction((src) => [...document.images].some((i) => i.src === src && i.naturalWidth > 0),
         await imagen.evaluate((i) => i.src));
     }
+    const deslizador = pagina.getByRole('slider', { name: 'Mostrar propuesta' });
+    await deslizador.press('Home');
+    assert.equal(await imagenes.nth(1).evaluate((imagen) => getComputedStyle(imagen).clipPath), 'inset(0px 0px 0px 100%)');
+    await deslizador.press('End');
+    assert.equal(await deslizador.getAttribute('aria-valuetext'), '0% hoy, 100% propuesta');
+    assert.equal(await imagenes.nth(1).evaluate((imagen) => getComputedStyle(imagen).clipPath), 'inset(0px)');
     assert.equal(await pagina.locator('canvas').count(), 0);
     assert.doesNotMatch(await pagina.locator('meta[name="viewport"]').getAttribute('content'), /user-scalable=no|maximum-scale=1/);
   } finally { await pagina.close(); }
