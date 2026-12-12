@@ -7,7 +7,7 @@ import { useEscena } from '../../store/useEscena';
 import { suave } from '../util/geometria';
 import { VISTA_INICIAL, waypointPendiente } from './waypoints';
 
-let primeraVez = true;
+const camarasInicializadas = new WeakSet<THREE.Camera>();
 
 /** Modo 3: maqueta urbana orbital (arrastrar = girar, rueda/pinza = zoom). */
 export function ControlOrbital() {
@@ -27,7 +27,7 @@ export function ControlOrbital() {
     if (!c) return;
     const w = waypointPendiente();
     if (w) volar(new THREE.Vector3(...w.posicion), new THREE.Vector3(...w.objetivo));
-    else if (primeraVez) {
+    else if (!camarasInicializadas.has(camera)) {
       camera.position.copy(VISTA_INICIAL.pos);
       c.target.copy(VISTA_INICIAL.objetivo);
     } else {
@@ -36,7 +36,7 @@ export function ControlOrbital() {
       c.target.copy(camera.position).addScaledVector(dir, 10);
       c.target.y = Math.max(0.5, c.target.y);
     }
-    primeraVez = false;
+    camarasInicializadas.add(camera);
     c.update();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

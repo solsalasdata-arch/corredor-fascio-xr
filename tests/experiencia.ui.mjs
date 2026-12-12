@@ -175,6 +175,41 @@ test('abrir el visor normal después del Stand no vuelve a iniciar el recorrido'
   } finally { await pagina.close(); }
 });
 
+test('reabrir el visor normal no comparte la parada de la visita anterior', { timeout: 60000 }, async () => {
+  const pagina = await abrir('campana', { viewport: { width: 640, height: 480 } });
+  try {
+    const nodo = pagina.getByRole('button', { name: /Nodo Educativo/ });
+    const mas = pagina.getByRole('button', { name: 'Más opciones' });
+    const planta = pagina.getByRole('button', { name: 'Planta CAD', exact: true });
+    const enlace = pagina.getByRole('textbox', { name: 'Enlace a la vista seleccionada' });
+    const esperarCamara = async (x, z) => pagina.waitForFunction(([x, z]) => {
+      const posicion = document.querySelector('.planta svg g[transform^="translate("]:has(> circle)')?.transform.baseVal.getItem(0).matrix;
+      return posicion && Math.hypot(posicion.e - x, posicion.f - z) < 0.1;
+    }, [x, z]);
+    await botonVisor(pagina, 'campana').press('Enter');
+    await planta.press('Enter');
+    await esperarCamara(20, 6.5);
+    await nodo.press('Enter');
+    await esperarCamara(13, -10.5);
+    await mas.press('Enter');
+    await pagina.getByRole('button', { name: 'Peatón 1:1', pressed: true }).waitFor();
+    assert.equal(new URL(await enlace.inputValue()).searchParams.get('vista'), 'refugio');
+
+    await pagina.getByRole('button', { name: '← Propuesta', exact: true }).press('Enter');
+    await botonVisor(pagina, 'campana').press('Enter');
+    await mas.press('Enter');
+    await pagina.getByRole('button', { name: 'Maqueta', pressed: true }).waitFor();
+    assert.equal(await nodo.getAttribute('aria-pressed'), 'false');
+    assert.equal(await enlace.count(), 0);
+
+    await planta.press('Enter');
+    await esperarCamara(20, 6.5);
+    await pagina.getByRole('button', { name: /Vista Aérea/ }).press('Enter');
+    await esperarCamara(30, 40);
+    assert.equal(new URL(await enlace.inputValue()).searchParams.get('vista'), 'nodo');
+  } finally { await pagina.close(); }
+});
+
 test('los paneles del visor respetan la preferencia de movimiento reducido', { timeout: 60000 }, async () => {
   const pagina = await abrir('campana', { reducedMotion: 'reduce', viewport: { width: 640, height: 480 } });
   try {

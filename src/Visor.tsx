@@ -8,9 +8,8 @@ import { useEscena } from './store/useEscena';
 export default function Visor({ onVolver, stand = false, vista3D }: { onVolver: () => void; stand?: boolean; vista3D?: string | null }) {
   const raiz = useRef<HTMLDivElement>(null);
   useState(() => {
-    const st = useEscena.getState();
-    st.setModoNav(stand ? 'recorrido' : propuestaConfig.escena.modoInicial);
-    if (!stand && vista3D) st.irAWaypoint(vista3D, true);
+    useEscena.setState({ modoNav: stand ? 'recorrido' : propuestaConfig.escena.modoInicial, waypoint: null });
+    if (!stand && vista3D) useEscena.getState().irAWaypoint(vista3D, true);
   });
   return (
     <div className="app" ref={raiz}>
