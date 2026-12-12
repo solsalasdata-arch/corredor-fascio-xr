@@ -34,6 +34,31 @@ const botonVisor = (pagina, edicion) => pagina.getByRole('button', {
   exact: edicion === 'campana',
 }).first();
 
+test('la portada comercial carga los ángulos alternativos al elegirlos', { timeout: 30000 }, async () => {
+  const pagina = await abrir('comercial', { viewport: { width: 1440, height: 850 } });
+  try {
+    const marco = pagina.locator('.lp-stand-marco');
+    const activa = marco.locator('img.lp-activo');
+    const ascensor = pagina.getByRole('tab', { name: /Ascensor Urbano/ });
+    await activa.waitFor();
+    assert.equal(await marco.locator('img[src]').count(), 1);
+    const fondos = pagina.locator('.lp-hero-fondo[src]');
+    assert.equal(await fondos.count(), 1);
+    assert.equal(await fondos.getAttribute('fetchpriority'), 'high');
+    const galeria = pagina.locator('.lp-gal-grilla');
+    assert.equal(await galeria.locator('img[src]').count(), 0);
+
+    await ascensor.press('Enter');
+    await pagina.getByRole('tab', { name: /Ascensor Urbano/, selected: true }).waitFor();
+    assert.match(await activa.getAttribute('src'), /stand-ascensor\.webp$/);
+    assert.equal(await marco.getByRole('img').count(), 1);
+    assert.equal(await marco.locator('img[src*="stand-corredor"]').count(), 0);
+
+    await galeria.locator('a').first().scrollIntoViewIfNeeded();
+    await galeria.locator('img[src*="stand-ascensor"]').waitFor();
+  } finally { await pagina.close(); }
+});
+
 for (const edicion of ['comercial', 'campana']) {
   test(`${edicion}: las fuentes lentas no provocan un CLS de 0,1`, { timeout: 30000 }, async () => {
     for (const width of [375, 768, 1440]) {

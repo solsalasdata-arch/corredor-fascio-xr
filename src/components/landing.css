@@ -251,6 +251,7 @@
 .lp-stand-tabs button:hover { border-color: rgba(255,255,255,.5); transform: translateY(-1px); }
 .lp-stand-tabs button.lp-activo { background: linear-gradient(135deg, var(--celeste), var(--cobalto)); border-color: transparent; }
 .lp-stand-tabs button.lp-activo .lp-mono { color: #fff; }
+.lp-stand-aviso:not(:empty) { display: block; margin-top: 8px; font-size: .85rem; }
 
 /* Refinamiento general: tarjetas, profundidad y transiciones */
 .lp-btn { transition: background .25s, border-color .25s, color .25s, transform .25s var(--suave), box-shadow .25s; }

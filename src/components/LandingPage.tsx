@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import './landing.css';
 import './landing-oscura.css';
 import { ANGULOS, Encabezado, useRevelado } from './landingComun';
@@ -290,7 +290,43 @@ function Calculadora() {
 
 export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) => void }) {
   const raiz = useRevelado();
+  const galeria = useRef<HTMLDivElement>(null);
+  const [cargarGaleria, setCargarGaleria] = useState(() => !('IntersectionObserver' in window));
+  useEffect(() => {
+    const grilla = galeria.current;
+    if (!grilla || !('IntersectionObserver' in window)) return;
+    const observador = new IntersectionObserver(([entrada]) => {
+      if (!entrada.isIntersecting) return;
+      setCargarGaleria(true);
+      observador.disconnect();
+    }, { root: raiz.current, rootMargin: '160px 0px' });
+    observador.observe(grilla);
+    return () => observador.disconnect();
+  }, [raiz]);
   const [angulo, setAngulo] = useState(0);
+  const [angulosCargados, setAngulosCargados] = useState([0]);
+  const [avisoAngulo, setAvisoAngulo] = useState('');
+  const solicitudAngulo = useRef(0);
+  async function elegirAngulo(i: number) {
+    const solicitud = ++solicitudAngulo.current;
+    if (angulosCargados.includes(i)) {
+      setAvisoAngulo('');
+      setAngulo(i);
+      return;
+    }
+    const imagen = new Image();
+    imagen.src = ANGULOS[i].img;
+    setAvisoAngulo('Cargando vista previa…');
+    try {
+      await imagen.decode();
+      if (solicitud !== solicitudAngulo.current) return;
+      setAngulosCargados((cargados) => [...cargados, i]);
+      setAngulo(i);
+      setAvisoAngulo('');
+    } catch {
+      if (solicitud === solicitudAngulo.current) setAvisoAngulo('No se pudo cargar la vista previa. Volvé a elegirla para reintentar.');
+    }
+  }
   const [arriba, setArriba] = useState(true);
   useEffect(() => {
     const el = raiz.current;
@@ -322,8 +358,8 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
       </nav>
 
       <header className="lp-hero lp-stand" id="inicio">
-        {ANGULOS.map((a, i) => (
-          <img key={a.id} className={`lp-hero-fondo ${i === angulo ? 'lp-activo' : ''}`} src={a.img} alt="" aria-hidden="true" loading={i === 0 ? 'eager' : 'lazy'} />
+        {ANGULOS.map((a, i) => angulosCargados.includes(i) && (
+          <img key={a.id} className={`lp-hero-fondo ${i === angulo ? 'lp-activo' : ''}`} src={a.img} alt="" aria-hidden="true" fetchPriority={i === 0 ? 'high' : undefined} />
         ))}
         <div className="lp-hero-velo" aria-hidden="true" />
         <div className="lp-stand-grilla">
@@ -349,8 +385,8 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
               <span className="lp-mono">{ANGULOS[angulo].n} / 03</span>
             </div>
             <figure className="lp-stand-marco">
-              {ANGULOS.map((a, i) => (
-                <img key={a.id} className={i === angulo ? 'lp-activo' : ''} src={a.img} alt={a.alt} loading={i === 0 ? 'eager' : 'lazy'} />
+              {ANGULOS.map((a, i) => angulosCargados.includes(i) && (
+                <img key={a.id} className={i === angulo ? 'lp-activo' : ''} src={a.img} alt={a.alt} aria-hidden={i !== angulo} />
               ))}
               <figcaption>
                 <strong>{ANGULOS[angulo].titulo}</strong>
@@ -359,11 +395,12 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
             </figure>
             <div className="lp-stand-tabs" role="tablist" aria-label="Ángulos del Modo Stand">
               {ANGULOS.map((a, i) => (
-                <button key={a.id} role="tab" aria-selected={i === angulo} className={i === angulo ? 'lp-activo' : ''} onClick={() => setAngulo(i)}>
+                <button key={a.id} role="tab" aria-selected={i === angulo} className={i === angulo ? 'lp-activo' : ''} onClick={() => void elegirAngulo(i)}>
                   <span className="lp-mono">{a.n}</span>{a.tab}
                 </button>
               ))}
             </div>
+            <span className="lp-stand-aviso" role="status">{avisoAngulo}</span>
           </div>
         </div>
         <div className="lp-meta">
@@ -390,10 +427,10 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
           </div>
           <button className="lp-gal-todas" onClick={() => onAbrirVisor()}>Abrir el visor completo →</button>
         </header>
-        <div className="lp-gal-grilla">
+        <div className="lp-gal-grilla" ref={galeria}>
           {VISTAS.map((v) => (
             <a key={v.titulo} className={`lp-gal-item lp-rev ${v.ancha ? 'lp-gal-ancha' : ''}`} href={v.href}>
-              <img src={v.img} alt={v.alt} loading="lazy" />
+              {cargarGaleria && <img src={v.img} alt={v.alt} loading="lazy" />}
               <span className="lp-gal-flecha" aria-hidden="true">↗</span>
               <span className="lp-gal-pie"><strong>{v.titulo}</strong><small className="lp-mono">{v.tipo}</small></span>
             </a>
