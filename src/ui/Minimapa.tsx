@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { T, CALLES, bordes, MEDIO_LARGO, NOMBRE_AVENIDA, LINEA_BUS, LINEA_GENERAL, tramos } from '../config/trazado';
 import { PLAZA_ASCENSOR } from '../three/escena/AscensorUrbano';
 import { CRUCES_FASCIO } from '../three/modulos/Accesibilidad';
-import { poseCamara } from '../three/PoseCamara';
+import { leerPoseCamara, suscribirPoseCamara } from '../three/util/poseCamara';
 
 const Z0 = -34, Z1 = 40;
 /** 'AV. SENADOR PÉREZ' → 'Av. Senador Pérez' (sin mayúsculas sostenidas en la planta). */
@@ -25,15 +25,20 @@ export function Minimapa() {
   );
 }
 
+function MarcadorCamara() {
+  const { x, z, dx, dz } = useSyncExternalStore(suscribirPoseCamara, leerPoseCamara);
+  const cx = Math.max(-MEDIO_LARGO, Math.min(MEDIO_LARGO, x)), cz = Math.max(Z0, Math.min(Z1, z));
+  return (
+    <g transform={`translate(${cx} ${cz})`}>
+      <line x1={0} y1={0} x2={dx * 9} y2={dz * 9} stroke="#ffffff" strokeWidth={1.2} />
+      <circle r={2.4} fill="#008FD5" stroke="#fff" strokeWidth={0.6} />
+    </g>
+  );
+}
+
 function Plano({ grande = false }: { grande?: boolean }) {
-  const [, setTick] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setTick((t) => t + 1), 150);
-    return () => clearInterval(id);
-  }, []);
   const H = T.medioAnchoCalzada, F = T.lineaFachada, L = MEDIO_LARGO;
   const P = PLAZA_ASCENSOR;
-  const cx = Math.max(-L, Math.min(L, poseCamara.x)), cz = Math.max(Z0, Math.min(Z1, poseCamara.z));
   return (
     <svg className="minimapa" role="img" viewBox={`${-L} ${Z0} ${2 * L} ${Z1 - Z0}`} preserveAspectRatio="xMidYMid meet" aria-label="Planta del tramo de Av. Fascio, con el ascensor y las paradas">
       <rect x={-L} y={Z0} width={2 * L} height={Z1 - Z0} fill="#0a1f3a" />
@@ -78,10 +83,7 @@ function Plano({ grande = false }: { grande?: boolean }) {
       {[T.paradaX + 6.5 - 9, T.paradaSecundariaX + 6.5 - 9].map((x) => <rect key={'d' + x} x={x} y={-T.cordonPropuesta + 0.2} width={18} height={T.cordonPropuesta + LINEA_BUS - 0.4} fill="none" stroke="#D62828" strokeWidth={0.5} />)}
       <text x={T.paradaX - 4} y={-F - 2} className="mm-hito">Nodo educativo</text>
       <text x={T.paradaSecundariaX - 4} y={-F - 2} className="mm-hito">Parada apoyo</text>
-      <g transform={`translate(${cx} ${cz})`}>
-        <line x1={0} y1={0} x2={poseCamara.dx * 9} y2={poseCamara.dz * 9} stroke="#ffffff" strokeWidth={1.2} />
-        <circle r={2.4} fill="#008FD5" stroke="#fff" strokeWidth={0.6} />
-      </g>
+      <MarcadorCamara />
       <text x={L - 8} y={Z0 + 7} className="mm-norte">N ▲</text>
     </svg>
   );

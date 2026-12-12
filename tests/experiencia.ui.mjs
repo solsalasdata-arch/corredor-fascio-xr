@@ -29,6 +29,28 @@ async function abrir(edicion, opciones = {}) {
   return pagina;
 }
 
+test('el minimapa actualiza la cámara sin sondearla con un temporizador', { timeout: 90000 }, async () => {
+  const pagina = await browser.newPage({ viewport: { width: 768, height: 680 } });
+  try {
+    await pagina.addInitScript(() => {
+      const original = window.setInterval;
+      window.sondeosPlanta = 0;
+      window.setInterval = (callback, ms, ...args) => original((...datos) => {
+        if (ms === 150) window.sondeosPlanta++;
+        callback(...datos);
+      }, ms, ...args);
+    });
+    await pagina.goto(base.campana + '/?view=3d', { waitUntil: 'domcontentloaded' });
+    await pagina.locator('.cargando').waitFor({ state: 'hidden' });
+    await pagina.getByRole('button', { name: 'Planta CAD', exact: true }).press('Enter');
+    const marcador = pagina.locator('.minimapa-abrir svg g:has(> circle)');
+    const transform = await marcador.getAttribute('transform');
+    await pagina.getByRole('button', { name: /Vista Aérea/ }).press('Enter');
+    await pagina.waitForFunction((previo) => document.querySelector('.minimapa-abrir svg g:has(> circle)')?.getAttribute('transform') !== previo, transform);
+    assert.equal(await pagina.evaluate(() => window.sondeosPlanta), 0);
+  } finally { await pagina.close(); }
+});
+
 const botonVisor = (pagina, edicion) => pagina.getByRole('button', {
   name: edicion === 'campana' ? 'Ver en 3D' : /Explorar gemelo 3D/i,
   exact: edicion === 'campana',
