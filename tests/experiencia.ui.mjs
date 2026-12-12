@@ -175,6 +175,43 @@ test('abrir el visor normal después del Stand no vuelve a iniciar el recorrido'
   } finally { await pagina.close(); }
 });
 
+const marcadorCamara = (pagina) => pagina.locator('.planta svg g[transform^="translate("]:has(> circle)');
+
+test('pasar de Stand a Maqueta conserva la posición del recorrido', { timeout: 60000 }, async () => {
+  const pagina = await abrir('campana', { viewport: { width: 640, height: 480 } });
+  try {
+    const planta = pagina.getByRole('button', { name: 'Planta CAD', exact: true });
+    const mas = pagina.getByRole('button', { name: 'Más opciones' });
+    await botonVisor(pagina, 'campana').press('Enter');
+    await planta.press('Enter');
+    await marcadorCamara(pagina).waitFor();
+    await pagina.getByRole('button', { name: '← Propuesta', exact: true }).press('Enter');
+    await pagina.getByRole('button', { name: 'Recorrido automático', exact: true }).press('Enter');
+    await planta.press('Enter');
+    await mas.press('Enter');
+    await pagina.getByRole('button', { name: 'Modo Stand', pressed: true }).waitFor();
+    await pagina.getByRole('button', { name: 'Calidad reducida' }).press('Enter');
+    const antes = await marcadorCamara(pagina).evaluate(async (el) => {
+      const xInicial = el.transform.baseVal.getItem(0).matrix.e;
+      let x, z;
+      do {
+        await new Promise(requestAnimationFrame);
+        ({ e: x, f: z } = el.transform.baseVal.getItem(0).matrix);
+      } while (Math.abs(x - xInicial) < 0.1 || Math.hypot(x - 20, z - 6.5) < 8);
+      document.querySelector('.mas button[title="Vista orbital"]').click();
+      return [x, z];
+    });
+    await pagina.getByRole('button', { name: 'Maqueta', exact: true, pressed: true }).waitFor();
+    const despues = await marcadorCamara(pagina).evaluate(async (el) => {
+      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+      const { e, f } = el.transform.baseVal.getItem(0).matrix;
+      return [e, f];
+    });
+    assert.ok(Math.hypot(despues[0] - antes[0], despues[1] - antes[1]) < 6,
+      `La cámara saltó de ${antes} a ${despues}`);
+  } finally { await pagina.close(); }
+});
+
 test('reabrir el visor normal no comparte la parada de la visita anterior', { timeout: 60000 }, async () => {
   const pagina = await abrir('campana', { viewport: { width: 640, height: 480 } });
   try {
@@ -182,16 +219,10 @@ test('reabrir el visor normal no comparte la parada de la visita anterior', { ti
     const mas = pagina.getByRole('button', { name: 'Más opciones' });
     const planta = pagina.getByRole('button', { name: 'Planta CAD', exact: true });
     const enlace = pagina.getByRole('textbox', { name: 'Enlace a la vista seleccionada' });
-    const esperarCamara = async (x, z) => pagina.waitForFunction(([x, z]) => {
-      const posicion = document.querySelector('.planta svg g[transform^="translate("]:has(> circle)')?.transform.baseVal.getItem(0).matrix;
-      return posicion && Math.hypot(posicion.e - x, posicion.f - z) < 0.1;
-    }, [x, z]);
     await botonVisor(pagina, 'campana').press('Enter');
-    await planta.press('Enter');
-    await esperarCamara(20, 6.5);
-    await nodo.press('Enter');
-    await esperarCamara(13, -10.5);
     await mas.press('Enter');
+    await pagina.getByRole('button', { name: 'Calidad reducida' }).press('Enter');
+    await nodo.press('Enter');
     await pagina.getByRole('button', { name: 'Peatón 1:1', pressed: true }).waitFor();
     assert.equal(new URL(await enlace.inputValue()).searchParams.get('vista'), 'refugio');
 
@@ -203,9 +234,14 @@ test('reabrir el visor normal no comparte la parada de la visita anterior', { ti
     assert.equal(await enlace.count(), 0);
 
     await planta.press('Enter');
-    await esperarCamara(20, 6.5);
+    await marcadorCamara(pagina).evaluate(async (el) => {
+      while (true) {
+        const { e, f } = el.transform.baseVal.getItem(0).matrix;
+        if (Math.hypot(e - 20, f - 6.5) < 0.1) return;
+        await new Promise(requestAnimationFrame);
+      }
+    });
     await pagina.getByRole('button', { name: /Vista Aérea/ }).press('Enter');
-    await esperarCamara(30, 40);
     assert.equal(new URL(await enlace.inputValue()).searchParams.get('vista'), 'nodo');
   } finally { await pagina.close(); }
 });

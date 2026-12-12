@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitImpl } from 'three-stdlib';
@@ -7,12 +7,17 @@ import { useEscena } from '../../store/useEscena';
 import { suave } from '../util/geometria';
 import { VISTA_INICIAL, waypointPendiente } from './waypoints';
 
-const camarasInicializadas = new WeakSet<THREE.Camera>();
-
 /** Modo 3: maqueta urbana orbital (arrastrar = girar, rueda/pinza = zoom). */
 export function ControlOrbital() {
   const ref = useRef<OrbitImpl>(null);
   const camera = useThree((s) => s.camera);
+  const [objetivoEntrada] = useState(() => {
+    const dir = camera.getWorldDirection(new THREE.Vector3());
+    const distancia = camera.position.equals(VISTA_INICIAL.pos)
+      ? VISTA_INICIAL.pos.distanceTo(VISTA_INICIAL.objetivo)
+      : 10;
+    return camera.position.clone().addScaledVector(dir, distancia);
+  });
   const anim = useRef<{ p0: THREE.Vector3; p1: THREE.Vector3; t0: THREE.Vector3; t1: THREE.Vector3; k: number } | null>(null);
   const wp = useEscena((s) => s.waypoint);
 
@@ -27,16 +32,10 @@ export function ControlOrbital() {
     if (!c) return;
     const w = waypointPendiente();
     if (w) volar(new THREE.Vector3(...w.posicion), new THREE.Vector3(...w.objetivo));
-    else if (!camarasInicializadas.has(camera)) {
-      camera.position.copy(VISTA_INICIAL.pos);
-      c.target.copy(VISTA_INICIAL.objetivo);
-    } else {
-      const dir = new THREE.Vector3();
-      camera.getWorldDirection(dir);
-      c.target.copy(camera.position).addScaledVector(dir, 10);
+    else {
+      c.target.copy(objetivoEntrada);
       c.target.y = Math.max(0.5, c.target.y);
     }
-    camarasInicializadas.add(camera);
     c.update();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
