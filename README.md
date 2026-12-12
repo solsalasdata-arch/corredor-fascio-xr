@@ -76,6 +76,8 @@ El enlace de regreso de la maqueta abre el visor de la misma edición. Para prep
 fuente con un destino distinto podés pasar `AR_URL` a `npm run qr-ar`.
 En `dev:campana`, `ar/` muestra solo el QR de campaña si lo generaste con `npm run qr-ar -- --campana`.
 
+En la edición pública compilada, «Guardar presentación sin conexión» guarda la portada, el comparador y la ficha en el navegador actual. Abrí el mismo enlace para mostrarlos sin red. El recorrido 3D, la AR y las fuentes remotas no se guardan. La opción necesita HTTPS o localhost; el navegador puede liberar el espacio y será necesario volver a guardar la presentación. Usá un origen o una ruta distintos para cada edición.
+
 La edición de campaña arranca desde `src/main-campana.tsx` (modo `campana` en `vite.config.ts`), así que su bundle
 no incluye el código de la landing comercial ni las fotos de los visores. Las piezas compartidas viven en
 `src/components/landingComun.tsx`, que no debe importar nada con precios. Para chequear antes de publicar:

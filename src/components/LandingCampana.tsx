@@ -4,6 +4,7 @@ import './campana.css';
 import { Isotipo, useRevelado } from './landingComun';
 import { ComparacionEstatica } from './ComparacionEstatica';
 import { RecorridoGuiado } from './RecorridoGuiado';
+import { GuardarCampana } from './GuardarCampana';
 
 /*
  * Landing PÚBLICA de campaña (edición `campana`), estilo editorial:
@@ -170,6 +171,7 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
             </button>
             <a className="ed-boton-linea" href="./ar/">Verla sobre tu mesa (AR)</a>
             <button type="button" className="ed-boton-linea" onClick={() => onAbrirVisor(true)}>Recorrido automático</button>
+            <GuardarCampana />
           </div>
         </div>
 

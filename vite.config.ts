@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { access, copyFile, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { defineConfig, type Plugin } from 'vite';
@@ -140,6 +141,36 @@ function presupuestos(): Plugin {
   };
 }
 
+function presentacionSinConexion(): Plugin {
+  return {
+    name: 'presentacion-sin-conexion',
+    apply: 'build',
+    async writeBundle({ dir }, bundle) {
+      if (!dir) return;
+      const entrada = Object.values(bundle).find((chunk) => chunk.type === 'chunk' && chunk.isEntry);
+      if (!entrada) throw new Error('No se encontró la entrada de la presentación');
+      const recursos = new Set(['index.html', 'favicon.svg', ...[
+        'aerea', 'ascensor', 'comparar-actual', 'comparar-propuesta', 'parada-dorada', 'parada', 'portada-movil', 'portada',
+      ].map((imagen) => `img/campana/${imagen}.webp`)]);
+      function agregar(nombre: string) {
+        if (recursos.has(nombre)) return;
+        recursos.add(nombre);
+        const chunk = bundle[nombre];
+        if (chunk?.type !== 'chunk') return;
+        chunk.imports.forEach(agregar);
+        chunk.viteMetadata?.importedCss.forEach(agregar);
+        chunk.viteMetadata?.importedAssets.forEach(agregar);
+      }
+      agregar(entrada.fileName);
+      const codigo = await readFile(resolve(import.meta.dirname, 'scripts/campana-offline.js'), 'utf8');
+      const hash = createHash('sha256').update(codigo);
+      for (const archivo of recursos) hash.update(archivo).update(await readFile(resolve(dir, archivo)));
+      const config = JSON.stringify({ version: hash.digest('hex').slice(0, 16), recursos: [...recursos] });
+      await writeFile(resolve(dir, 'campana-offline.js'), codigo.replace('CONFIGURACION_CAMPANA', config));
+    },
+  };
+}
+
 function recursosPublicados(campana: boolean): Plugin {
   return {
     name: 'recursos-publicados',
@@ -179,7 +210,7 @@ export default defineConfig(({ mode }) => {
   const campana = mode === 'campana';
   return {
     base: './',
-    plugins: [sinEmuladorXR(), react(), recursosPublicados(campana), presupuestos(), ...(campana ? [edicionCampana()] : []), metadatosPublicacion(campana)],
+    plugins: [sinEmuladorXR(), react(), recursosPublicados(campana), presupuestos(), ...(campana ? [edicionCampana(), presentacionSinConexion()] : []), metadatosPublicacion(campana)],
     server: { host: '127.0.0.1' },
     preview: { host: '127.0.0.1' },
     build: { chunkSizeWarningLimit: 2500, outDir: campana ? 'dist-campana' : 'dist' },

@@ -38,6 +38,34 @@ test('la comparación pública no necesita WebGL ni cargar el visor', { timeout:
   } finally { await pagina.close(); }
 });
 
+test('la campaña guardada abre sin conexión con los renders y la ficha', { timeout: 30000 }, async () => {
+  const contexto = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  try {
+    const pagina = await contexto.newPage();
+    await pagina.goto(base + '/');
+    assert.deepEqual(await pagina.evaluate(() => caches.keys()), []);
+    await pagina.getByRole('button', { name: 'Guardar presentación sin conexión' }).press('Enter', { timeout: 5000 });
+    await pagina.getByRole('status').filter({ hasText: 'Presentación guardada' }).waitFor({ timeout: 8000 });
+    await pagina.waitForFunction(() => navigator.serviceWorker.controller != null, undefined, { timeout: 5000 });
+    const guardado = await pagina.evaluate(async () => {
+      const nombres = await caches.keys();
+      return (await (await caches.open(nombres[0])).keys()).map((req) => new URL(req.url).pathname);
+    });
+    assert.ok(guardado.includes('/img/campana/portada-movil.webp'));
+    assert.ok(!guardado.some((url) => /\/ar\/|\/headsets\/|\/Visor-/.test(url)));
+
+    await contexto.setOffline(true);
+    await pagina.reload();
+    await pagina.waitForFunction(() => document.querySelector('.ed-hero-img')?.naturalWidth > 0, undefined, { timeout: 5000 });
+    await pagina.getByRole('link', { name: 'Abrir ficha para imprimir' }).press('Enter');
+    await pagina.getByRole('button', { name: 'Imprimir / guardar PDF' }).waitFor();
+    await pagina.waitForFunction(() => {
+      const renders = [...document.querySelectorAll('.comparacion-estatica img')];
+      return renders.length === 2 && renders.every((img) => img.naturalWidth > 0);
+    });
+  } finally { await contexto.close(); }
+});
+
 test('la ficha imprimible presenta las imágenes completas y la autoría', { timeout: 30000 }, async () => {
   const pagina = await browser.newPage({ viewport: { width: 375, height: 812 } });
   try {
