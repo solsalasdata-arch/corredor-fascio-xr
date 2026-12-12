@@ -34,6 +34,60 @@ const botonVisor = (pagina, edicion) => pagina.getByRole('button', {
   exact: edicion === 'campana',
 }).first();
 
+for (const edicion of ['comercial', 'campana']) {
+  test(`${edicion}: las fuentes lentas no provocan un CLS de 0,1`, { timeout: 30000 }, async () => {
+    for (const width of [375, 768, 1440]) {
+      const pagina = await browser.newPage({ viewport: { width, height: 900 } });
+      try {
+        await pagina.addInitScript(() => {
+          let inicio = 0;
+          let ultimo = 0;
+          let ventana = 0;
+          window.cls = 0;
+          new PerformanceObserver((lista) => {
+            for (const entrada of lista.getEntries()) {
+              if (entrada.hadRecentInput) continue;
+              const t = entrada.startTime;
+              if (t - ultimo >= 1000 || t - inicio >= 5000) {
+                inicio = t;
+                ventana = 0;
+              }
+              ultimo = t;
+              ventana += entrada.value;
+              window.cls = Math.max(window.cls, ventana);
+            }
+          }).observe({ type: 'layout-shift', buffered: true });
+        });
+        await pagina.route('https://fonts.googleapis.com/**', (ruta) => {
+          const display = new URL(ruta.request().url()).searchParams.get('display');
+          const css = ['Instrument Serif', 'Plus Jakarta Sans', 'Outfit'].map((familia) =>
+            `@font-face { font-family: '${familia}'; font-display: ${display}; font-weight: 100 900;
+              src: url('https://fonts.gstatic.com/qa.woff') format('woff'); size-adjust: 135%; }`).join('\n');
+          return ruta.fulfill({ contentType: 'text/css', body: css });
+        });
+        await pagina.route('https://fonts.gstatic.com/qa.woff', async (ruta) => {
+          await new Promise((resolver) => setTimeout(resolver, 700));
+          await ruta.fulfill({
+            path: new URL('../public/fonts/Inter-Regular.woff', import.meta.url).pathname,
+            headers: { 'access-control-allow-origin': '*' },
+          });
+        });
+        await pagina.route('https://dolarapi.com/**', (ruta) => ruta.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { venta: 1500 } }));
+        const fuente = pagina.waitForResponse('https://fonts.gstatic.com/qa.woff');
+        await pagina.goto(base[edicion], { waitUntil: 'domcontentloaded' });
+        await pagina.getByRole('heading', { level: 1 }).waitFor();
+        await fuente;
+        const cls = await pagina.evaluate(async () => {
+          await document.fonts.ready;
+          await new Promise((resolver) => requestAnimationFrame(() => requestAnimationFrame(resolver)));
+          return window.cls;
+        });
+        assert.ok(cls < 0.1, `${edicion} a ${width} px: CLS ${cls.toFixed(3)}`);
+      } finally { await pagina.close(); }
+    }
+  });
+}
+
 function contrasteTexto(el, selectorFondo) {
   const color = (valor) => valor.match(/[\d.]+/g).map(Number);
   const mezclar = (frente, fondo, alfa) => fondo.map((canal, i) => alfa * frente[i] + (1 - alfa) * canal);
