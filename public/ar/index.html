@@ -122,6 +122,7 @@
     const mv = document.getElementById('maqueta');
     const carga = document.getElementById('cargando-modelo');
     const error = document.getElementById('error-modelo');
+    const mensaje = document.getElementById('mensaje-modelo');
     const errorAR = document.getElementById('error-ar');
     const sinAR = document.getElementById('sin-ar');
     const botones = document.querySelectorAll('.estado button');
@@ -131,9 +132,28 @@
     mostrarQR();
 
     let visorListo = false;
+    let plazo = null;
+    const inicio = new AbortController();
     const reintentos = new Map();
-    const mostrarError = () => { carga.hidden = true; error.hidden = false; };
+    const terminarEspera = () => {
+      clearTimeout(plazo);
+      plazo = null;
+    };
+    const empezarEspera = () => {
+      if (plazo !== null) return;
+      plazo = setTimeout(() => {
+        if (!visorListo) inicio.abort();
+        mostrarError('La maqueta está tardando más de lo esperado. Podés reintentar o ver las imágenes.');
+      }, 30000);
+    };
+    const mostrarError = (texto = 'No pudimos cargar la maqueta. Podés reintentar o ver las imágenes.') => {
+      terminarEspera();
+      mensaje.textContent = texto;
+      carga.hidden = true;
+      error.hidden = false;
+    };
     const elegir = (estado, reintentar = false) => {
+      empezarEspera();
       carga.hidden = false;
       error.hidden = true;
       errorAR.classList.remove('visible');
@@ -153,8 +173,12 @@
       if (visorListo) elegir(mv.dataset.estado, true);
       else location.reload();
     });
-    mv.addEventListener('error', mostrarError);
-    mv.addEventListener('load', () => {
+    mv.addEventListener('error', (evento) => {
+      if (evento.detail?.type !== 'loadfailure' || (!mv.loaded && !carga.hidden)) mostrarError();
+    });
+    mv.addEventListener('load', (evento) => {
+      if (evento.detail.url !== mv.src) return;
+      terminarEspera();
       carga.hidden = true;
       error.hidden = true;
       sinAR.classList.toggle('visible', !mv.canActivateAR && matchMedia('(hover: none)').matches);
@@ -163,15 +187,13 @@
       errorAR.classList.toggle('visible', evento.detail.status === 'failed');
     });
     botones.forEach((b) => { b.disabled = true; });
+    empezarEspera();
+    const sinWebGL = new Error('La maqueta necesita WebGL 2. Podés reintentar o ver las imágenes sin 3D.');
     try {
       const gl = document.createElement('canvas').getContext('webgl2');
-      if (!gl) {
-        document.getElementById('mensaje-modelo').textContent =
-          'La maqueta necesita WebGL 2. Podés reintentar o ver las imágenes sin 3D.';
-        throw new Error('WebGL 2 no está disponible');
-      }
+      if (!gl) throw sinWebGL;
       gl.getExtension('WEBGL_lose_context')?.loseContext();
-      const manifiesto = await fetch('./manifiesto.json');
+      const manifiesto = await fetch('./manifiesto.json', { signal: inicio.signal });
       if (!manifiesto.ok) throw new Error('No se pudo cargar el manifiesto AR');
       const { version, escala, recorte, etiquetas } = await manifiesto.json();
       if (version !== 1) throw new Error('Versión del manifiesto AR no compatible');
@@ -181,6 +203,7 @@
         h.dataset.position = `${(x - cx) / escala}m ${y / escala}m ${(z - cz) / escala}m`;
       }
       await import('./vendor/model-viewer.min.js');
+      if (inicio.signal.aborted) throw inicio.signal.reason;
       const MV = customElements.get('model-viewer');
       MV.dracoDecoderLocation = new URL('./vendor/draco/', location.href).href;
       visorListo = true;
@@ -191,9 +214,9 @@
         });
       });
       elegir(new URLSearchParams(location.search).get('estado') === 'actual' ? 'actual' : 'propuesta');
-    } catch {
+    } catch (fallo) {
       mv.hidden = true;
-      mostrarError();
+      if (!inicio.signal.aborted) mostrarError(fallo === sinWebGL ? sinWebGL.message : undefined);
     }
   </script>
 </body>
