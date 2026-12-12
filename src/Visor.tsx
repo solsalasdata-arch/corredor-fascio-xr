@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { propuestaConfig } from './config/propuestaConfig';
 import { Escena } from './three/Escena';
 import { Interfaz } from './ui/Interfaz';
 import { useEscena } from './store/useEscena';
@@ -8,8 +9,8 @@ export default function Visor({ onVolver, stand = false, vista3D }: { onVolver: 
   const raiz = useRef<HTMLDivElement>(null);
   useState(() => {
     const st = useEscena.getState();
-    if (stand) st.setModoNav('recorrido');
-    else if (vista3D) st.irAWaypoint(vista3D, true);
+    st.setModoNav(stand ? 'recorrido' : propuestaConfig.escena.modoInicial);
+    if (!stand && vista3D) st.irAWaypoint(vista3D, true);
   });
   return (
     <div className="app" ref={raiz}>

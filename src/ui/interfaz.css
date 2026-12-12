@@ -18,7 +18,7 @@
 .ui .segmentado button, .ui .pildora, .ui .dock button, .ui .mas-fila button { font-size: 12.5px; letter-spacing: 0.12em; font-weight: 500; border-radius: 999px; transition: background .2s, color .2s, opacity .2s; }
 .segmentado button { padding: 8px 16px; opacity: .72; }
 .segmentado button:hover, .dock button:hover, .pildora:hover { opacity: 1; background: rgba(255,255,255,.08); }
-.segmentado button.activo { background: var(--primario); opacity: 1; }
+.segmentado button.activo { background: var(--profundo); opacity: 1; }
 .pildora { padding: 12px 16px; }
 .pildora:disabled { opacity: .45; cursor: help; }
 .ui kbd { font-size: 11px; opacity: .6; margin-left: 6px; padding: 1px 5px; border: var(--borde); border-radius: 5px; }
@@ -78,7 +78,7 @@
 .cargando-cand { font-family: 'Instrument Serif', Georgia, serif; font-size: 46px; letter-spacing: -0.01em; margin-top: 8px; }
 .cargando-titulo { opacity: .75; margin: 2px 0 26px; font-weight: 300; }
 .cargando-barra { height: 1px; background: rgba(255,255,255,.18); overflow: hidden; }
-.cargando-barra span { display: block; height: 100%; background: var(--primario); transition: width .3s; }
+.cargando-barra span { display: block; height: 100%; background: var(--primario); transform-origin: left; transition: transform .15s ease-out; }
 .cargando-sub { font-size: 12px; letter-spacing: 0.12em; opacity: .6; margin-top: 12px; }
 .aviso-xr { position: fixed; inset: auto 0 20px; text-align: center; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; }
 .solicitud-xr { position: absolute; z-index: 25; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(350px, 90vw); padding: 14px; border: var(--borde); border-radius: 12px; background: #0b2545; text-align: center; }
@@ -112,6 +112,16 @@
   .render-barra { flex-wrap: wrap; justify-content: flex-end; opacity: .7; }
 }
 
+@media (max-width: 520px) {
+  .acciones { flex-wrap: wrap; }
+  .acciones .segmentado { flex-basis: 100%; box-sizing: border-box; }
+  .ui .acciones button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .planta, .mas, .tarjeta { animation: none; }
+  .cargando-barra span { transition: none; }
+}
+
 /* Minimapa / planta CAD */
 .minimapa { width: 100%; height: auto; display: block; border-radius: 10px; }
 .ui .minimapa-abrir { padding: 0; cursor: zoom-in; border-radius: 10px; }
@@ -129,7 +139,10 @@
 
 .barra-izq { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .barra-izq .volver { flex-shrink: 0; white-space: nowrap; }
-@media (max-width: 900px) { .barra-izq .volver { padding: 8px 12px; } }
+@media (max-width: 900px) {
+  .barra-izq { max-width: 100%; }
+  .barra-izq .volver { padding: 8px 12px; }
+}
 
 /* Línea de corte del comparador */
 .corte { position: fixed; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(255,255,255,.92); box-shadow: 0 0 0 1px rgba(0,143,213,.55), 0 0 12px rgba(0,143,213,.6); pointer-events: none; z-index: 1; }
