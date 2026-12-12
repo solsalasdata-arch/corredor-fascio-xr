@@ -130,6 +130,17 @@ test('el estado seleccionado del visor conserva contraste de lectura', { timeout
   } finally { await pagina.close(); }
 });
 
+test('las acciones del visor se leen también sobre un fondo 3D claro', { timeout: 30000 }, async () => {
+  const pagina = await abrir('campana', { viewport: { width: 768, height: 680 } });
+  try {
+    await botonVisor(pagina, 'campana').press('Enter');
+    for (const nombre of [/Volver|← Propuesta/, /Modo Render/, /Simular Visor VR/]) {
+      const contraste = await pagina.getByRole('button', { name: nombre }).evaluate(contrasteTexto, 'button');
+      assert.ok(contraste >= 4.5, `${nombre}: contraste ${contraste.toFixed(2)}:1`);
+    }
+  } finally { await pagina.close(); }
+});
+
 for (const edicion of ['campana', 'comercial']) {
   test(`${edicion}: en móvil el HUD cabe entero y permite abrir el simulador`, { timeout: 60000 }, async () => {
     const pagina = await abrir(edicion, { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });

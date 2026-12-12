@@ -20,6 +20,8 @@
 .segmentado button:hover, .dock button:hover, .pildora:hover { opacity: 1; background: rgba(255,255,255,.08); }
 .segmentado button.activo { background: var(--profundo); opacity: 1; }
 .pildora { padding: 12px 16px; }
+.ui .barra .pildora { background-color: rgba(11, 37, 69, .82); }
+.ui .barra .pildora:hover:not(:disabled) { background-color: var(--marino); }
 .pildora:disabled { opacity: .45; cursor: help; }
 .ui kbd { font-size: 11px; opacity: .6; margin-left: 6px; padding: 1px 5px; border: var(--borde); border-radius: 5px; }
 
