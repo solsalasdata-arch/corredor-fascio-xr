@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { propuestaConfig as cfg } from '../config/propuestaConfig';
 import './campana.css';
-import { Isotipo, useRevelado } from './landingComun';
+import { Isotipo } from './landingComun';
+import { useRevelado } from './useRevelado';
 import { ComparacionEstatica } from './ComparacionEstatica';
 import { RecorridoGuiado } from './RecorridoGuiado';
 

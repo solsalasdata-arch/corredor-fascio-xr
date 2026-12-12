@@ -1,9 +1,17 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import './landing.css';
 import './landing-oscura.css';
-import { ANGULOS, Encabezado, useRevelado } from './landingComun';
+import { Encabezado } from './landingComun';
+import { useRevelado } from './useRevelado';
 import { ComparacionEstatica } from './ComparacionEstatica';
 import { RecorridoGuiado } from './RecorridoGuiado';
+
+const renderStand = (nombre: string) => `${import.meta.env.BASE_URL}img/${nombre}.webp`;
+const ANGULOS = [
+  { id: 'nodo', n: '01', tab: 'Modo Stand · Nodo Educativo', titulo: 'Nodo de Transporte Educativo', cota: 'DÁRSENA 18.0 m · VEREDA NORTE', img: renderStand('stand-nodo'), alt: 'Render: refugio inteligente, tótem de seguridad y dársena del Nodo Educativo' },
+  { id: 'ascensor', n: '02', tab: 'Ascensor Urbano 2', titulo: 'Explanada del Ascensor Urbano 2', cota: 'CONEXIÓN PEATONAL 10.0 m', img: renderStand('stand-ascensor'), alt: 'Render: tótem y pórtico del Ascensor Urbano 2' },
+  { id: 'corredor', n: '03', tab: 'Corredor Completo', titulo: 'Senador Pérez – Lamadrid – Balcarce', cota: '03 CARRILES · SENTIDO ESTE → OESTE', img: renderStand('stand-corredor'), alt: 'Render aéreo del corredor completo de Av. Fascio' },
+];
 
 /** Honorarios en USD. La sección está oculta hasta actualizar los valores: poner MOSTRAR_HONORARIOS en true para volver a publicarla. */
 const MOSTRAR_HONORARIOS = false;
