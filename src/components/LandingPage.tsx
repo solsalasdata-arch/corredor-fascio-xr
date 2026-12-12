@@ -18,7 +18,7 @@ const VISTAS = [
   { titulo: 'Ascensor Urbano 2', tipo: 'EXPLANADA · PÓRTICO', img: FOTO('stand-ascensor'), href: '?view=3d&vista=ascensor', alt: 'Explanada, tótem y pórtico del Ascensor Urbano 2' },
   { titulo: 'Corredor completo', tipo: 'SENADOR PÉREZ – BALCARCE', img: FOTO('stand-corredor'), href: '?view=3d&vista=corredor', alt: 'Vista del corredor completo de Av. Fascio' },
   { titulo: 'Vista aérea', tipo: 'NODO INTERMODAL', img: FOTO('campana/aerea'), href: '?view=3d&vista=nodo', alt: 'Vista aérea del nodo intermodal' },
-  { titulo: 'Hora dorada', tipo: 'ILUMINACIÓN · ATARDECER', img: FOTO('campana/parada-dorada'), href: '?view=3d&vista=refugio', alt: 'La parada al atardecer' },
+  { titulo: 'Hora dorada', tipo: 'ILUMINACIÓN · ATARDECER', img: FOTO('campana/parada-dorada'), href: '?view=3d&vista=refugio&luz=dorada', alt: 'La parada al atardecer' },
   { titulo: 'Modo Stand', tipo: 'RECORRIDO AUTOMÁTICO', img: FOTO('campana/ascensor'), href: '?view=3d&modo=stand', alt: 'Recorrido automático del Modo Stand', ancha: true },
 ];
 

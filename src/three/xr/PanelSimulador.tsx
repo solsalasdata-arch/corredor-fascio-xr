@@ -60,7 +60,7 @@ export function PanelSimulador() {
     const anchoVisible = 2 * 0.75 * Math.tan(THREE.MathUtils.degToRad(c.fov / 2)) * c.aspect;
     const e = Math.min(0.5, (anchoVisible * 0.92) / 0.9);
     panel.current?.scale.setScalar(e);
-    if (panel.current) panel.current.position.y = c.aspect < 1 ? -0.1 : -0.235;
+    if (panel.current) panel.current.position.y = c.aspect < 1 ? -0.02 : -0.235;
   });
 
   const A = 0.4, C = 0.262, ar = s.simAR;

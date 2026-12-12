@@ -23,6 +23,7 @@ export default function App({ Landing }: { Landing: ComponentType<LandingProps> 
   const [view, setView] = useState<Vista>(vistaInicial);
   const [stand, setStand] = useState(() => new URLSearchParams(window.location.search).get('modo') === 'stand');
   const [vista3D, setVista3D] = useState(() => new URLSearchParams(window.location.search).get('vista'));
+  const [luz, setLuz] = useState(() => new URLSearchParams(window.location.search).get('luz'));
   const ir = useCallback((v: Vista, modoStand = false) => {
     const url = new URL(window.location.href);
     if (v === 'viewer') url.searchParams.set('view', '3d');
@@ -30,10 +31,12 @@ export default function App({ Landing }: { Landing: ComponentType<LandingProps> 
     if (v === 'viewer' && modoStand) url.searchParams.set('modo', 'stand');
     else url.searchParams.delete('modo');
     url.searchParams.delete('vista');
+    url.searchParams.delete('luz');
     url.hash = '';
     window.history.replaceState(null, '', url);
     setStand(modoStand);
     setVista3D(null);
+    setLuz(null);
     setView(v);
   }, []);
 
@@ -43,7 +46,7 @@ export default function App({ Landing }: { Landing: ComponentType<LandingProps> 
   return (
     <LimiteVisor onVolver={() => ir('landing')}>
       <Suspense fallback={<CargandoVisor />}>
-        <Visor stand={stand} vista3D={vista3D} onVolver={() => ir('landing')} />
+        <Visor stand={stand} vista3D={vista3D} luz={luz} onVolver={() => ir('landing')} />
       </Suspense>
     </LimiteVisor>
   );

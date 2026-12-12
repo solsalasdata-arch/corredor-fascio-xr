@@ -168,3 +168,14 @@
   .sim-barra { flex-direction: column; gap: 6px; }
   .sim-rotulo { font-size: 9.5px; letter-spacing: .08em; padding: 8px 12px; }
 }
+
+/* Celular en horizontal: poca altura. Se ocultan el título y las métricas y todo queda en una sola fila para dejar ver la escena. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .barra { flex-direction: row; align-items: center; }
+  .barra .titulo, .metricas { display: none; }
+  .acciones { width: auto; flex: 1; flex-wrap: nowrap; }
+  .ui .acciones button { min-height: 0; }
+  .ui .pildora, .ui .segmentado button { padding: 8px 10px; }
+  .joystick { bottom: 70px; width: 72px; height: 72px; }
+  .pie { bottom: 8px; }
+}
