@@ -232,7 +232,7 @@
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 10.5px; font-weight: 600; letter-spacing: .16em; white-space: nowrap; }
 .lp-chip i, .lp-stand-cabecera i { width: 7px; height: 7px; border-radius: 50%; background: var(--rojo); box-shadow: 0 0 0 4px rgba(214,40,40,.25); animation: lp-pulso 2.4s ease-in-out infinite; }
 @keyframes lp-pulso { 50% { box-shadow: 0 0 0 7px rgba(214,40,40,0); } }
-.lp-stand-panel { padding: 14px; border: 1px solid rgba(255,255,255,.2); border-radius: 20px; background: rgba(255,255,255,.08); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
+.lp-stand-panel { display: flex; flex-direction: column; padding: 14px; border: 1px solid rgba(255,255,255,.2); border-radius: 20px; background: rgba(255,255,255,.08); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
   box-shadow: 0 30px 80px -20px rgba(3,12,26,.7); }
 .lp-stand-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 6px 12px; font-size: 10.5px; font-weight: 600; letter-spacing: .16em; }
 .lp-stand-cabecera span:first-child { display: inline-flex; align-items: center; gap: 9px; }
@@ -245,6 +245,8 @@
 .lp-stand-marco strong { font: 400 clamp(19px, 1.9vw, 24px)/1.15 'Instrument Serif', Georgia, serif; }
 .lp-stand-marco .lp-mono { font-size: 10.5px; letter-spacing: .06em; opacity: .85; }
 .lp-stand-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.lp-stand-vista { order: -1; }
+.lp-stand-cabecera { order: -2; }
 .lp-stand-tabs button { display: flex; flex-direction: column; gap: 5px; text-align: left; padding: 11px 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; background: rgba(11,37,69,.35); color: #fff; cursor: pointer;
   font: 500 12.5px/1.3 'Plus Jakarta Sans', sans-serif; transition: background .25s, border-color .25s, transform .25s var(--suave); }
 .lp-stand-tabs button .lp-mono { font-size: 10.5px; color: #9bd6f5; }

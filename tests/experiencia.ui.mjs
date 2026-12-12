@@ -59,6 +59,35 @@ test('la portada comercial carga los ángulos alternativos al elegirlos', { time
   } finally { await pagina.close(); }
 });
 
+test('los ángulos del stand permiten mover el foco sin cargar imágenes', { timeout: 30000 }, async () => {
+  const pagina = await abrir('comercial', { viewport: { width: 1440, height: 850 } });
+  try {
+    const pestanas = pagina.getByRole('tablist', { name: 'Ángulos del Modo Stand' }).getByRole('tab');
+    const [primera, segunda, ultima] = await pestanas.all();
+    const foco = () => pagina.locator('[role="tab"]:focus').getAttribute('id', { timeout: 1500 });
+    const panel = pagina.getByRole('tabpanel');
+    await primera.focus();
+    assert.equal(await segunda.getAttribute('tabindex'), '-1');
+    await primera.press('ArrowLeft');
+    assert.equal(await foco(), await ultima.getAttribute('id'));
+    await ultima.press('Home');
+    assert.equal(await foco(), await primera.getAttribute('id'));
+    await primera.press('End');
+    await ultima.press('ArrowRight');
+    assert.equal(await foco(), await primera.getAttribute('id'));
+    await primera.press('ArrowRight');
+    assert.equal(await foco(), await segunda.getAttribute('id'));
+    assert.equal(await primera.getAttribute('aria-selected'), 'true');
+    assert.equal(await pagina.locator('.lp-hero-fondo[src]').count(), 1);
+    await segunda.press('Space');
+    await pestanas.and(pagina.getByRole('tab', { name: /Ascensor Urbano/, selected: true })).waitFor();
+    assert.equal(await panel.getAttribute('aria-labelledby'), await segunda.getAttribute('id'));
+    assert.equal(await segunda.getAttribute('aria-controls'), await panel.getAttribute('id'));
+    await segunda.press('Tab');
+    assert.equal(await panel.evaluate((el) => el === document.activeElement), true);
+  } finally { await pagina.close(); }
+});
+
 for (const edicion of ['comercial', 'campana']) {
   test(`${edicion}: las fuentes lentas no provocan un CLS de 0,1`, { timeout: 30000 }, async () => {
     for (const width of [375, 768, 1440]) {

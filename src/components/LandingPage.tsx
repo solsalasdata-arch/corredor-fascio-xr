@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import './landing.css';
 import './landing-oscura.css';
 import { ANGULOS, Encabezado, useRevelado } from './landingComun';
@@ -307,6 +307,19 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
   const [angulosCargados, setAngulosCargados] = useState([0]);
   const [avisoAngulo, setAvisoAngulo] = useState('');
   const solicitudAngulo = useRef(0);
+  function moverFocoAngulo(evento: KeyboardEvent<HTMLButtonElement>, i: number) {
+    const ultimo = ANGULOS.length - 1;
+    let destino: number;
+    switch (evento.key) {
+      case 'ArrowLeft': destino = i === 0 ? ultimo : i - 1; break;
+      case 'ArrowRight': destino = i === ultimo ? 0 : i + 1; break;
+      case 'Home': destino = 0; break;
+      case 'End': destino = ultimo; break;
+      default: return;
+    }
+    evento.preventDefault();
+    evento.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[destino]?.focus();
+  }
   async function elegirAngulo(i: number) {
     const solicitud = ++solicitudAngulo.current;
     if (angulosCargados.includes(i)) {
@@ -384,21 +397,25 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
               <span><i />VISTA PREVIA · MODO STAND</span>
               <span className="lp-mono">{ANGULOS[angulo].n} / 03</span>
             </div>
-            <figure className="lp-stand-marco">
-              {ANGULOS.map((a, i) => angulosCargados.includes(i) && (
-                <img key={a.id} className={i === angulo ? 'lp-activo' : ''} src={a.img} alt={a.alt} aria-hidden={i !== angulo} />
-              ))}
-              <figcaption>
-                <strong>{ANGULOS[angulo].titulo}</strong>
-                <span className="lp-mono">{ANGULOS[angulo].cota}</span>
-              </figcaption>
-            </figure>
             <div className="lp-stand-tabs" role="tablist" aria-label="Ángulos del Modo Stand">
               {ANGULOS.map((a, i) => (
-                <button key={a.id} role="tab" aria-selected={i === angulo} className={i === angulo ? 'lp-activo' : ''} onClick={() => void elegirAngulo(i)}>
+                <button key={a.id} id={`stand-angulo-${a.id}`} type="button" role="tab" aria-controls="stand-angulo-panel"
+                  aria-selected={i === angulo} tabIndex={i === angulo ? 0 : -1} className={i === angulo ? 'lp-activo' : ''}
+                  onKeyDown={(evento) => moverFocoAngulo(evento, i)} onClick={() => void elegirAngulo(i)}>
                   <span className="lp-mono">{a.n}</span>{a.tab}
                 </button>
               ))}
+            </div>
+            <div className="lp-stand-vista" id="stand-angulo-panel" role="tabpanel" aria-labelledby={`stand-angulo-${ANGULOS[angulo].id}`} tabIndex={0}>
+              <figure className="lp-stand-marco">
+                {ANGULOS.map((a, i) => angulosCargados.includes(i) && (
+                  <img key={a.id} className={i === angulo ? 'lp-activo' : ''} src={a.img} alt={a.alt} aria-hidden={i !== angulo} />
+                ))}
+                <figcaption>
+                  <strong>{ANGULOS[angulo].titulo}</strong>
+                  <span className="lp-mono">{ANGULOS[angulo].cota}</span>
+                </figcaption>
+              </figure>
             </div>
             <span className="lp-stand-aviso" role="status">{avisoAngulo}</span>
           </div>
