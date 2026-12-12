@@ -168,6 +168,35 @@ test('un fallo al cargar el GLB muestra una alternativa y se puede reintentar', 
   } finally { await pagina.close(); }
 });
 
+test('una descarga AR que no responde ofrece reintentar y ver imágenes', { timeout: 30000 }, async () => {
+  const pagina = await browser.newPage();
+  let liberar;
+  const pendiente = new Promise((resolver) => { liberar = resolver; });
+  try {
+    await pagina.clock.install();
+    const modeloInicial = (url) => url.pathname.endsWith('/maqueta-actual.glb') && !url.search;
+    await pagina.route(modeloInicial, async (ruta) => {
+      await pendiente;
+      await ruta.abort().catch(() => {});
+    });
+    const descarga = pagina.waitForRequest((req) => modeloInicial(new URL(req.url())));
+    await pagina.goto(base + '/ar/?estado=actual');
+    await descarga;
+    await pagina.getByRole('status').filter({ hasText: 'Cargando la maqueta' }).waitFor();
+
+    await pagina.clock.fastForward(31000);
+    await pagina.getByRole('alert').filter({ hasText: 'La maqueta está tardando' }).waitFor({ timeout: 5000 });
+    await pagina.getByRole('link', { name: 'Ver antes y después', exact: true }).waitFor();
+    await pagina.getByRole('button', { name: 'Reintentar maqueta' }).click();
+    await pagina.waitForFunction(() => document.querySelector('model-viewer').loaded);
+    await pagina.getByRole('alert').filter({ hasText: 'La maqueta está tardando' }).waitFor({ state: 'hidden' });
+    assert.match(await pagina.locator('model-viewer').evaluate((el) => el.src), /maqueta-actual\.glb\?reintento=1$/);
+  } finally {
+    liberar();
+    await pagina.close();
+  }
+});
+
 test('AR sin WebGL muestra la alternativa sin iniciar la descarga del modelo', { timeout: 30000 }, async () => {
   const pagina = await browser.newPage();
   try {
