@@ -71,14 +71,14 @@ function Modulo({ variante, paneles, pantalla, nombre }: { variante: 'A' | 'B'; 
   const m = materiales('propuesta');
   return (
     <group>
-      <mesh geometry={geoSkp(variante, 'metal')} material={m.aceroOscuro} castShadow receiveShadow />
-      <mesh geometry={geoSkp(variante, 'madera')} material={m.madera} castShadow receiveShadow />
-      <mesh geometry={geoSkp(variante, 'vidrio')} material={m.vidrio} />
-      <mesh geometry={geoSkp(variante, 'panel')} material={variante === 'A' ? m.vidrio : m.aceroOscuro} castShadow={variante === 'B'} />
+      <mesh geometry={geoSkp(variante, 'metal')} material={m.paradaMetal} castShadow receiveShadow />
+      <mesh geometry={geoSkp(variante, 'madera')} material={m.paradaMadera} castShadow receiveShadow />
+      <mesh geometry={geoSkp(variante, 'vidrio')} material={m.paradaVidrio} />
+      <mesh geometry={geoSkp(variante, 'panel')} material={variante === 'A' ? m.paradaVidrio : m.paradaMetal} castShadow={variante === 'B'} />
       {variante === 'B' && pantalla && <PantallaInterior />}
       <group position={[0, 2.358, 0.004]} rotation={[PEND, 0, 0]}>
         {VANOS.map(([a, b]) => (
-          <mesh key={a} position={[1.25 - (a + b) / 2, -0.004, -LARGO_TECHO / 2]} material={paneles ? m.panelSolar : m.vidrio} castShadow={paneles} receiveShadow>
+          <mesh key={a} position={[1.25 - (a + b) / 2, -0.004, -LARGO_TECHO / 2]} material={paneles ? m.panelSolar : m.paradaVidrio} castShadow={paneles} receiveShadow>
             <boxGeometry args={[b - a, 0.012, LARGO_TECHO - 0.08]} />
           </mesh>
         ))}

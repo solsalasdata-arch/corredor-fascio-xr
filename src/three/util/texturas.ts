@@ -242,15 +242,15 @@ export function texPodotactil(tipo: 'guia' | 'alerta') {
 // ───────────────────────────── Otros ─────────────────────────────
 export function texPanelSolar() {
   const color = lienzo(256, 512, (ctx, w, h) => {
-    ctx.fillStyle = '#c9ccd1';
+    ctx.fillStyle = '#23262d';
     ctx.fillRect(0, 0, w, h);
     const cx = 6, cy = 12;
     const cw = (w - 8) / cx, ch = (h - 8) / cy;
     for (let i = 0; i < cx; i++)
       for (let j = 0; j < cy; j++) {
-        ctx.fillStyle = '#132447';
+        ctx.fillStyle = '#0f1a36';
         ctx.fillRect(4 + i * cw + 1, 4 + j * ch + 1, cw - 2, ch - 2);
-        ctx.fillStyle = 'rgba(160,180,220,0.25)';
+        ctx.fillStyle = 'rgba(150,170,210,0.18)';
         ctx.fillRect(4 + i * cw + cw / 2 - 0.5, 4 + j * ch + 1, 1, ch - 2);
       }
   });

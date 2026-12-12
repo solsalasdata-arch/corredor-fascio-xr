@@ -54,7 +54,7 @@ function crearSet() {
     acero: std({ color: '#a7aeb5', metalness: 0.9, roughness: 0.32 }),
     aceroOscuro: std({ color: '#2d3238', metalness: 0.8, roughness: 0.4 }),
     aceroOxidado: std({ color: '#6e5444', metalness: 0.5, roughness: 0.8 }),
-    aceroPintado: std({ color: P.primario, metalness: 0.4, roughness: 0.45 }),
+    aceroPintado: std({ color: '#1e1f21', metalness: 0.4, roughness: 0.45 }),
     acento: std({ color: P.secundario, metalness: 0.2, roughness: 0.5 }),
     vidrio: new THREE.MeshPhysicalMaterial({
       color: '#d8eef0', metalness: 0, roughness: 0.04, transparent: true, opacity: 0.22, envMapIntensity: 1.6,
@@ -63,6 +63,13 @@ function crearSet() {
     vidrioOscuro: std({ color: '#1a2228', metalness: 0.6, roughness: 0.08, envMapIntensity: 1.4 }),
     panelSolar: std({ ...t.panelSolar, metalness: 0.55, roughness: 0.22, envMapIntensity: 1.3 }),
     madera: std({ ...t.madera, roughness: 0.65 }),
+    // Parada: colores tomados de las referencias (fotos del refugio y PARADA 3D.skp).
+    paradaMetal: std({ color: '#1e1f21', metalness: 0.55, roughness: 0.5 }),
+    paradaMadera: std({ ...t.madera, color: new THREE.Color(1.35, 1.12, 0.85), roughness: 0.6 }),
+    paradaVidrio: new THREE.MeshPhysicalMaterial({
+      color: '#ccebf4', metalness: 0, roughness: 0.04, transparent: true, opacity: 0.25, envMapIntensity: 1.6,
+      clearcoat: 1, clearcoatRoughness: 0.05, side: THREE.DoubleSide, depthWrite: false,
+    }),
     goma: std({ color: '#151617', roughness: 0.9 }),
     llanta: std({ color: '#b7bcc1', metalness: 0.85, roughness: 0.35 }),
     ledCalido: std({ color: '#fff1d6', emissive: '#ffd59a', emissiveIntensity: 2.5, roughness: 0.4 }),
