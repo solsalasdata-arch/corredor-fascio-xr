@@ -5,12 +5,12 @@ import { T } from '../../config/trazado';
 import { useEscena, type Estado } from '../../store/useEscena';
 
 /** Último pedido de waypoint ya aplicado (evita re-aplicar al cambiar de modo). */
-let consumido = 0;
+let consumido: ReturnType<typeof useEscena.getState>['waypoint'] = null;
 
 export function waypointPendiente(): Waypoint | null {
   const w = useEscena.getState().waypoint;
-  if (!w || w.n === consumido) return null;
-  consumido = w.n;
+  if (!w || w === consumido) return null;
+  consumido = w;
   return propuestaConfig.waypoints.find((x) => x.id === w.id) ?? null;
 }
 

@@ -77,7 +77,7 @@ function Cargando() {
         <div className="cargando-sub2">{C.hud.firma}</div>
         <div className="cargando-cand">{C.hud.titulo}</div>
         <div className="cargando-titulo">{C.hud.lugar}</div>
-        <div className="cargando-barra"><span style={{ width: `${Math.max(5, progress)}%` }} /></div>
+        <div className="cargando-barra"><span style={{ transform: `scaleX(${Math.max(5, progress) / 100})` }} /></div>
         <div className="cargando-sub">Cargando <span className="mono">{Math.round(progress)}%</span></div>
       </div>
     </div>
@@ -206,7 +206,7 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
     { id: 'comparar', texto: 'Comparar' },
     { id: 'propuesta', texto: 'Propuesta' },
   ];
-  const vars = { '--primario': P.primario, '--rojo': P.secundario, '--marino': P.oscuro, '--claro': P.claro } as CSSProperties;
+  const vars = { '--primario': P.primario, '--profundo': P.profundo, '--rojo': P.secundario, '--marino': P.oscuro, '--claro': P.claro } as CSSProperties;
 
   const avisoSolicitud = solicitud && (
     <div className="solicitud-xr">

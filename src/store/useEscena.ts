@@ -17,8 +17,8 @@ interface EstadoEscena {
   vistaTecnica: boolean;
   modulos: ModulosPropuesta;
   hotspot: HotspotActivo | null;
-  /** Pedido de salto a waypoint (n cambia en cada pedido para re-disparar). */
-  waypoint: { id: string; n: number } | null;
+  /** Cada salto crea un nuevo pedido, incluso cuando se repite el destino. */
+  waypoint: { id: string } | null;
   /** Posición del corte del comparador en pantalla: 0 = borde izquierdo (100% Actual), 1 = borde derecho (100% Propuesta). */
   divisor: number;
   /** Joystick táctil del modo peatón (-1..1). */
@@ -93,8 +93,8 @@ export const useEscena = create<EstadoEscena>((set, get) => ({
   irAWaypoint: (id, usarModoSugerido = false) => {
     const wp = propuestaConfig.waypoints.find((w) => w.id === id);
     if (!wp) return;
-    const { waypoint, modoNav, enXR, simVR } = get();
-    const cambios: Partial<EstadoEscena> = { waypoint: { id, n: (waypoint?.n ?? 0) + 1 } };
+    const { modoNav, enXR, simVR } = get();
+    const cambios: Partial<EstadoEscena> = { waypoint: { id } };
     if (!enXR && (modoNav === 'recorrido' || (usarModoSugerido && !simVR))) cambios.modoNav = wp.modoSugerido;
     set(cambios);
   },
