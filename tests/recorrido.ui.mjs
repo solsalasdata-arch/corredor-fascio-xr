@@ -38,6 +38,35 @@ test('la comparación pública no necesita WebGL ni cargar el visor', { timeout:
   } finally { await pagina.close(); }
 });
 
+test('la ficha imprimible presenta las imágenes completas y la autoría', { timeout: 30000 }, async () => {
+  const pagina = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  try {
+    await pagina.addInitScript(() => {
+      window.print = () => { window.solicitoImprimir = true; };
+    });
+    await pagina.goto(base + '/');
+    await pagina.getByRole('link', { name: 'Abrir ficha para imprimir' }).press('Enter', { timeout: 8000 });
+    const imprimir = pagina.getByRole('button', { name: 'Imprimir / guardar PDF' });
+    await imprimir.press('Enter', { timeout: 5000 });
+    assert.equal(await pagina.evaluate(() => window.solicitoImprimir), true);
+    await pagina.getByRole('slider', { name: 'Mostrar propuesta' }).press('Home');
+
+    await pagina.emulateMedia({ media: 'print' });
+    await imprimir.waitFor({ state: 'hidden' });
+    await pagina.getByText('Propuesta de Sol Brenda Salas', { exact: true }).waitFor();
+    assert.equal(await pagina.getByRole('slider').count(), 0);
+    const imagenes = pagina.locator('.comparacion-estatica img');
+    const [hoy, propuesta] = await imagenes.evaluateAll((els) => els.map((img) => ({
+      x: img.getBoundingClientRect().x,
+      corte: getComputedStyle(img).clipPath,
+      cargada: img.naturalWidth > 0,
+    })));
+    assert.ok(hoy.cargada && propuesta.cargada);
+    assert.ok(hoy.x < propuesta.x);
+    assert.equal(propuesta.corte, 'none');
+  } finally { await pagina.close(); }
+});
+
 test('WebGL no disponible: el visor muestra alternativa y permite reintentar', { timeout: 30000 }, async () => {
   const pagina = await browser.newPage();
   try {
