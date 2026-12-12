@@ -291,7 +291,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
     <CotizacionCtx.Provider value={cotizacion}>
     <div className="lp" ref={raiz}>
       <nav className={`lp-nav ${arriba ? 'lp-nav-clara' : ''}`}>
-        <a className="lp-marca" href="#inicio">
+        <a className="lp-marca" href="#inicio" aria-label="Corredor Av. Fascio · XR">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
             <rect x="2.5" y="2.5" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1" />
             <path d="M2.5 15.5h19M8.5 2.5v19M8.5 9h13" fill="none" stroke="currentColor" strokeWidth="1" />
