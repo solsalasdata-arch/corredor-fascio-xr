@@ -11,6 +11,17 @@ const HONORARIOS = { a: 350, b: 680 };
 /** Cotización de respaldo (ARS por USD) si dolarapi.com no responde; también se edita en pantalla. */
 const COTIZACION_RESPALDO = 1500;
 
+const FOTO = (n: string) => `${import.meta.env.BASE_URL}img/${n}.webp`;
+/** Galería de vistas: cada tarjeta abre el visor 3D en ese punto de vista. */
+const VISTAS = [
+  { titulo: 'Nodo de Transporte Educativo', tipo: 'PARADA · VEREDA NORTE', img: FOTO('stand-nodo'), href: '?view=3d&vista=refugio', alt: 'Refugio, tótem y dársena del Nodo Educativo', ancha: true },
+  { titulo: 'Ascensor Urbano 2', tipo: 'EXPLANADA · PÓRTICO', img: FOTO('stand-ascensor'), href: '?view=3d&vista=ascensor', alt: 'Explanada, tótem y pórtico del Ascensor Urbano 2' },
+  { titulo: 'Corredor completo', tipo: 'SENADOR PÉREZ – BALCARCE', img: FOTO('stand-corredor'), href: '?view=3d&vista=corredor', alt: 'Vista del corredor completo de Av. Fascio' },
+  { titulo: 'Vista aérea', tipo: 'NODO INTERMODAL', img: FOTO('campana/aerea'), href: '?view=3d&vista=nodo', alt: 'Vista aérea del nodo intermodal' },
+  { titulo: 'Hora dorada', tipo: 'ILUMINACIÓN · ATARDECER', img: FOTO('campana/parada-dorada'), href: '?view=3d&vista=refugio', alt: 'La parada al atardecer' },
+  { titulo: 'Modo Stand', tipo: 'RECORRIDO AUTOMÁTICO', img: FOTO('campana/ascensor'), href: '?view=3d&modo=stand', alt: 'Recorrido automático del Modo Stand', ancha: true },
+];
+
 const VISORES = {
   q2: { nombre: 'Meta Quest 2', corto: '128 GB', usd: 250 },
   q3s: { nombre: 'Meta Quest 3S', corto: '128 GB', usd: 350 },
@@ -301,6 +312,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
           <span className="lp-marca-txt">CORREDOR AV. FASCIO · XR</span>
         </a>
         <div className="lp-anclas">
+          <a href="#vistas"><i>00</i> Vistas</a>
           <a href="#proyecto"><i>01</i> Proyecto</a>
           <a href="#visores"><i>02</i> Visores XR</a>
           <a href="#calculadora"><i>03</i> Calculadora</a>
@@ -326,7 +338,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
               carril exclusivo bus y conexión peatonal a <span className="lp-mono">10 m</span> del Ascensor. Se recorre en pantalla, en visor VR, en Realidad Mixta o como maqueta AR en el celular.
             </p>
             <div className="lp-ctas lp-rev">
-              <button className="lp-btn lp-btn-pral" onClick={() => onAbrirVisor(true)}>Entrar en Modo Stand 3D →</button>
+              <button className="lp-btn lp-btn-pral lp-btn-flecha" onClick={() => onAbrirVisor(true)}>Entrar en Modo Stand 3D<i aria-hidden="true">→</i></button>
               <a className="lp-btn lp-btn-linea" href="./ar/">Maqueta AR en el celular ↗</a>
               <a className="lp-btn lp-btn-linea" href="#visores">Simular Recorrido / Presupuesto ↓</a>
             </div>
@@ -369,6 +381,25 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
           <li><b>VR + AR</b><span>WebXR Multiplataforma</span></li>
         </ul>
       </div>
+
+      <section className="lp-sec lp-galeria" id="vistas">
+        <header className="lp-gal-cab lp-rev">
+          <div>
+            <p className="lp-pastilla"><i />6 vistas del modelo · escala 1:1</p>
+            <h2>Recorré el corredor <em>vista por vista</em>.</h2>
+          </div>
+          <button className="lp-gal-todas" onClick={() => onAbrirVisor()}>Abrir el visor completo →</button>
+        </header>
+        <div className="lp-gal-grilla">
+          {VISTAS.map((v) => (
+            <a key={v.titulo} className={`lp-gal-item lp-rev ${v.ancha ? 'lp-gal-ancha' : ''}`} href={v.href}>
+              <img src={v.img} alt={v.alt} loading="lazy" />
+              <span className="lp-gal-flecha" aria-hidden="true">↗</span>
+              <span className="lp-gal-pie"><strong>{v.titulo}</strong><small className="lp-mono">{v.tipo}</small></span>
+            </a>
+          ))}
+        </div>
+      </section>
 
       <section className="lp-sec" id="proyecto">
         <Encabezado indice="01 / VISIÓN Y DOBLE IMPACTO" titulo={<>Validación técnica en gabinete, <em>participación ciudadana</em> en la calle.</>} />
@@ -469,8 +500,25 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
         <p className="lp-nota lp-rev"><i>50% de anticipo al iniciar la etapa y 50% contra entrega final. Incluye 2 rondas de ajustes técnicos.</i></p>
       </section>}
 
-      <footer className="lp-sec lp-oscura lp-pie" id="contacto">
-        <div className="lp-grilla">
+      <section className="lp-sec lp-cierre-sec">
+        <div className="lp-cierre lp-rev">
+          <div className="lp-cierre-texto">
+            <p className="lp-pastilla"><i />Listo para el stand · pantalla, visor o celular</p>
+            <h2>La avenida que viene, <em>antes de la obra</em>.</h2>
+            <p>Abrí el gemelo digital en cualquier navegador, compará el antes y el después y llevá la maqueta a la mesa con realidad aumentada.</p>
+            <div className="lp-ctas">
+              <button className="lp-btn lp-btn-pral lp-btn-flecha" onClick={() => onAbrirVisor()}>Abrir Gemelo Digital 3D<i aria-hidden="true">→</i></button>
+              <a className="lp-btn lp-btn-linea" href="./ar/">Maqueta AR ↗</a>
+            </div>
+          </div>
+          <div className="lp-cierre-collage" aria-hidden="true">
+            {VISTAS.slice(0, 4).map((v) => <img key={v.titulo} src={v.img} alt="" loading="lazy" />)}
+          </div>
+        </div>
+      </section>
+
+      <footer className="lp-sec lp-pie lp-pie2" id="contacto">
+        <div className="lp-pie2-grilla">
           <div className="lp-pie-firma">
             <p className="lp-micro">Contacto</p>
             <h3>Lic. Sol Brenda Salas</h3>
@@ -480,8 +528,22 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
               <a href="https://www.linkedin.com/in/sol-salas-ds" target="_blank" rel="noreferrer">LinkedIn ↗</a>
             </div>
           </div>
-          <button className="lp-btn lp-btn-pral lp-pie-cta" onClick={() => onAbrirVisor()}>Abrir Gemelo Digital 3D →</button>
+          <nav aria-label="Secciones">
+            <b>Navegar</b>
+            <a href="#vistas">Vistas</a>
+            <a href="#proyecto">Proyecto</a>
+            <a href="#visores">Visores XR</a>
+            <a href="#calculadora">Calculadora</a>
+          </nav>
+          <nav aria-label="Experiencia">
+            <b>Experiencia</b>
+            <a href="?view=3d">Visor 3D</a>
+            <a href="?view=3d&modo=stand">Modo Stand</a>
+            <a href="./ar/">Maqueta AR</a>
+          </nav>
         </div>
+        <p className="lp-pie2-marca" aria-hidden="true">Fascio</p>
+        <p className="lp-pie2-legal"><span>San Salvador de Jujuy · Av. Gdor. J. M. Fascio (900–1100)</span><a href="#inicio">Volver arriba ↑</a></p>
       </footer>
     </div>
     </CotizacionCtx.Provider>
