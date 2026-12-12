@@ -197,6 +197,43 @@ test('una descarga AR que no responde ofrece reintentar y ver imágenes', { time
   }
 });
 
+test('la preparación y la descarga AR comparten los mismos 30 segundos', { timeout: 30000 }, async () => {
+  const pagina = await browser.newPage();
+  let servirManifiesto;
+  let soltarModelo;
+  const manifiestoPendiente = new Promise((resolver) => { servirManifiesto = resolver; });
+  const modeloPendiente = new Promise((resolver) => { soltarModelo = resolver; });
+  try {
+    await pagina.clock.install();
+    await pagina.route('**/ar/manifiesto.json', async (ruta) => {
+      await manifiestoPendiente;
+      await ruta.continue().catch(() => {});
+    });
+    await pagina.route('**/ar/maqueta-actual.glb', async (ruta) => {
+      await modeloPendiente;
+      await ruta.abort().catch(() => {});
+    });
+    const manifiesto = pagina.waitForRequest('**/ar/manifiesto.json');
+    await pagina.goto(base + '/ar/?estado=actual', { waitUntil: 'commit' });
+    await manifiesto;
+    const carga = pagina.getByRole('status').filter({ hasText: 'Cargando la maqueta' });
+    await carga.waitFor();
+    await pagina.clock.fastForward(20000);
+    const descarga = pagina.waitForRequest('**/ar/maqueta-actual.glb');
+    servirManifiesto();
+    await descarga;
+    await carga.waitFor();
+
+    await pagina.clock.fastForward(11000);
+    await pagina.getByRole('alert').filter({ hasText: 'La maqueta está tardando' }).waitFor({ timeout: 5000 });
+    await pagina.getByRole('link', { name: 'Ver antes y después', exact: true }).waitFor();
+  } finally {
+    servirManifiesto();
+    soltarModelo();
+    await pagina.close();
+  }
+});
+
 test('AR sin WebGL muestra la alternativa sin iniciar la descarga del modelo', { timeout: 30000 }, async () => {
   const pagina = await browser.newPage();
   try {

@@ -132,24 +132,28 @@
     mostrarQR();
 
     let visorListo = false;
-    let plazo;
+    let plazo = null;
     const inicio = new AbortController();
     const reintentos = new Map();
-    const esperar = (alVencer) => {
+    const terminarEspera = () => {
       clearTimeout(plazo);
+      plazo = null;
+    };
+    const empezarEspera = () => {
+      if (plazo !== null) return;
       plazo = setTimeout(() => {
-        alVencer?.();
+        if (!visorListo) inicio.abort();
         mostrarError('La maqueta está tardando más de lo esperado. Podés reintentar o ver las imágenes.');
       }, 30000);
     };
     const mostrarError = (texto = 'No pudimos cargar la maqueta. Podés reintentar o ver las imágenes.') => {
-      clearTimeout(plazo);
+      terminarEspera();
       mensaje.textContent = texto;
       carga.hidden = true;
       error.hidden = false;
     };
     const elegir = (estado, reintentar = false) => {
-      esperar();
+      empezarEspera();
       carga.hidden = false;
       error.hidden = true;
       errorAR.classList.remove('visible');
@@ -174,7 +178,7 @@
     });
     mv.addEventListener('load', (evento) => {
       if (evento.detail.url !== mv.src) return;
-      clearTimeout(plazo);
+      terminarEspera();
       carga.hidden = true;
       error.hidden = true;
       sinAR.classList.toggle('visible', !mv.canActivateAR && matchMedia('(hover: none)').matches);
@@ -183,7 +187,7 @@
       errorAR.classList.toggle('visible', evento.detail.status === 'failed');
     });
     botones.forEach((b) => { b.disabled = true; });
-    esperar(() => inicio.abort());
+    empezarEspera();
     const sinWebGL = new Error('La maqueta necesita WebGL 2. Podés reintentar o ver las imágenes sin 3D.');
     try {
       const gl = document.createElement('canvas').getContext('webgl2');
