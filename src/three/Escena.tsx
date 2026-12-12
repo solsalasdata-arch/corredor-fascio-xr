@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { XR } from '@react-three/xr';
+import { Euler, Matrix4, Vector3 } from 'three';
 import { xrStore } from './xr/xrStore';
 import { muestraActual, muestraPropuesta, useEscena } from '../store/useEscena';
 import { Entorno } from './escena/Entorno';
@@ -17,6 +18,7 @@ import { Comparador } from './Comparador';
 import { VistaTecnica } from './VistaTecnica';
 import { PostEfectos } from './PostEfectos';
 import { ControlesCamara } from './navegacion/ControlesCamara';
+import { VISTA_INICIAL } from './navegacion/waypoints';
 import { OrigenXR } from './xr/OrigenXR';
 import { PanelSimulador } from './xr/PanelSimulador';
 import { esMovil } from './util/dispositivo';
@@ -35,6 +37,16 @@ function VigilarWebGL() {
 
 /** Escena 3D completa del corredor Av. Fascio. */
 export function Escena() {
+  const [camaraInicial] = useState(() => {
+    const { modoNav, waypoint } = useEscena.getState();
+    const lentes = { fov: 55, near: 0.1, far: 1200 };
+    if (modoNav !== 'orbital' || waypoint) {
+      return { ...lentes, position: [-18, 9.5, -7.5] as const };
+    }
+    const { pos, objetivo } = VISTA_INICIAL;
+    const rotation = new Euler().setFromRotationMatrix(new Matrix4().lookAt(pos, objetivo, new Vector3(0, 1, 0)));
+    return { ...lentes, position: pos.toArray(), rotation };
+  });
   const estado = useEscena((s) => s.estado);
   // Realidad mixta (passthrough): solo se dibujan la parada y el Ascensor sobre la calle real.
   const ar = useEscena((s) => s.enAR);
@@ -46,7 +58,7 @@ export function Escena() {
     <Canvas
       shadows={reducida ? false : 'percentage'}
       dpr={reducida ? 1 : [1, esMovil ? 1.5 : 1.75]}
-      camera={{ position: [-18, 9.5, -7.5], fov: 55, near: 0.1, far: 1200 }}
+      camera={camaraInicial}
       gl={{ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
       onCreated={({ gl }) => {
         gl.localClippingEnabled = true;
