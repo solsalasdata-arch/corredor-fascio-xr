@@ -262,7 +262,7 @@ export const propuestaConfig = {
       id: 'refugio',
       titulo: '2. Parada Inteligente y Dársena (Vereda Norte · Ascensor)',
       corto: 'Nodo Educativo',
-      posicion: [13, 1.7, -10.5],
+      posicion: [11, 1.7, -9.7],
       objetivo: [-4, 1.4, -7.5],
       modoSugerido: 'peaton',
     },

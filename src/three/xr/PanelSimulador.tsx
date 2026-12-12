@@ -35,6 +35,7 @@ function AnclaAR() {
 export function PanelSimulador() {
   const s = useEscena();
   const g = useRef<THREE.Group>(null);
+  const panel = useRef<THREE.Group>(null);
   const iniciado = useRef(false);
 
   // Siempre legible: se dibuja por encima de la escena aunque haya un objeto más cerca que el panel.
@@ -54,6 +55,12 @@ export function PanelSimulador() {
     o.position.copy(camera.position);
     if (!iniciado.current) { o.quaternion.copy(camera.quaternion); iniciado.current = true; }
     else o.quaternion.slerp(camera.quaternion, 1 - Math.exp(-dt * 7));
+    // En pantallas angostas (celular vertical) el panel se achica para entrar completo y sube para no tapar el joystick.
+    const c = camera as THREE.PerspectiveCamera;
+    const anchoVisible = 2 * 0.75 * Math.tan(THREE.MathUtils.degToRad(c.fov / 2)) * c.aspect;
+    const e = Math.min(0.5, (anchoVisible * 0.92) / 0.9);
+    panel.current?.scale.setScalar(e);
+    if (panel.current) panel.current.position.y = c.aspect < 1 ? -0.1 : -0.235;
   });
 
   const A = 0.4, C = 0.262, ar = s.simAR;
@@ -61,7 +68,7 @@ export function PanelSimulador() {
     <>
       {ar && s.estado === 'propuesta' && <AnclaAR />}
       <group ref={g}>
-        <group position={[0, -0.235, -0.75]} rotation={[-0.3, 0, 0]} scale={0.5}>
+        <group ref={panel} position={[0, -0.235, -0.75]} rotation={[-0.3, 0, 0]} scale={0.5}>
           <mesh position={[0, 0, -0.012]} userData={{ fondo: true }}>
             <boxGeometry args={[0.9, 0.66, 0.01]} />
             <meshBasicMaterial color={P.oscuro} transparent opacity={0.78} toneMapped={false} />

@@ -105,9 +105,10 @@
 .lp-visor.lp-destacado { border-color: var(--celeste); background: rgba(0, 143, 213, .1); }
 .lp-visor-nivel { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; min-height: 52px; align-content: flex-start; }
 .lp-visor-nivel .lp-badge { margin: 0; }
-.lp-fotos { display: flex; gap: 6px; margin: 6px 0 18px; }
-.lp-fotos img { flex: 1; min-width: 0; aspect-ratio: 16 / 10; object-fit: contain; background: #fff; padding: 16px; border-radius: 2px; display: block; }
-.lp-fotos img + img, .lp-fotos img:has(+ img) { aspect-ratio: 8 / 10; padding: 8px; }
+.lp-fotos { position: relative; margin: 6px 0 18px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; background: #dfe3e8; }
+.lp-fotos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Segunda foto (Vive XR Elite): miniatura superpuesta en la esquina. */
+.lp-fotos img + img { inset: auto 10px 10px auto; width: 38%; height: auto; aspect-ratio: 1; border-radius: 8px; border: 1px solid rgba(11, 37, 69, .18); box-shadow: 0 8px 22px -8px rgba(0, 0, 0, .55); }
 .lp-creditos { margin-top: 14px !important; font-size: 11.5px; opacity: .55; }
 .lp-visor h3 { font-size: 20px; margin-bottom: 16px; }
 .lp-visor h3 small { letter-spacing: .1em; font-size: 11px; line-height: 1.5; }
@@ -258,7 +259,6 @@
 .lp-oscura { background: radial-gradient(120% 80% at 85% 0%, #123a66 0%, var(--tinta) 55%); }
 .lp-specs b { letter-spacing: -.01em; }
 .lp-visor, .lp-modalidades article, .lp-factura, .lp-preset-btn { border-radius: 14px; }
-.lp-fotos img { border-radius: 10px; }
 .lp-contador, .lp-cotiz-fuentes { border-radius: 10px; overflow: hidden; }
 .lp-visor { background: rgba(255,255,255,.045); transition: transform .35s var(--suave), border-color .25s, background .25s; }
 .lp-visor:hover { transform: translateY(-4px); border-color: rgba(255,255,255,.34); background: rgba(255,255,255,.07); }

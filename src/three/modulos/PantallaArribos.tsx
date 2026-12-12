@@ -15,7 +15,7 @@ function crear() {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
-  const mat = new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 1.1, roughness: 0.25, metalness: 0 });
+  const mat = new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.8, roughness: 0.25, metalness: 0 });
   registrarExtra('propuesta', mat);
   return { canvas, tex, mat, ultimo: -1 };
 }
@@ -25,7 +25,7 @@ function dibujar(t: number) {
   const ctx = p.canvas.getContext('2d')!;
   const cfg = propuestaConfig;
   const P = cfg.paletaCampana;
-  ctx.fillStyle = '#060b14';
+  ctx.fillStyle = '#eef1f5';
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = P.primario;
   ctx.fillRect(0, 0, W, 96);
@@ -46,7 +46,7 @@ function dibujar(t: number) {
 
   cfg.lineasColectivo.forEach((l, i) => {
     const y = 108 + i * 100;
-    ctx.fillStyle = i % 2 ? '#0c1524' : '#0f1b2e';
+    ctx.fillStyle = i % 2 ? '#f7f9fb' : '#ffffff';
     ctx.fillRect(12, y, W - 24, 92);
     ctx.fillStyle = l.color;
     ctx.fillRect(24, y + 14, 84, 64);
@@ -55,10 +55,10 @@ function dibujar(t: number) {
     ctx.textAlign = 'center';
     ctx.fillText(l.linea, 66, y + 47);
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#9fb3c8';
+    ctx.fillStyle = '#5b6b7d';
     ctx.font = 'bold 17px Inter, Arial, sans-serif';
     ctx.fillText(l.minutos === null ? l.empresa.toUpperCase() : `LÍNEA ${l.linea} · ${l.empresa.toUpperCase()}`, 124, y + 20);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#0e1a2b';
     ctx.font = 'bold 21px Inter, Arial, sans-serif';
     ctx.fillText(l.destino, 124, y + 46, W - 150);
     let tiempo: string;
@@ -69,7 +69,7 @@ function dibujar(t: number) {
       tiempo = rest <= 0 ? 'ARRIBANDO' : `${Math.ceil(rest / 60)} min`;
       if (l.nota) tiempo += ` · ${l.nota}`;
     }
-    ctx.fillStyle = tiempo.startsWith('ARRIBANDO') ? '#4dff7a' : l.minutos === null ? P.secundario : '#ffb020';
+    ctx.fillStyle = tiempo.startsWith('ARRIBANDO') ? '#12813a' : l.minutos === null ? P.primario : '#b45309';
     ctx.font = 'bold 22px Inter, Arial, sans-serif';
     ctx.fillText(tiempo, 124, y + 75, l.frecuenciaEscolar ? W - 250 : W - 150);
     if (l.frecuenciaEscolar) {
@@ -85,9 +85,9 @@ function dibujar(t: number) {
 
   // Mapa esquemático de recorridos
   const my = 520;
-  ctx.fillStyle = '#0c1524';
+  ctx.fillStyle = '#ffffff';
   ctx.fillRect(12, my, W - 24, H - my - 60);
-  ctx.fillStyle = '#9fb3c8';
+  ctx.fillStyle = '#5b6b7d';
   ctx.font = 'bold 20px Inter, Arial, sans-serif';
   ctx.fillText('MAPA DE RECORRIDOS', 28, my + 26);
   const rutas: [string, number[][]][] = [
@@ -108,11 +108,11 @@ function dibujar(t: number) {
   }
   ctx.setLineDash([]);
   const pulso = 10 + Math.sin(t * 4) * 3;
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#0e1a2b';
   ctx.beginPath();
   ctx.arc(256, 640, pulso, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#0e1a2b';
   ctx.font = 'bold 18px Inter, Arial, sans-serif';
   ctx.fillText('USTED ESTÁ AQUÍ · FASCIO Y LAMADRID', 150, 800);
   ctx.fillStyle = P.secundario;

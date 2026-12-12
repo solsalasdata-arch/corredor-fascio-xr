@@ -1,10 +1,12 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import './landing.css';
+import './landing-oscura.css';
 import { ANGULOS, Encabezado, useRevelado } from './landingComun';
 import { ComparacionEstatica } from './ComparacionEstatica';
 import { RecorridoGuiado } from './RecorridoGuiado';
 
-/** Honorarios y hardware en USD (moneda principal). El ARS se calcula con la cotización activa. */
+/** Honorarios en USD. La sección está oculta hasta actualizar los valores: poner MOSTRAR_HONORARIOS en true para volver a publicarla. */
+const MOSTRAR_HONORARIOS = false;
 const HONORARIOS = { a: 350, b: 680 };
 /** Cotización de respaldo (ARS por USD) si dolarapi.com no responde; también se edita en pantalla. */
 const COTIZACION_RESPALDO = 1500;
@@ -289,7 +291,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
   const cotizacion = useCotizacionEnVivo();
   return (
     <CotizacionCtx.Provider value={cotizacion}>
-    <div className="lp" ref={raiz}>
+    <div className="lp lp-noche" ref={raiz}>
       <nav className={`lp-nav ${arriba ? 'lp-nav-clara' : ''}`}>
         <a className="lp-marca" href="#inicio">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -302,7 +304,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
           <a href="#proyecto"><i>01</i> Proyecto</a>
           <a href="#visores"><i>02</i> Visores XR</a>
           <a href="#calculadora"><i>03</i> Calculadora</a>
-          <a href="#honorarios"><i>04</i> Honorarios</a>
+          {MOSTRAR_HONORARIOS && <a href="#honorarios"><i>04</i> Honorarios</a>}
         </div>
         <button className="lp-btn lp-btn-pral lp-btn-chico" onClick={() => onAbrirVisor()}>EXPLORAR GEMELO 3D ↗</button>
       </nav>
@@ -436,7 +438,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
         <Calculadora />
       </section>
 
-      <section className="lp-sec" id="honorarios">
+      {MOSTRAR_HONORARIOS && <section className="lp-sec" id="honorarios">
         <Encabezado indice="04 / HONORARIOS PROFESIONALES & CRONOGRAMA" titulo={<>Desarrollo en <em>10 a 14 días</em> corridos.</>} />
         <ol className="lp-fases lp-rev">
           <li><span className="lp-micro">Fase 01 · <span className="lp-mono">Días 1–4</span></span><p>Calibración e integración CAD/BIM.</p></li>
@@ -465,7 +467,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
           </article>
         </div>
         <p className="lp-nota lp-rev"><i>50% de anticipo al iniciar la etapa y 50% contra entrega final. Incluye 2 rondas de ajustes técnicos.</i></p>
-      </section>
+      </section>}
 
       <footer className="lp-sec lp-oscura lp-pie" id="contacto">
         <div className="lp-grilla">

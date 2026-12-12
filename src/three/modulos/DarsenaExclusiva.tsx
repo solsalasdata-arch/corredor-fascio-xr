@@ -10,6 +10,7 @@ import { materiales, registrarExtra } from '../util/materiales';
 import { texTextoVial } from '../util/texturas';
 import { Caja } from '../escena/Elementos';
 import { mergeSimple } from '../escena/Calle';
+import { CANTEROS, Canteros } from './Canteros';
 
 export const LARGO_DARSENA = 18;
 
@@ -70,6 +71,7 @@ export function DarsenaExclusiva() {
     const sep: THREE.BufferGeometry[] = [], tac: THREE.BufferGeometry[] = [];
     for (const r of carril) {
       for (let x = r.x0 + 1.2; x < r.x1 - 1; x += 3) {
+        if (CANTEROS.some(([a, b]) => x + 2.2 > a && x - 1 < b)) continue;
         const g = new THREE.BoxGeometry(1.1, 0.09, 0.16); g.translate(x, 0.045, 0); sep.push(g);
         const t = new THREE.BoxGeometry(0.14, 0.035, 0.14); t.translate(x + 1.5, 0.018, 0); tac.push(t);
       }
@@ -87,6 +89,7 @@ export function DarsenaExclusiva() {
       {leyendas.map((x) => (
         <Leyenda key={x} x={x} z={zc} texto="SOLO BUS" />
       ))}
+      <Canteros />
       <Darsena xc={X_DETENIDO} />
       <Darsena xc={X_DETENIDO_SECUNDARIA} />
     </group>

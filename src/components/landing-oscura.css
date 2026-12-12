@@ -1,0 +1,72 @@
+/* Tema oscuro de la landing comercial: navbar cápsula flotante, botones píldora y tarjetas de vidrio. Sólo aplica con .lp-noche. */
+.lp-noche { --fondo: #060b14; --panel: rgba(255, 255, 255, .045); --borde: rgba(255, 255, 255, .11); --texto: #e8eef6; --tenue: rgba(232, 238, 246, .62);
+  --filete: var(--borde); --caliza: #0a1220; background: var(--fondo); color: var(--texto); scroll-padding-top: 96px; }
+
+/* Navbar cápsula */
+.lp-noche .lp-nav, .lp-noche .lp-nav-clara { top: 14px; height: 58px; width: min(1180px, calc(100% - 28px)); margin: 14px auto 0; padding: 0 10px 0 22px; border-radius: 999px;
+  color: #fff; background: rgba(10, 17, 30, .72); border: 1px solid var(--borde); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 18px 50px -24px rgba(0, 0, 0, .9); }
+.lp-noche .lp-nav-clara { background: rgba(10, 17, 30, .38); }
+.lp-noche .lp-anclas a i { color: var(--celeste); opacity: 1; }
+.lp-noche .lp-nav .lp-btn-pral, .lp-noche .lp-nav-clara .lp-btn-pral { background: #fff; color: #060b14 !important; box-shadow: none; }
+.lp-noche .lp-nav .lp-btn-pral:hover { background: var(--celeste); color: #fff !important; }
+.lp-noche .lp-hero { margin-top: -72px; background: var(--fondo); }
+.lp-noche .lp-stand .lp-hero-velo { background: linear-gradient(100deg, rgba(6,11,20,.96) 0%, rgba(6,11,20,.8) 42%, rgba(6,11,20,.4) 100%), linear-gradient(180deg, rgba(6,11,20,.5) 0%, transparent 30%, var(--fondo) 100%); }
+
+/* Tipografía: sans ligera con cursiva serif de acento */
+.lp-noche h1, .lp-noche h2 { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 300; letter-spacing: -.04em; line-height: 1.06; }
+.lp-noche h1 { font-size: clamp(2.5rem, 5.2vw, 4.6rem); }
+.lp-noche h2 { font-size: clamp(1.9rem, 3.6vw, 3.1rem); }
+.lp-noche h1 em, .lp-noche h2 em { font-family: 'Instrument Serif', Georgia, serif; font-size: 1.12em; letter-spacing: -.02em; color: #5cc1f2; }
+
+/* Botones píldora */
+.lp-noche .lp-btn { border-radius: 999px; }
+.lp-noche .lp-btn-tinta { background: #fff; color: #060b14 !important; }
+.lp-noche .lp-btn-tinta:hover { background: var(--celeste); color: #fff !important; }
+.lp-noche .lp-btn-linea { border-color: rgba(255, 255, 255, .3); color: #fff; }
+
+/* Secciones */
+.lp-noche .lp-sec { background: var(--fondo); }
+.lp-noche .lp-marfil { background: var(--caliza); }
+.lp-noche .lp-oscura { background: radial-gradient(90% 60% at 80% 0%, rgba(0, 102, 179, .28) 0%, transparent 60%), var(--fondo); }
+.lp-noche .lp-indice { color: var(--tenue); }
+.lp-noche .lp-badge { background: transparent; border-radius: 999px; padding: 3px 11px; color: #ff8a8a; border-color: rgba(214, 40, 40, .7); }
+.lp-noche .lp-badge-lleno { background: var(--rojo); color: #fff; box-shadow: none; }
+.lp-noche .lp-specs { border: 1px solid var(--borde); border-radius: 22px; background: var(--panel); overflow: hidden; }
+.lp-noche .lp-specs li { padding: 26px clamp(16px, 2vw, 28px); }
+
+/* Tarjetas de vidrio */
+.lp-noche .lp-visor { border-radius: 22px; border-color: var(--borde); background: var(--panel); }
+.lp-noche .lp-fotos { border-radius: 14px; }
+.lp-noche .lp-factura, .lp-noche .lp-modalidades article { background: var(--panel); border-color: var(--borde); border-radius: 22px; color: var(--texto);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 30px 80px -40px rgba(0, 0, 0, .9); }
+.lp-noche .lp-preset-btn { background: var(--panel); border-color: var(--borde); color: var(--texto); border-radius: 16px; }
+.lp-noche .lp-preset-btn.lp-activo { border-color: var(--celeste); background: rgba(0, 143, 213, .16); }
+.lp-noche .lp-contador { background: var(--panel); border-color: var(--borde); border-radius: 999px; overflow: hidden; }
+.lp-noche .lp-toggle-pista { background: rgba(255, 255, 255, .2); }
+.lp-noche .lp-cotiz-valor { border-color: var(--borde); border-radius: 999px; background: var(--panel); color: var(--texto); }
+.lp-noche .lp-cotiz-valor input { background: transparent; color: #fff; }
+.lp-noche .lp-cotiz-fuentes { border-color: var(--borde); border-radius: 999px; }
+.lp-noche .lp-cotiz-fuentes button { background: transparent; color: var(--texto); border-left-color: var(--borde); }
+.lp-noche .lp-cotiz-fuentes button.lp-activo { background: var(--celeste); color: #fff; }
+.lp-noche .lp-pie { border-top: 1px solid var(--borde); }
+
+@media (max-width: 860px) {
+  .lp-noche .lp-nav, .lp-noche .lp-nav-clara { padding-left: 16px; height: 52px; }
+  .lp-noche .lp-hero { margin-top: -66px; }
+  .lp-noche .lp-specs li { padding: 20px 16px; }
+}
+
+/* Secciones compartidas (comparación estática y recorrido guiado) */
+.lp-noche .comparacion-estatica, .lp-noche .recorrido-guiado { background: var(--fondo); color: var(--texto); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; padding: clamp(72px, 9vw, 112px) clamp(20px, 6vw, 96px); }
+.lp-noche .comparacion-estatica { background: var(--caliza); }
+.lp-noche .comparacion-estatica > *, .lp-noche .recorrido-guiado > * { max-width: 1240px; margin-left: auto; margin-right: auto; }
+.lp-noche .comparacion-estatica > p, .lp-noche .recorrido-guiado > p { color: var(--tenue); font-weight: 300; margin-bottom: 2.2rem; }
+.lp-noche .comparacion-estatica-imagenes { max-width: 1050px; border-radius: 22px; border: 1px solid var(--borde); }
+.lp-noche .comparacion-estatica-control { max-width: 1050px; }
+.lp-noche .comparacion-estatica-control input { accent-color: var(--celeste); }
+.lp-noche .comparacion-estatica article, .lp-noche .recorrido-guiado-lista li { background: var(--panel); border-color: var(--borde); border-radius: 22px; }
+.lp-noche .comparacion-estatica h3, .lp-noche .recorrido-guiado h3 { font-weight: 500; letter-spacing: -.015em; }
+.lp-noche .comparacion-estatica li, .lp-noche .recorrido-guiado-texto p { font-weight: 300; color: rgba(232, 238, 246, .82); }
+.lp-noche .comparacion-estatica li strong { color: #fff; font-weight: 600; }
+.lp-noche .recorrido-guiado-numero, .lp-noche .recorrido-guiado a { color: #5cc1f2; }
