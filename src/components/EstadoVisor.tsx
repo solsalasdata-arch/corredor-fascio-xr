@@ -9,13 +9,14 @@ export function CargandoVisor() {
 
 export function VistaSin3D({ onVolver, onReintentar }: { onVolver: () => void; onReintentar?: () => void }) {
   return (
-    <main className="estado-visor">
+    <main className="estado-visor estado-visor-imprimible">
       <div className="estado-visor-controles">
         {onReintentar && <p role="alert">No pudimos abrir el recorrido 3D. Podés reintentar o comparar las imágenes más abajo.</p>}
         {onReintentar && <button type="button" onClick={onReintentar}>Reintentar 3D</button>}
         <button type="button" onClick={onVolver}>Volver a la presentación</button>
+        <button type="button" onClick={() => window.print()}>Imprimir / guardar PDF</button>
       </div>
-      <ComparacionEstatica />
+      <ComparacionEstatica ficha />
     </main>
   );
 }
