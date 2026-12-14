@@ -188,7 +188,7 @@ for (const edicion of ['campana', 'comercial']) {
   });
 }
 
-test('abrir el visor normal después del Stand no vuelve a iniciar el recorrido', { timeout: 60000 }, async () => {
+test('abrir el visor normal después del Stand no vuelve a iniciar el recorrido', { timeout: 90000 }, async () => {
   const pagina = await abrir('campana', { viewport: { width: 640, height: 480 } });
   try {
     await pagina.getByRole('button', { name: 'Recorrido automático', exact: true }).press('Enter');

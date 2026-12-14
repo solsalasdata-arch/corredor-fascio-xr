@@ -43,7 +43,7 @@ export function Encabezado({ indice, titulo, children }: { indice: string; titul
 const IMG = (n: string) => `${import.meta.env.BASE_URL}img/${n}.webp`;
 /** Ángulos clave del Modo Stand que se previsualizan en la portada (renders del propio modelo 3D). */
 export const ANGULOS = [
-  { id: 'nodo', n: '01', tab: 'Modo Stand · Nodo Educativo', titulo: 'Nodo de Transporte Educativo', cota: 'DÁRSENA 18.0 m · VEREDA NORTE', img: IMG('stand-nodo'), alt: 'Render: refugio inteligente, tótem de seguridad y dársena del Nodo Educativo' },
+  { id: 'nodo', n: '01', tab: 'Modo Stand · Nodo Educativo', titulo: 'Nodo de Transporte Educativo', cota: 'DÁRSENA 18.0 m · VEREDA NORTE', img: IMG('stand-nodo'), alt: 'Render: refugio inteligente y dársena del Nodo Educativo' },
   { id: 'ascensor', n: '02', tab: 'Ascensor Urbano 2', titulo: 'Explanada del Ascensor Urbano 2', cota: 'CONEXIÓN PEATONAL 10.0 m', img: IMG('stand-ascensor'), alt: 'Render: tótem y pórtico del Ascensor Urbano 2' },
   { id: 'corredor', n: '03', tab: 'Corredor Completo', titulo: 'Senador Pérez – Lamadrid – Balcarce', cota: '03 CARRILES · SENTIDO ESTE → OESTE', img: IMG('stand-corredor'), alt: 'Render aéreo del corredor completo de Av. Fascio' },
 ];

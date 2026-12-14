@@ -17,7 +17,6 @@ const P = C.paletaCampana;
 const NOMBRES_MODULO: Record<ClaveModulo, string> = {
   refugioInteligenteLED: 'Refugio inteligente LED',
   pantallaArribosTiempoReal: 'Pantalla de arribos',
-  totemSeguridad24hs: 'Tótem de seguridad 24 hs',
   panelesSolaresYUsb: 'Paneles solares y USB',
   darsenaExclusivaColectivos: 'Dársena exclusiva',
   accesibilidadUniversal: 'Accesibilidad universal',

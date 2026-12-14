@@ -108,6 +108,7 @@ export function mergeSimple(geos: THREE.BufferGeometry[], uvMundo = false): THRE
     }
     const ix = g.index;
     if (ix) for (let i = 0; i < ix.count; i++) idx.push(ix.getX(i) + off);
+    else for (let i = 0; i < p.count; i++) idx.push(i + off); // geometrías sin índice (p. ej. IcosahedronGeometry)
     off += p.count;
     g.dispose();
   }

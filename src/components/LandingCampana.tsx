@@ -132,7 +132,7 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
 
         <div className="ed-hero-cifras lp-rev">
           <div className="ed-vidrio"><b>18 m</b><span>Dársena exclusiva</span></div>
-          <div className="ed-vidrio"><b>24 hs</b><span>Tótem de seguridad</span></div>
+          <div className="ed-vidrio"><b>10 m</b><span>Al Ascensor Urbano</span></div>
         </div>
 
         <div className="ed-muesca">
@@ -147,7 +147,7 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
         <div className="ed-cinta-pista">
           {[0, 1].map((k) => (
             <span key={k}>
-              parada segura <i>✱</i> ascensor urbano 2 <i>✱</i> dársena exclusiva <i>✱</i> tótem 24 hs <i>✱</i> veredas accesibles <i>✱</i> transporte educativo <i>✱</i>{' '}
+              parada segura <i>✱</i> ascensor urbano 2 <i>✱</i> dársena exclusiva <i>✱</i> techo solar <i>✱</i> veredas accesibles <i>✱</i> transporte educativo <i>✱</i>{' '}
             </span>
           ))}
         </div>
@@ -170,9 +170,9 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
 
         <div className="ed-propuesta-pie">
           <figure className="ed-mini lp-rev"><img src={IMG('aerea')} alt="Vista aérea del nodo intermodal con la dársena y el refugio" loading="lazy" /></figure>
-          <figure className="ed-mini lp-rev"><img src={IMG('ascensor')} alt="Explanada del Ascensor Urbano 2 con el tótem, el pórtico y la nueva parada" loading="lazy" /></figure>
+          <figure className="ed-mini lp-rev"><img src={IMG('ascensor')} alt="Explanada del Ascensor Urbano 2 con su tótem, el pórtico y la nueva parada" loading="lazy" /></figure>
           <p className="lp-rev">Refugio con cubierta solar, dársena exclusiva para colectivos y veredas nuevas con guía podotáctil. La propuesta prevé una pantalla de arribos en tiempo real; en la maqueta se muestran datos simulados, no horarios del servicio.</p>
-          <p className="lp-rev">Todo pensado para el horario escolar: ascenso y descenso seguros, iluminación LED y un botón de emergencia conectado las 24 horas.</p>
+          <p className="lp-rev">Todo pensado para el horario escolar: ascenso y descenso seguros, iluminación LED y veredas accesibles.</p>
         </div>
       </section>
 
@@ -198,7 +198,7 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
 
       {/* ───────── Por qué ───────── */}
       <section className="ed-porque" id="por-que">
-        <img className="ed-porque-img" src={IMG('parada')} alt="Render a la altura del peatón: tótem de seguridad, refugio y dársena sobre la vereda norte" loading="lazy" />
+        <img className="ed-porque-img" src={IMG('parada')} alt="Render a la altura del peatón: refugio y dársena sobre la vereda norte" loading="lazy" />
         <div className="ed-porque-velo" aria-hidden="true" />
         <span className="ed-barras ed-barras-esquina" aria-hidden="true">///</span>
         <h2 className="ed-gigante ed-porque-titulo lp-rev">
@@ -244,7 +244,7 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
           <div className="ed-maqueta-panel ed-vidrio-claro">
             <span className="ed-maqueta-icono" aria-hidden="true"><Isotipo /></span>
             <h3>Nodo de Transporte Educativo</h3>
-            <p>Refugio, dársena, tótem de seguridad y conexión peatonal con el Ascensor Urbano 2.</p>
+            <p>Refugio, dársena y conexión peatonal con el Ascensor Urbano 2.</p>
             <button type="button" onClick={() => onAbrirVisor(true)}>Entrar a la maqueta</button>
           </div>
         </div>

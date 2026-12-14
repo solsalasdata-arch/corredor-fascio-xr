@@ -32,8 +32,6 @@ export interface ModulosPropuesta {
   refugioInteligenteLED: boolean;
   /** Tótem/pantalla LED con tiempos de arribo en tiempo real y mapa de recorridos. */
   pantallaArribosTiempoReal: boolean;
-  /** Columna de seguridad: domo 360°, botón de emergencia e intercomunicador. */
-  totemSeguridad24hs: boolean;
   /** Paneles solares en el techo del refugio y puertos de carga USB en el banco. */
   panelesSolaresYUsb: boolean;
   /** Carril / dársena exclusiva demarcada para colectivos. */
@@ -153,7 +151,6 @@ export const propuestaConfig = {
   modulosPropuesta: {
     refugioInteligenteLED: true,
     pantallaArribosTiempoReal: true,
-    totemSeguridad24hs: true,
     panelesSolaresYUsb: true,
     darsenaExclusivaColectivos: true,
     accesibilidadUniversal: true,
@@ -191,19 +188,6 @@ export const propuestaConfig = {
         'Punto de transbordo entre líneas urbanas y recorridos educativos.',
       ],
       posicion: [-15, 3.4, -12],
-    },
-    {
-      id: 'seguridad',
-      modulos: ['totemSeguridad24hs'],
-      titulo: 'Seguridad e Iluminación',
-      beneficio: 'Tótem de seguridad 24 hs con cámara 360°, botón de emergencia conectado y cobertura lumínica LED.',
-      detalles: [
-        'Domo de cámaras 360° conectado al centro de monitoreo.',
-        'Botón de emergencia con intercomunicador manos libres.',
-        'Luminarias LED de alta eficiencia en todo el corredor y en el refugio.',
-        'Baliza lumínica de alerta visible a distancia.',
-      ],
-      posicion: [7, 4.4, -7.3],
     },
     {
       id: 'sustentabilidad',
@@ -306,7 +290,8 @@ export const propuestaConfig = {
   // ───────────────────── 9. ESCENA / AMBIENTE ─────────────────────
   escena: {
     /** Horario inicial: 'nublado' (cielo cubierto, como el video de relevamiento), 'dia' (día despejado), 'dorada' (hora dorada), 'tarde' (atardecer) o 'noche'. */
-    horarioInicial: 'nublado' as 'nublado' | 'dia' | 'dorada' | 'tarde' | 'noche',
+    // Día soleado como en el video de Sol del 14-dic-2026 (antes: 'nublado').
+    horarioInicial: 'dia' as 'nublado' | 'dia' | 'dorada' | 'tarde' | 'noche',
     /** Ancho en píxeles del PNG exportado con "Capturar Render PNG". */
     anchoCapturaPx: 3840,
     /** Estado inicial de la comparación. */

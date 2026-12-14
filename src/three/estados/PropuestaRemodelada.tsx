@@ -10,7 +10,6 @@ import { Cebra, CebraX, LineaVial, TRAMOS_X } from '../escena/Calle';
 import { BusEnParada } from './BusEnParada';
 import { RefugioInteligente } from '../modulos/RefugioInteligente';
 import { PantallaArribos } from '../modulos/PantallaArribos';
-import { TotemSeguridad } from '../modulos/TotemSeguridad';
 import { DarsenaExclusiva } from '../modulos/DarsenaExclusiva';
 import { AccesoParada, Accesibilidad, CRUCES_FASCIO, HUECOS_NORTE, HUECOS_RAMPAS, SENDA_TRANSVERSAL } from '../modulos/Accesibilidad';
 import { Arbolado } from '../modulos/Arbolado';
@@ -82,7 +81,6 @@ export function PropuestaRemodelada() {
           {mod.refugioInteligenteLED && <Aparecer><RefugioInteligente paneles={mod.panelesSolaresYUsb} pantalla={mod.pantallaArribosTiempoReal} /></Aparecer>}
           {!mod.refugioInteligenteLED && mod.panelesSolaresYUsb && <Aparecer><RefugioInteligente paneles soloEnergia pantalla={false} /></Aparecer>}
           {mod.pantallaArribosTiempoReal && <Aparecer retardo={0.15}><PantallaArribos /></Aparecer>}
-          {mod.totemSeguridad24hs && <Aparecer retardo={0.25}><TotemSeguridad /></Aparecer>}
           {mod.accesibilidadUniversal && <AccesoParada />}
         </group>
         {/* PARADA DE APOYO — vereda norte, entre Gral. Lamadrid y Av. Senador Pérez */}

@@ -41,7 +41,8 @@ function crearSet() {
   const t = tex();
   return {
     asfalto: std({ ...t.asfalto, roughness: 0.95, bumpScale: 2.0, color: '#ffffff' }),
-    asfaltoBus: std({ ...t.asfaltoBus, roughness: 0.95, bumpScale: 2.0 }),
+    // polygonOffset: el carril va apenas 3 mm sobre la calzada y a veces la calzada lo tapaba (z-fighting).
+    asfaltoBus: std({ ...t.asfaltoBus, roughness: 0.95, bumpScale: 2.0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     hormigon: std({ ...t.hormigon, roughness: 0.88, bumpScale: 0.8 }),
     hormigonOscuro: std({ ...t.hormigonOscuro, roughness: 0.92, bumpScale: 0.8 }),
     veredaVieja: std({ ...t.veredaVieja, roughness: 0.95, bumpScale: 2.4 }),
