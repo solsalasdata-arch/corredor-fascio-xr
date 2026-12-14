@@ -29,7 +29,9 @@ export function RecorridoAutomatico() {
     if (st.estado === 'comparar') st.setEstado('actual');
     st.setHotspot(null);
   }, [camera]);
-  useFrame((_, dt) => {
+  useFrame((_, dtReal) => {
+    // Un cuadro lento (pestaña en segundo plano, equipo sin GPU) no hace saltar la cámara por el recorrido.
+    const dt = Math.min(dtReal, 0.1);
     t.current += dt;
     const u = (t.current / duracionVueltaSeg) % 1;
     const p = curvas.cam.getPointAt(u);

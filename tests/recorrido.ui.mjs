@@ -88,7 +88,7 @@ test('WebGL no disponible: el visor muestra alternativa y permite reintentar', {
   } finally { await pagina.close(); }
 });
 
-test('el recorrido muestra datos del diseño, abre una vista 3D y permite compartir otra', { timeout: 60000 }, async () => {
+test('el recorrido muestra datos del diseño, abre una vista 3D y permite compartir otra', { timeout: 90000 }, async () => {
   const pagina = await browser.newPage();
   let urlCompartida;
   try {
