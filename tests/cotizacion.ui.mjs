@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { sinIntro } from './sin-intro.mjs';
 
 let servidor, browser, base;
 const api = 'https://dolarapi.com/v1/dolares/';
 before(async () => {
   servidor = await preview({ preview: { port: 0 } });
   base = 'http://127.0.0.1:' + servidor.httpServer.address().port;
-  browser = await chromium.launch();
+  browser = sinIntro(await chromium.launch());
 });
 after(async () => {
   try { await browser?.close(); } finally { await servidor?.close(); }

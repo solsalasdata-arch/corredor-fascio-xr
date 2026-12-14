@@ -185,7 +185,7 @@ export const propuestaConfig = {
       titulo: 'Conectividad Multimodal',
       beneficio: 'Nodo estratégico Av. Fascio y Lamadrid: integración directa con el Ascensor Urbano y corredor escolar.',
       detalles: [
-        'Conexión peatonal con el Ascensor Urbano (calle Lamadrid) a 40 metros.',
+        'Conexión peatonal con el Ascensor Urbano (calle Lamadrid) a 10 metros.',
         'Esquina con rampas de accesibilidad universal y sendas peatonales demarcadas.',
         'Pantalla de arribos en tiempo real con indicador de frecuencia escolar.',
         'Punto de transbordo entre líneas urbanas y recorridos educativos.',
@@ -305,8 +305,8 @@ export const propuestaConfig = {
 
   // ───────────────────── 9. ESCENA / AMBIENTE ─────────────────────
   escena: {
-    /** Horario inicial: 'dia' (día despejado), 'dorada' (hora dorada), 'tarde' (atardecer) o 'noche'. */
-    horarioInicial: 'dia' as 'dia' | 'dorada' | 'tarde' | 'noche',
+    /** Horario inicial: 'nublado' (cielo cubierto, como el video de relevamiento), 'dia' (día despejado), 'dorada' (hora dorada), 'tarde' (atardecer) o 'noche'. */
+    horarioInicial: 'nublado' as 'nublado' | 'dia' | 'dorada' | 'tarde' | 'noche',
     /** Ancho en píxeles del PNG exportado con "Capturar Render PNG". */
     anchoCapturaPx: 3840,
     /** Estado inicial de la comparación. */
@@ -317,6 +317,20 @@ export const propuestaConfig = {
     calidadAO: 'medium' as 'performance' | 'low' | 'medium' | 'high' | 'ultra',
     /** Porcentaje de árboles que son lapachos (rosados) en la propuesta. */
     proporcionLapachos: 0.4,
+  },
+  /**
+   * Escaneo fotográfico de la calle real (gaussian splats, archivo .spz / .ply / .sog) hecho caminando
+   * la avenida con Scaniverse, SpAItial u otra app. Con un archivo cargado aparece el botón
+   * «Calle real»: la calle modelada se reemplaza por el escaneo y la propuesta se monta encima.
+   * Para probar otro archivo sin tocar el código: `?view=3d&escaneo=/splats/archivo.spz`.
+   */
+  escaneo: {
+    /**
+     * Tramos escaneados (uno por cuadra). Cada uno: archivo dentro de `public/` (ej. '/splats/parada.spz'),
+     * ubicación en la escena (m; origen = centro de la parada principal, +X hacia Balcarce), giro en grados
+     * (las apps suelen exportar con Y hacia abajo: X = 180 lo endereza) y escala (1 = metros reales).
+     */
+    tramos: [] as { archivo: string; posicion: [number, number, number]; rotacion: [number, number, number]; escala: number }[],
   },
 };
 

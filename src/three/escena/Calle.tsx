@@ -25,7 +25,7 @@ export function LineaVial({ z, ancho = 0.12, trazo = 3, hueco = 5, m, desde = -M
       g.translate((x + x1) / 2, 0, 0);
       geos.push(g);
     }
-    return mergeSimple(geos);
+    return mergeSimple(geos, true);
   }, [ancho, trazo, hueco, desde, hasta, z]);
   return <mesh geometry={geo} position={[0, 0.006, z]} material={m} receiveShadow />;
 }
@@ -40,7 +40,7 @@ export function Cebra({ x0, x1, z0, z1, m }: { x0: number; x1: number; z0: numbe
       g.translate((x0 + x1) / 2, 0, z + 0.25);
       geos.push(g);
     }
-    return mergeSimple(geos);
+    return mergeSimple(geos, true);
   }, [x0, x1, z0, z1]);
   return <mesh geometry={geo} position={[0, 0.007, 0]} material={m} receiveShadow />;
 }
@@ -55,7 +55,7 @@ export function CebraX({ x0, x1, z0, z1, m }: { x0: number; x1: number; z0: numb
       g.translate(x + 0.25, 0, (z0 + z1) / 2);
       geos.push(g);
     }
-    return mergeSimple(geos);
+    return mergeSimple(geos, true);
   }, [x0, x1, z0, z1]);
   return <mesh geometry={geo} position={[0, 0.007, 0]} material={m} receiveShadow />;
 }
@@ -93,7 +93,8 @@ function NombreVial({ texto, x, z, giro = 0, alto = 1.5 }: { texto: string; x: n
 }
 
 /** Fusiona geometrías no indexadas/indexadas simples en una sola. */
-export function mergeSimple(geos: THREE.BufferGeometry[]): THREE.BufferGeometry {
+/** Une geometrías simples. `uvMundo` = UV en metros (cada 2,5 m) para texturas que no deben estirarse. */
+export function mergeSimple(geos: THREE.BufferGeometry[], uvMundo = false): THREE.BufferGeometry {
   const out = new THREE.BufferGeometry();
   const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
   let off = 0;
@@ -102,7 +103,8 @@ export function mergeSimple(geos: THREE.BufferGeometry[]): THREE.BufferGeometry 
     for (let i = 0; i < p.count; i++) {
       pos.push(p.getX(i), p.getY(i), p.getZ(i));
       nor.push(n.getX(i), n.getY(i), n.getZ(i));
-      uv.push(u.getX(i), u.getY(i));
+      if (uvMundo) uv.push(p.getX(i) / 2.5, p.getZ(i) / 2.5);
+      else uv.push(u.getX(i), u.getY(i));
     }
     const ix = g.index;
     if (ix) for (let i = 0; i < ix.count; i++) idx.push(ix.getX(i) + off);

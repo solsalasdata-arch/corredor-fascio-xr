@@ -10,6 +10,8 @@ import { VISTA_INICIAL, waypointPendiente } from './waypoints';
 /** Modo 3: maqueta urbana orbital (arrastrar = girar, rueda/pinza = zoom). */
 export function ControlOrbital() {
   const ref = useRef<OrbitImpl>(null);
+  // Solo en desarrollo: acceso a la órbita para capturas automáticas de control visual.
+  useEffect(() => { if (import.meta.env.DEV) (window as unknown as { __orbita?: OrbitImpl | null }).__orbita = ref.current; });
   const camera = useThree((s) => s.camera);
   const [objetivoEntrada] = useState(() => {
     const dir = camera.getWorldDirection(new THREE.Vector3());

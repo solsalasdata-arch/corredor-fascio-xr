@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { sinIntro } from './sin-intro.mjs';
 
 const servidores = [];
 let browser;
@@ -14,7 +15,7 @@ before(async () => {
     servidores.push(servidor);
     base[edicion] = 'http://127.0.0.1:' + servidor.httpServer.address().port;
   }
-  browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  browser = sinIntro(await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }));
 });
 
 after(async () => {
@@ -175,7 +176,8 @@ for (const edicion of ['campana', 'comercial']) {
       await simular.waitFor();
       const cabeTitulo = await pagina.locator('.titulo').evaluate((titulo) => titulo.getBoundingClientRect().right <= innerWidth);
       assert.ok(cabeTitulo, 'el título cabe en la barra superior');
-      const controles = await pagina.locator('.acciones button').evaluateAll((botones) => botones.map((boton) => {
+      // Los botones que no aplican al celular (p. ej. VR sin visor) se ocultan: solo cuentan los visibles.
+      const controles = await pagina.locator('.acciones button').evaluateAll((botones) => botones.filter((boton) => boton.getClientRects().length > 0).map((boton) => {
         const { left, right, height } = boton.getBoundingClientRect();
         return { texto: boton.textContent, cabe: left >= 0 && right <= innerWidth && height >= 40 };
       }));
