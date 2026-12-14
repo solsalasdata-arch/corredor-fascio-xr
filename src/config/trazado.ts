@@ -11,7 +11,7 @@
  */
 export const TRAZADO = {
   /** Largo total modelado (simétrico respecto del origen). */
-  largoTramo: 340,
+  largoTramo: 500,
   /** Medio ancho de la calzada (de cordón a cordón = 2 × valor). */
   medioAnchoCalzada: 9,
   anchoCarril: 3.3,
@@ -88,3 +88,6 @@ export const Z_CARRIL_SUR = (LINEA_GENERAL + TRAZADO.cordonPropuesta) / 2;
 
 /** Carril de colectivos sobre el cordón NORTE (Z negativo). */
 export const Z_CARRIL_BUS = -(TRAZADO.cordonPropuesta - TRAZADO.anchoCarril / 2 - 0.1);
+
+/** Tramo que se puede recorrer a pie: de Av. Senador Pérez a Balcarce, con media cuadra extra en cada punta. */
+export const RECORRIDO_PEATON = [CALLES[0].x - 25, CALLES[2].x + 25] as const;
