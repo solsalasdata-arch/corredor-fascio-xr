@@ -185,7 +185,7 @@ export const propuestaConfig = {
       titulo: 'Conectividad Multimodal',
       beneficio: 'Nodo estratégico Av. Fascio y Lamadrid: integración directa con el Ascensor Urbano y corredor escolar.',
       detalles: [
-        'Conexión peatonal con el Ascensor Urbano (calle Lamadrid) a 40 metros.',
+        'Conexión peatonal con el Ascensor Urbano (calle Lamadrid) a 10 metros.',
         'Esquina con rampas de accesibilidad universal y sendas peatonales demarcadas.',
         'Pantalla de arribos en tiempo real con indicador de frecuencia escolar.',
         'Punto de transbordo entre líneas urbanas y recorridos educativos.',
