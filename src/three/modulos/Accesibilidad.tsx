@@ -29,17 +29,18 @@ export const RAMPAS_TRANSVERSALES: { r: Rect; baja: '+x' | '-x' }[] = CALLES.fla
   ];
 });
 export const HUECOS_RAMPAS: Rect[] = [...rampasFascio, ...RAMPAS_TRANSVERSALES.map((x) => x.r)];
-/** Rampas sobre la vereda norte ensanchada (cruces de Senador Pérez y Balcarce; Lamadrid llega a la explanada). */
+/** Rampas sobre la vereda norte (cruces de Senador Pérez y Balcarce; Lamadrid llega a la explanada). */
 export const HUECOS_NORTE: Rect[] = CRUCES_FASCIO.filter((c) => c.calle !== 'lamadrid').map((c) => ({ x0: c.x0, x1: c.x1, z0: -T.cordonPropuesta - 1.5, z1: -T.cordonPropuesta }));
 
 /** Guía y alerta podotáctil hasta el punto de ascenso (coordenadas locales del refugio). */
 export function AccesoParada() {
-  const zGuia = 9.25;
+  // Vereda de ancho actual: alerta junto al cordón (punto de ascenso) y guía paralela al cordón.
+  const zGuia = T.cordonPropuesta + 0.95;
   return (
     <group>
-      <Solado x0={-1.85} x1={-1.45} z0={T.cordonPropuesta + 0.75} z1={zGuia - 0.2} girar />
-      <Solado x0={-2.65} x1={-0.65} z0={T.cordonPropuesta + 0.15} z1={T.cordonPropuesta + 0.75} alerta />
-      <Solado x0={-6} x1={6} z0={zGuia - 0.2} z1={zGuia + 0.2} />
+      <Solado x0={-2.65} x1={-0.65} z0={T.cordonPropuesta + 0.15} z1={zGuia - 0.2} alerta />
+      <Solado x0={-6} x1={-2.65} z0={zGuia - 0.2} z1={zGuia + 0.2} />
+      <Solado x0={-0.65} x1={6} z0={zGuia - 0.2} z1={zGuia + 0.2} />
     </group>
   );
 }

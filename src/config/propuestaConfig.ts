@@ -38,7 +38,7 @@ export interface ModulosPropuesta {
   darsenaExclusivaColectivos: boolean;
   /** Baldosas podotáctiles, rampas en esquina y cruce peatonal acortado. */
   accesibilidadUniversal: boolean;
-  /** Vereda ensanchada con solado nuevo y arbolado (lapachos y especies nativas). */
+  /** Vereda con su ancho actual, solado nuevo y arbolado (lapachos y especies nativas). */
   arboladoYVeredasNuevas: boolean;
 }
 
@@ -208,8 +208,8 @@ export const propuestaConfig = {
   problemasEstadoActual: [
     {
       id: 'vereda-angosta',
-      titulo: 'Vereda angosta y deteriorada',
-      descripcion: 'Baldosas rotas y poco espacio: quienes esperan el colectivo bloquean el paso.',
+      titulo: 'Vereda deteriorada',
+      descripcion: 'Baldosas rotas y desniveles. La propuesta mantiene el ancho y la altura del cordón actuales y renueva el solado.',
       posicion: [9, 1.4, -10.3],
     },
     {

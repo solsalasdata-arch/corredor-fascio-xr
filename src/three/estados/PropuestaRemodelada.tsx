@@ -1,12 +1,11 @@
 import { propuestaConfig } from '../../config/propuestaConfig';
-import { T, CALLES, bordes, sobreCalle, tramos } from '../../config/trazado';
-import { PLAZA_ASCENSOR } from '../escena/AscensorUrbano';
+import { T, CALLES, bordes, sobreCalle } from '../../config/trazado';
 import { X_DETENIDO_SECUNDARIA } from '../util/ciclos';
 import { restarHuecos } from '../util/piezas';
 import { useEscena } from '../../store/useEscena';
 import { GrupoContext, materiales } from '../util/materiales';
-import { Aparecer, Bloque, Caja, Luminaria } from '../escena/Elementos';
-import { Cebra, CebraX, LineaVial, TRAMOS_X } from '../escena/Calle';
+import { Aparecer, Bloque, Caja, Cordon, Luminaria } from '../escena/Elementos';
+import { Cebra, CebraX, LineaVial, TRAMOS_X, veredaNorte } from '../escena/Calle';
 import { BusEnParada } from './BusEnParada';
 import { RefugioInteligente } from '../modulos/RefugioInteligente';
 import { PantallaArribos } from '../modulos/PantallaArribos';
@@ -16,7 +15,7 @@ import { Arbolado } from '../modulos/Arbolado';
 import { hayEscaneo } from '../escaneo/escaneo';
 
 /**
- * PROPUESTA REMODELADA: veredas ensanchadas sobre los carriles de estacionamiento, paradas en la
+ * PROPUESTA REMODELADA: veredas con el ancho y el cordón actuales y solado nuevo, paradas en la
  * vereda NORTE (mano única E → O, puertas a la derecha) y
  * módulos activables desde `propuestaConfig.modulosPropuesta`.
  */
@@ -35,25 +34,23 @@ export function PropuestaRemodelada() {
     <GrupoContext.Provider value="propuesta">
       <group name="propuesta" userData={{ grupo: 'propuesta' }}>
         {!sinSolado && <>
-        {/* Vereda ensanchada (con huecos para las rampas de esquina) */}
+        {/* Veredas con el ancho y la altura de cordón actuales, solado nuevo (con huecos para las rampas de esquina) */}
         {TRAMOS_X.flatMap(([x0, x1], i) => [
           ...restarHuecos({ x0, x1, z0: cz, z1: F }, huecos).map((r, j) => (
             <Bloque key={`v${i}-${j}`} x={[r.x0, r.x1]} y={[0, hc]} z={[r.z0, r.z1]} m={solado} esc={1.2} sombra={false} />
           )),
           ...restarHuecos({ x0, x1, z0: C, z1: cz }, huecos).map((r, j) => (
-            <Bloque key={`c${i}-${j}`} x={[r.x0, r.x1]} y={[0, hc]} z={[r.z0, r.z1]} m={m.hormigon} sombra={false} />
+            <Cordon key={`c${i}-${j}`} x={[r.x0, r.x1]} z={[r.z0, r.z1]} alto={hc} calle={-1} m={m.hormigon} />
           )),
         ])}
 
-        {/* Vereda norte ensanchada (andén de las paradas), salvo frente a la explanada del Ascensor */}
-        {tramos('norte').flatMap(([x0, x1], i) =>
-          restarHuecos({ x0, x1, z0: -H, z1: -C }, [{ x0: PLAZA_ASCENSOR.x0, x1: PLAZA_ASCENSOR.x1, z0: -H - 1, z1: -C + 1 }, ...(mod.accesibilidadUniversal ? HUECOS_NORTE : [])]).map((r, j) => (
-            <group key={`n${i}-${j}`}>
-              <Bloque x={[r.x0, r.x1]} y={[0, hc]} z={[r.z0, Math.min(r.z1, -cz)]} m={solado} esc={1.2} sombra={false} />
-              {r.z1 > -cz && <Bloque x={[r.x0, r.x1]} y={[0, hc]} z={[-cz, r.z1]} m={m.hormigon} sombra={false} />}
-            </group>
-          )),
-        )}
+        {/* Vereda norte (andén de las paradas), salvo frente a la explanada del Ascensor */}
+        {veredaNorte(-C, mod.accesibilidadUniversal ? HUECOS_NORTE : []).map((r, j) => (
+          <group key={`n${j}`}>
+            <Bloque x={[r.x0, r.x1]} y={[0, hc]} z={[r.z0, Math.min(r.z1, -cz)]} m={solado} esc={1.2} sombra={false} />
+            {r.z1 > -cz && <Cordon x={[r.x0, r.x1]} z={[-cz, r.z1]} alto={hc} calle={1} m={m.hormigon} />}
+          </group>
+        ))}
 
         </>}
         {!ar && <>

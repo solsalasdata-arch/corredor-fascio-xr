@@ -2,9 +2,9 @@ import { T, CALLES, bordes, sobreCalle } from '../../config/trazado';
 import { CRUCES_FASCIO, SENDA_TRANSVERSAL } from '../modulos/Accesibilidad';
 import { GrupoContext, materiales } from '../util/materiales';
 import { useEscena } from '../../store/useEscena';
-import { Arbol, Bloque, Caja, Cartel, Luminaria } from '../escena/Elementos';
+import { Arbol, Bloque, Caja, Cartel, Cordon, Luminaria } from '../escena/Elementos';
 import { Auto } from '../escena/Vehiculos';
-import { Cebra, CebraX, TRAMOS_X } from '../escena/Calle';
+import { Cebra, CebraX, TRAMOS_X, veredaNorte } from '../escena/Calle';
 import { BusEnParada } from './BusEnParada';
 
 /** Refugios existentes (~944 antes de Lamadrid y ~1026 pasando Lamadrid): son los que la propuesta transforma. */
@@ -28,7 +28,14 @@ export function EstadoActual({ sinNodo = false }: { sinNodo?: boolean }) {
         {TRAMOS_X.map(([x0, x1], i) => (
           <group key={i}>
             <Bloque x={[x0, x1]} y={[0, hc]} z={[H + 0.15, F]} m={m.veredaVieja} esc={1.2} sombra={false} />
-            <Bloque x={[x0, x1]} y={[0, hc]} z={[H, H + 0.15]} m={m.hormigon} esc={1} sombra={false} />
+            <Cordon x={[x0, x1]} z={[H, H + 0.15]} alto={hc} calle={-1} m={m.hormigon} />
+          </group>
+        ))}
+        {/* Vereda norte existente (balcón sobre la barranca) */}
+        {veredaNorte(-H).map((r, i) => (
+          <group key={'n' + i}>
+            <Bloque x={[r.x0, r.x1]} y={[0, hc]} z={[-F, -H - 0.15]} m={m.veredaVieja} esc={1.2} sombra={false} />
+            <Cordon x={[r.x0, r.x1]} z={[-H - 0.15, -H]} alto={hc} calle={1} m={m.hormigon} />
           </group>
         ))}
         {/* Demarcación gastada */}

@@ -17,9 +17,11 @@ export const TRAZADO = {
   anchoCarril: 3.3,
   /** Línea de fachadas de la vereda sur. */
   lineaFachada: 11.5,
-  /** Cordón de las veredas en la PROPUESTA (veredas ensanchadas, ± desde el eje). */
-  cordonPropuesta: 6.6,
-  alturaCordon: 0.15,
+  /** Cordón de las veredas en la PROPUESTA (± desde el eje): se mantiene la línea de cordón actual,
+   *  sin ensanche (pedido de Sol, 14-dic: vereda con la altura y el margen de hoy). */
+  cordonPropuesta: 9,
+  /** Altura del cordón existente (fotos del 14-dic: cordón de hormigón de ~18 cm). */
+  alturaCordon: 0.18,
   /** Ancho de las veredas de las calles transversales. */
   veredasTransversales: 2.5,
   profundidadManzana: 14,

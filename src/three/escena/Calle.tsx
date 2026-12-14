@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { T, MEDIO_LARGO, CALLES, bordes, tramos, sobreCalle, NOMBRE_AVENIDA, LINEA_BUS, LINEA_GENERAL, Z_CARRIL_CENTRAL, Z_CARRIL_SUR } from '../../config/trazado';
-import { restarHuecos } from '../util/piezas';
+import { restarHuecos, type Rect } from '../util/piezas';
 import { PLAZA_ASCENSOR } from './AscensorUrbano';
 import { planoMundo } from '../util/geometria';
 import { useMat } from '../util/materiales';
@@ -11,6 +11,10 @@ import { Bloque, Caja, Cartel, Luminaria } from './Elementos';
 
 /** Tramos de vereda a lo largo de la avenida, interrumpidos por la calle transversal. */
 export const TRAMOS_X: [number, number][] = tramos('sur');
+
+/** Vereda norte (balcón sobre la barranca): tramos entre calles, sin la explanada del Ascensor. */
+export const veredaNorte = (z1: number, huecos: Rect[] = []) =>
+  tramos('norte').flatMap(([x0, x1]) => restarHuecos({ x0, x1, z0: -T.lineaFachada, z1 }, [{ x0: PLAZA_ASCENSOR.x0, x1: PLAZA_ASCENSOR.x1, z0: -T.lineaFachada - 1, z1: z1 + 1 }, ...huecos]));
 
 /** Líneas discontinuas en X a una coordenada Z (evita la intersección). */
 export function LineaVial({ z, ancho = 0.12, trazo = 3, hueco = 5, m, desde = -MEDIO_LARGO, hasta = MEDIO_LARGO }: { z: number; ancho?: number; trazo?: number; hueco?: number; m: THREE.Material; desde?: number; hasta?: number }) {
@@ -133,7 +137,7 @@ function Flecha({ x, z, m }: { x: number; z: number; m: THREE.Material }) {
   );
 }
 
-/** Elementos comunes a ambos estados: calzada de sentido único, vereda norte, calles transversales, estacionados. */
+/** Elementos comunes a ambos estados: calzada de sentido único, calles transversales, estacionados (cada estado dibuja sus veredas). */
 const LUZ = {
   roja: new THREE.MeshStandardMaterial({ color: '#ff3b30', emissive: '#ff2a1f', emissiveIntensity: 2.2 }),
   apagada: new THREE.MeshStandardMaterial({ color: '#23201c', roughness: 0.6 }),
@@ -173,7 +177,6 @@ export function Calle() {
   const v = T.veredasTransversales;
   const geoAv = useMemo(() => planoMundo(T.largoTramo, 2 * H, 4), [H]);
   const geoSuelo = useMemo(() => planoMundo(900, 452, 4), []);
-  const veredaNorte = tramos('norte').flatMap(([x0, x1]) => restarHuecos({ x0, x1, z0: -F, z1: -H }, [{ x0: PLAZA_ASCENSOR.x0, x1: PLAZA_ASCENSOR.x1, z0: -F - 1, z1: -H + 1 }]));
   return (
     <group name="calle-comun">
       <mesh geometry={geoSuelo} position={[0, -0.03, -F + 226]} material={m.hormigonOscuro} receiveShadow />
@@ -191,14 +194,6 @@ export function Calle() {
           <Nomenclador x={bordes(c)[0] - 0.4} z={F - 0.4} transversal={c.nombre} />
           <Nomenclador x={bordes(c)[1] + 0.4} z={F - 0.4} transversal={c.nombre} />
           {c.cruza && <Nomenclador x={bordes(c)[1] + 0.4} z={-H - 0.6} transversal={c.nombre} />}
-        </group>
-      ))}
-
-      {/* Vereda norte (balcón sobre la barranca) */}
-      {veredaNorte.map((r, i) => (
-        <group key={i}>
-          <Bloque x={[r.x0, r.x1]} y={[0, T.alturaCordon]} z={[-F, -H - 0.15]} m={m.veredaVieja} esc={1.2} sombra={false} />
-          <Bloque x={[r.x0, r.x1]} y={[0, T.alturaCordon]} z={[-H - 0.15, -H]} m={m.hormigon} esc={1} sombra={false} />
         </group>
       ))}
 
