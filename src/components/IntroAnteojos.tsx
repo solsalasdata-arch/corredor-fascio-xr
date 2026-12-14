@@ -25,7 +25,6 @@ const ESCRITORIO: { img: Img; puntos: Punto[] } = {
   puntos: [
     { x: 0.5, y: 0.44, texto: 'Ascensor Urbano 2', dato: 'conexión peatonal' },
     { x: 0.84, y: 0.62, texto: 'Nueva parada', dato: 'refugio + dársena 18 m', rojo: true, izq: true },
-    { x: 0.735, y: 0.7, texto: 'Tótem de seguridad', dato: 'botón 24 hs', izq: true },
     { x: 0.23, y: 0.6, texto: 'Veredas nuevas', dato: 'guía podotáctil' },
   ],
 };

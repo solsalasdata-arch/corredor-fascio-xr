@@ -14,7 +14,7 @@ const COTIZACION_RESPALDO = 1500;
 const FOTO = (n: string) => `${import.meta.env.BASE_URL}img/${n}.webp`;
 /** Galería de vistas: cada tarjeta abre el visor 3D en ese punto de vista. */
 const VISTAS = [
-  { titulo: 'Nodo de Transporte Educativo', tipo: 'PARADA · VEREDA NORTE', img: FOTO('stand-nodo'), href: '?view=3d&vista=refugio', alt: 'Refugio, tótem y dársena del Nodo Educativo', ancha: true },
+  { titulo: 'Nodo de Transporte Educativo', tipo: 'PARADA · VEREDA NORTE', img: FOTO('stand-nodo'), href: '?view=3d&vista=refugio', alt: 'Refugio y dársena del Nodo Educativo', ancha: true },
   { titulo: 'Ascensor Urbano 2', tipo: 'EXPLANADA · PÓRTICO', img: FOTO('stand-ascensor'), href: '?view=3d&vista=ascensor', alt: 'Explanada, tótem y pórtico del Ascensor Urbano 2' },
   { titulo: 'Corredor completo', tipo: 'SENADOR PÉREZ – BALCARCE', img: FOTO('stand-corredor'), href: '?view=3d&vista=corredor', alt: 'Vista del corredor completo de Av. Fascio' },
   { titulo: 'Vista aérea', tipo: 'NODO INTERMODAL', img: FOTO('campana/aerea'), href: '?view=3d&vista=nodo', alt: 'Vista aérea del nodo intermodal' },

@@ -153,7 +153,8 @@ export const propuestaConfig = {
   modulosPropuesta: {
     refugioInteligenteLED: true,
     pantallaArribosTiempoReal: true,
-    totemSeguridad24hs: true,
+    // Sacado a pedido de la arquitecta (14-dic-2026); el módulo sigue disponible.
+    totemSeguridad24hs: false,
     panelesSolaresYUsb: true,
     darsenaExclusivaColectivos: true,
     accesibilidadUniversal: true,
@@ -306,7 +307,8 @@ export const propuestaConfig = {
   // ───────────────────── 9. ESCENA / AMBIENTE ─────────────────────
   escena: {
     /** Horario inicial: 'nublado' (cielo cubierto, como el video de relevamiento), 'dia' (día despejado), 'dorada' (hora dorada), 'tarde' (atardecer) o 'noche'. */
-    horarioInicial: 'nublado' as 'nublado' | 'dia' | 'dorada' | 'tarde' | 'noche',
+    // Día soleado como en el video de Sol del 14-dic-2026 (antes: 'nublado').
+    horarioInicial: 'dia' as 'nublado' | 'dia' | 'dorada' | 'tarde' | 'noche',
     /** Ancho en píxeles del PNG exportado con "Capturar Render PNG". */
     anchoCapturaPx: 3840,
     /** Estado inicial de la comparación. */
