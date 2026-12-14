@@ -1,0 +1,117 @@
+/*
+ * Intro "a través de los anteojos AR" de la landing de campaña. Línea de tiempo (DURACION_MS = 5,2 s):
+ *   0–0,8 s   aparece la escena dentro del visor        0,9–3,6 s  HUD, barrido y etiquetas AR
+ *   ~5,2 s    el visor se agranda (atravesamos el lente) y deja la portada a la vista.
+ */
+.ia { --cel: #008FD5; --cel-claro: #9FDCFF; --rojo: #D62828; --fondo: #05070D; --entrada: cubic-bezier(0.16, 1, 0.3, 1);
+  position: fixed; inset: 0; z-index: 60; overflow: hidden; background: var(--fondo); cursor: pointer; color: #fff;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+
+/* Escena: misma imagen y encuadre "cover" que la portada; un leve giro de cabeza que termina en reposo. */
+.ia-escena { position: absolute; transform-origin: 50% 50%; animation: ia-cabeza 5.2s var(--entrada) both; }
+.ia-escena img { width: 100%; height: 100%; display: block; animation: ia-enfoque 1.4s ease-out both; }
+@keyframes ia-cabeza { 0% { transform: translate3d(2%, 1.2%, 0) scale(1.07); } 100% { transform: none; } }
+@keyframes ia-enfoque { 0% { filter: blur(14px) brightness(.4) saturate(.6); } 100% { filter: none; } }
+
+/* Etiquetas AR ancladas a la escena */
+.ia-punto { --dx: -12px; position: absolute; display: grid; grid-template-columns: auto auto; column-gap: 8px; align-items: center;
+  transform: translate(var(--dx), -50%); white-space: nowrap; opacity: 0;
+  animation: ia-punto .7s var(--entrada) both; animation-delay: calc(1.3s + var(--i) * .38s); }
+.ia-punto i { grid-row: span 2; position: relative; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--cel-claro);
+  box-shadow: 0 0 18px rgba(0, 143, 213, .7); }
+.ia-punto i::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: var(--cel-claro); }
+.ia-punto i::before { content: ''; position: absolute; inset: -9px; border-radius: 50%; border: 1px solid var(--cel-claro);
+  animation: ia-pulso 1.6s ease-out infinite; animation-delay: inherit; }
+.ia-punto b, .ia-punto small { padding: 3px 9px; background: rgba(5, 7, 13, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.ia-punto b { font-weight: 500; font-size: 13px; letter-spacing: .01em; border-radius: 6px 6px 6px 0; border-left: 2px solid var(--cel); }
+.ia-punto small { justify-self: start; font: 500 10px/1.4 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--cel-claro); border-radius: 0 0 6px 6px; }
+.ia-punto-izq { --dx: calc(-100% + 12px); }
+.ia-punto-izq i { order: 2; }
+.ia-punto-izq b, .ia-punto-izq small { grid-column: 1; justify-self: end; }
+.ia-punto-izq b { border-left: 0; border-right: 2px solid var(--cel); border-radius: 6px 6px 0 6px; }
+.ia-punto-izq small { border-radius: 6px 0 0 6px; }
+.ia-punto-izq i { grid-column: 2; grid-row: 1 / span 2; }
+.ia-punto-rojo i { border-color: #FF8A8A; box-shadow: 0 0 18px rgba(214, 40, 40, .8); }
+.ia-punto-rojo i::after { background: var(--rojo); }
+.ia-punto-rojo i::before { border-color: #FF8A8A; }
+.ia-punto-rojo b { border-left-color: var(--rojo); }
+.ia-punto-rojo.ia-punto-izq b { border-right-color: var(--rojo); }
+.ia-punto-rojo small { color: #FFB3B3; }
+@keyframes ia-punto { 0% { opacity: 0; transform: translate(var(--dx), -50%) scale(.6); filter: blur(6px); }
+  100% { opacity: 1; transform: translate(var(--dx), -50%); filter: none; } }
+@keyframes ia-pulso { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
+
+/* Máscara: negro fuera del visor + marco, viñeta y reflejo del lente */
+.ia-afuera { fill: var(--fondo); }
+.ia-tinte { stop-color: var(--fondo); }
+/* Versión clara: afuera del visor, el azul profundo del afiche de campaña en vez de negro. */
+.ia-claro { --fondo: #0D3E8F; background: radial-gradient(120% 90% at 50% 40%, #1B5FB8 0%, #0D3E8F 60%, #0A2F6E 100%); }
+.ia-claro .ia-afuera { fill: url(#ia-azul); }
+.ia-mascara { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.ia-zoom { transform-box: view-box; transform-origin: 50% 50%; animation: ia-ponerse 1s var(--entrada) both; }
+.ia-marco { stroke: rgba(159, 220, 255, .55); stroke-width: 1.5; filter: drop-shadow(0 0 10px rgba(0, 143, 213, .55)); }
+.ia-puente { stroke: rgba(159, 220, 255, .14); stroke-width: 1; stroke-dasharray: 3 6; }
+.ia-reflejo { mix-blend-mode: screen; }
+@keyframes ia-ponerse { 0% { transform: scale(.82); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* HUD fijo dentro del visor */
+.ia-hud { position: absolute; left: 50%; top: 50%; width: var(--vw); height: var(--vh); transform: translate(-50%, -50%);
+  pointer-events: none; font: 500 11px/1.3 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
+.ia-esquina { position: absolute; width: 22px; height: 22px; border: 0 solid var(--cel-claro); opacity: 0; animation: ia-aparecer .5s .8s both; }
+.ia-e1 { left: 9%; top: 12%; border-width: 1.5px 0 0 1.5px; }
+.ia-e2 { right: 9%; top: 12%; border-width: 1.5px 1.5px 0 0; }
+.ia-e3 { left: 9%; bottom: 12%; border-width: 0 0 1.5px 1.5px; }
+.ia-e4 { right: 9%; bottom: 12%; border-width: 0 1.5px 1.5px 0; }
+.ia-reticula { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+  border: 1px solid rgba(159, 220, 255, .6); opacity: 0; animation: ia-aparecer .5s 1s both, ia-girar 6s linear infinite;
+  background: radial-gradient(circle, var(--cel-claro) 0 2px, transparent 3px); border-left-color: transparent; border-right-color: transparent; }
+.ia-barrido { position: absolute; left: 6%; right: 6%; top: 0; height: 2px; border-radius: 2px; opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--cel-claro), transparent); box-shadow: 0 0 22px 4px rgba(0, 143, 213, .45);
+  animation: ia-barrer 2.2s 1s ease-in-out both; }
+.ia-linea { position: absolute; margin: 0; opacity: 0; text-shadow: 0 1px 8px rgba(5, 7, 13, .9); }
+.ia-l1 { left: 12%; top: 15%; display: flex; align-items: center; gap: 7px; animation: ia-tipear .6s .9s steps(18) both; }
+.ia-l2 { right: 12%; top: 15%; text-align: right; color: var(--cel-claro); animation: ia-tipear .6s 1.2s steps(18) both; }
+.ia-l3 { left: 12%; bottom: 15%; animation: ia-tipear .6s 1.5s steps(18) both; }
+.ia-rec { width: 7px; height: 7px; border-radius: 50%; background: var(--rojo); box-shadow: 0 0 10px var(--rojo); animation: ia-titilar 1s steps(2) infinite; }
+.ia-puntos::after { content: ''; animation: ia-puntos 1.2s steps(4) infinite; }
+.ia-carga { position: absolute; right: 12%; top: calc(15% + 22px); width: min(30%, 160px); height: 3px; border-radius: 3px;
+  background: rgba(159, 220, 255, .18); overflow: hidden; opacity: 0; animation: ia-aparecer .4s 1.5s both; }
+.ia-carga span { display: block; height: 100%; background: linear-gradient(90deg, var(--cel), var(--cel-claro)); transform-origin: 0 50%;
+  animation: ia-cargar 3.2s 1.6s cubic-bezier(.6, 0, .2, 1) both; }
+@keyframes ia-aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ia-girar { to { transform: rotate(360deg); } }
+@keyframes ia-barrer { 0% { top: 8%; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: 92%; opacity: 0; } }
+@keyframes ia-tipear { 0% { opacity: 1; clip-path: inset(0 100% 0 0); } 100% { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes ia-titilar { 50% { opacity: .2; } }
+@keyframes ia-puntos { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+@keyframes ia-cargar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Texto y botón fuera del visor */
+.ia-titulo { position: absolute; left: 50%; bottom: clamp(28px, 8vh, 72px); width: min(90vw, 560px); margin: 0; transform: translateX(-50%);
+  text-align: center; font: 300 clamp(17px, 2vw, 22px)/1.35 'Outfit', sans-serif; letter-spacing: -.01em; color: rgba(255, 255, 255, .78);
+  opacity: 0; animation: ia-subir .9s .5s var(--entrada) both; }
+.ia-titulo b { font-weight: 500; color: #fff; }
+.ia-saltar { position: absolute; right: 18px; top: 18px; height: 34px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px;
+  background: rgba(255, 255, 255, .06); color: rgba(255, 255, 255, .85); font: 500 11px/1 'Plus Jakarta Sans', sans-serif; letter-spacing: .14em;
+  text-transform: uppercase; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.ia-saltar:hover { border-color: var(--cel-claro); color: #fff; }
+.ia-saltar:focus-visible { outline: 2px solid var(--cel); outline-offset: 3px; }
+@keyframes ia-subir { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translateX(-50%); } }
+
+/* Salida: atravesamos el lente. El visor crece hasta tapar la pantalla y la capa se desvanece. */
+.ia-saliendo { pointer-events: none; animation: ia-desvanecer .9s .35s ease-in both; }
+.ia-saliendo .ia-zoom { animation: ia-atravesar .9s cubic-bezier(.7, 0, .3, 1) both; }
+.ia-saliendo .ia-hud, .ia-saliendo .ia-titulo, .ia-saliendo .ia-saltar, .ia-saliendo .ia-punto { opacity: 0; transition: opacity .25s; animation: none; }
+@keyframes ia-atravesar { from { transform: none; } to { transform: scale(7); } }
+@keyframes ia-desvanecer { from { opacity: 1; } to { opacity: 0; } }
+
+@media (max-width: 700px) {
+  .ia-punto b { font-size: 11.5px; }
+  .ia-punto small { font-size: 9px; }
+  .ia-hud { font-size: 9px; }
+  .ia-l2 { display: none; }
+  .ia-carga { top: calc(15% + 4px); }
+  .ia-e1, .ia-e3 { left: 6%; } .ia-e2, .ia-e4 { right: 6%; }
+  .ia-l1, .ia-l3 { left: 9%; } .ia-carga { right: 9%; }
+}
