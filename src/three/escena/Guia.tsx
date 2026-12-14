@@ -12,7 +12,9 @@ const G = guiaConfig;
 const A = G.aspecto;
 const P = propuestaConfig.paletaCampana;
 const paramGuia = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('guia') : null;
+// Apagado por defecto (`activo: false`): `?guia=1`, `?guia=saluda` o `?guia=retrato` lo muestran igual; `?guia=0` lo oculta siempre.
 const oculto = paramGuia === '0';
+const forzado = paramGuia !== null && paramGuia !== '0';
 /** `?guia=saluda`: congela el saludo (para capturas y piezas gráficas). */
 const saludoFijo = paramGuia === 'saluda';
 /** `?guia=retrato`: cámara frente a la cara (para revisar el parecido). */
@@ -204,7 +206,7 @@ export function Guia() {
     }
   });
 
-  if (!G.activo || oculto || modoRender || vistaTecnica) return null;
+  if ((!G.activo && !forzado) || oculto || modoRender || vistaTecnica) return null;
 
   const tocar = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();

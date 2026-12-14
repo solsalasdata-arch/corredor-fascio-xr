@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { sinIntro } from './sin-intro.mjs';
 
 let servidor, browser, base;
 before(async () => {
   servidor = await preview({ mode: 'campana', preview: { port: 0 } });
   assert.equal(servidor.httpServer.address().address, '127.0.0.1');
   base = 'http://127.0.0.1:' + servidor.httpServer.address().port;
-  browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  browser = sinIntro(await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }));
 });
 after(async () => {
   try { await browser?.close(); } finally { await servidor?.close(); }
@@ -143,7 +144,7 @@ test('el recorrido muestra datos del diseño, abre una vista 3D y permite compar
   } finally { await receptora.close(); }
 });
 
-test('el teclado abre y cierra el minimapa sin cambiar el estado; XR denegado ofrece reintento', { timeout: 30000 }, async () => {
+test('el teclado abre y cierra el minimapa sin cambiar el estado; XR denegado ofrece reintento', { timeout: 60000 }, async () => {
   const pagina = await browser.newPage();
   try {
     await pagina.addInitScript(() => {

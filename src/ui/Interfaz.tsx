@@ -331,7 +331,7 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
           </div>
           <button className="pildora" onClick={() => s.setModoRender(true)} title="Ocultar la interfaz (tecla H)"><span className="solo-escritorio">Modo </span>Render <kbd>H</kbd></button>
           <button className={vrDisponible ? 'pildora' : 'pildora solo-escritorio'} disabled={!vrDisponible || solicitud?.estado === 'pendiente'} onClick={() => void solicitarXR('VR')} title={vrDisponible ? 'Entrar en VR' : 'Abrí este link desde el navegador del Meta Quest'}>VR</button>
-          <button className="pildora solo-escritorio" onClick={() => s.setSimVR(true)} title="Ver en este monitor lo que verá un pasajero con el visor puesto">Simular Visor VR</button>
+          <button className="pildora" onClick={() => s.setSimVR(true)} title="Ver en este monitor lo que verá un pasajero con el visor puesto">Simular Visor VR</button>
           {arDisponible && <button className="pildora" disabled={solicitud?.estado === 'pendiente'} onClick={() => void solicitarXR('AR')} title="Realidad mixta (passthrough) en Meta Quest 3 / 3S">AR</button>}
         </div>
       </header>
@@ -367,9 +367,6 @@ export function Interfaz({ onVolver, onEnfocarVisor }: { onVolver?: () => void; 
             {HORARIOS.map((h) => (
               <button key={h.id} className={s.horario === h.id ? 'activo' : ''} onClick={() => s.setHorario(h.id)}>{h.id === 'dia' ? 'Sol' : h.texto}</button>
             ))}
-          </div>
-          <div className="mas-fila solo-movil">
-            <button onClick={() => { setMas(false); s.setSimVR(true); }}>Simular Visor VR</button>
           </div>
           <div className="mas-fila">
             <button className={s.vistaTecnica ? 'activo' : ''} onClick={() => s.setVistaTecnica(!s.vistaTecnica)}>Vista técnica BIM</button>

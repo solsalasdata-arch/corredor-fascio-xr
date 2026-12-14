@@ -6,10 +6,11 @@
  * Cuando la campaña entregue fotos de referencia autorizadas se ajustan `aspecto`
  * (pelo, piel, ropa, anteojos) para que se parezca al candidato manteniendo el estilo.
  *
- * Para ocultarlo: `activo: false`, o agregar `?guia=0` a la URL (`?guia=saluda` lo deja saludando y `?guia=retrato` pone la cámara frente a la cara, para capturas).
+ * Hoy está APAGADO por defecto (la app se presenta como propuesta de Sol Brenda Salas). Para verlo: `?guia=1`
+ * en la URL, o `activo: true`. `?guia=0` lo oculta siempre (`?guia=saluda` lo deja saludando y `?guia=retrato` pone la cámara frente a la cara, para capturas).
  */
 export const guiaConfig = {
-  activo: true,
+  activo: false,
   /** Nombre que flota sobre el personaje. */
   nombre: 'Adriano Morone',
   /** Segunda línea del cartel (aclara que es una representación). */
