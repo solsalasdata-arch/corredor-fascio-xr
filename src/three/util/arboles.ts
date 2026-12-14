@@ -16,9 +16,9 @@ export type TipoArbol = 'verde' | 'oscuro' | 'lapacho' | 'seco';
 
 const PALETAS: Record<TipoArbol, { hojas: [number, number, number][]; flores?: [number, number, number][]; densidad: number }> = {
   // Verde de fresno/ligustro: hojas medianas, verde oliva con brillos amarillentos.
-  verde: { hojas: [[50, 80, 32], [64, 94, 38], [40, 66, 28], [82, 106, 46], [56, 86, 34]], densidad: 1.1 },
+  verde: { hojas: [[52, 88, 30], [68, 104, 36], [40, 72, 26], [92, 122, 46], [58, 96, 32], [110, 132, 56]], densidad: 1.1 },
   // Arboleda de la barranca (Parque Xibi Xibi): verde más oscuro y frío.
-  oscuro: { hojas: [[40, 66, 34], [52, 80, 40], [34, 56, 30], [62, 88, 46]], densidad: 1 },
+  oscuro: { hojas: [[40, 72, 32], [54, 88, 38], [32, 60, 28], [70, 100, 46]], densidad: 1 },
   // Lapacho rosado en flor (casi sin hojas, ramilletes de flores).
   lapacho: { hojas: [[86, 104, 52]], flores: [[214, 104, 158], [226, 132, 176], [190, 84, 140], [236, 160, 196]], densidad: 0.9 },
   // Árbol seco / castigado del estado actual: pocas hojas amarillentas.
@@ -27,24 +27,24 @@ const PALETAS: Record<TipoArbol, { hojas: [number, number, number][]; flores?: [
 
 const texCache = new Map<TipoArbol, THREE.CanvasTexture>();
 
-/** Ramillete de hojas con fondo transparente (512×512). */
+/** Ramillete de hojas con fondo transparente (1024×1024): cientos de hojas finas, como el follaje de un render de arquitectura. */
 export function texRamillete(tipo: TipoArbol) {
   const cached = texCache.get(tipo);
   if (cached) return cached;
   const pal = PALETAS[tipo];
   const r = aleatorio(tipo.length * 131 + 7);
-  const c = lienzo(512, 512, (ctx, w, h) => {
+  const c = lienzo(1024, 1024, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
     const ramitas: { x: number; y: number; a: number; l: number }[] = [];
     // ramitas que nacen del borde inferior y se abren en abanico
-    for (let i = 0; i < 7; i++) {
-      const a = -Math.PI / 2 + (r() - 0.5) * 2.2;
-      ramitas.push({ x: w / 2 + (r() - 0.5) * 60, y: h - 6, a, l: 200 + r() * 220 });
+    for (let i = 0; i < 9; i++) {
+      const a = -Math.PI / 2 + (r() - 0.5) * 2.3;
+      ramitas.push({ x: w / 2 + (r() - 0.5) * 120, y: h - 12, a, l: 420 + r() * 440 });
     }
     ctx.lineCap = 'round';
     for (const t of ramitas) {
       ctx.strokeStyle = 'rgba(70,56,42,1)';
-      ctx.lineWidth = 3.2;
+      ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.moveTo(t.x, t.y);
       const cx = t.x + Math.cos(t.a) * t.l * 0.5 + (r() - 0.5) * 40, cy = t.y + Math.sin(t.a) * t.l * 0.5;
@@ -52,7 +52,7 @@ export function texRamillete(tipo: TipoArbol) {
       ctx.quadraticCurveTo(cx, cy, ex, ey);
       ctx.stroke();
     }
-    const n = Math.round(420 * pal.densidad);
+    const n = Math.round(1500 * pal.densidad);
     const hoja = (x: number, y: number, ang: number, largo: number, col: [number, number, number]) => {
       const k = 0.78 + r() * 0.42;
       const [cr, cg, cb] = col.map((v) => Math.min(255, Math.round(v * k)));
@@ -78,29 +78,32 @@ export function texRamillete(tipo: TipoArbol) {
     for (let i = 0; i < n; i++) {
       const t = ramitas[Math.floor(r() * ramitas.length)];
       const s = 0.25 + r() * 0.75;
-      const x = t.x + Math.cos(t.a) * t.l * s + (r() - 0.5) * 70;
-      const y = t.y + Math.sin(t.a) * t.l * s + (r() - 0.5) * 70;
-      if (x < 12 || x > w - 12 || y < 12 || y > h - 12) continue;
-      hoja(x, y, t.a + (r() - 0.5) * 2.4, 13 + r() * 11, pal.hojas[Math.floor(r() * pal.hojas.length)]);
+      const x = t.x + Math.cos(t.a) * t.l * s + (r() - 0.5) * 150 * (0.4 + s);
+      const y = t.y + Math.sin(t.a) * t.l * s + (r() - 0.5) * 150 * (0.4 + s);
+      if (x < 16 || x > w - 16 || y < 16 || y > h - 16) continue;
+      // hojas del fondo del ramillete más oscuras (sombra propia), las de afuera más claras
+      const col = pal.hojas[Math.floor(r() * pal.hojas.length)];
+      const luz = 0.62 + s * 0.5;
+      hoja(x, y, t.a + (r() - 0.5) * 2.6, 15 + r() * 14, [col[0] * luz, col[1] * luz, col[2] * luz]);
     }
     if (pal.flores) {
-      for (let i = 0; i < 520; i++) {
+      for (let i = 0; i < 1500; i++) {
         const t = ramitas[Math.floor(r() * ramitas.length)];
         const s = 0.35 + r() * 0.65;
-        const x = t.x + Math.cos(t.a) * t.l * s + (r() - 0.5) * 80;
-        const y = t.y + Math.sin(t.a) * t.l * s + (r() - 0.5) * 80;
-        if (x < 10 || x > w - 10 || y < 10 || y > h - 10) continue;
+        const x = t.x + Math.cos(t.a) * t.l * s + (r() - 0.5) * 160;
+        const y = t.y + Math.sin(t.a) * t.l * s + (r() - 0.5) * 160;
+        if (x < 16 || x > w - 16 || y < 16 || y > h - 16) continue;
         const col = pal.flores[Math.floor(r() * pal.flores.length)];
         ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
         ctx.beginPath();
-        ctx.ellipse(x, y, 6 + r() * 6, 4 + r() * 4, r() * Math.PI, 0, Math.PI * 2);
+        ctx.ellipse(x, y, 7 + r() * 7, 5 + r() * 5, r() * Math.PI, 0, Math.PI * 2);
         ctx.fill();
       }
     }
   });
   const t = textura(c);
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   texCache.set(tipo, t);
   return t;
 }
@@ -135,7 +138,8 @@ export function texturaCorteza() {
 /** Material de follaje con recorte alfa (proyecta sombras con la silueta de las hojas). */
 export function materialFollaje(tipo: TipoArbol, extra: THREE.MeshStandardMaterialParameters = {}) {
   return new THREE.MeshStandardMaterial({
-    map: texRamillete(tipo), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.82, metalness: 0,
+    map: texRamillete(tipo), alphaTest: 0.45, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.8, metalness: 0,
+    vertexColors: true, // sombra interna de la copa (oclusión pintada por vértice)
     ...extra,
   });
 }
@@ -165,8 +169,9 @@ export function geoArbol(tipo: TipoArbol, variante: number, lejano = false): Geo
   const radial = lejano ? 5 : 7;
   const nivelMax = lejano ? 2 : 3;
   const seco = tipo === 'seco';
-  const cartasPorPunta = seco ? 2 : lejano ? 4 : 5;
-  const tamCarta = lejano ? 2.3 : 1.2;
+  const cartasPorPunta = seco ? 2 : lejano ? 5 : 12;
+  const tamCarta = lejano ? 2.1 : 0.9;
+  const radioCopa = 2.7;
 
   const q = new THREE.Quaternion();
   const m = new THREE.Matrix4();
@@ -200,6 +205,20 @@ export function geoArbol(tipo: TipoArbol, variante: number, lejano = false): Geo
       tmp.normalize();
       nor.setXYZ(i, tmp.x, tmp.y, tmp.z);
     }
+    // Oclusión de la copa: hojas del interior y de abajo más oscuras, las de arriba y afuera con luz.
+    // Es lo que da la «profundidad» de los árboles de render (sombras internas y huecos de luz).
+    const col = new Float32Array(pos.count * 3);
+    const tinte = 0.92 + r() * 0.16, calido = r() * 0.06;
+    for (let i = 0; i < pos.count; i++) {
+      tmp.set(pos.getX(i), pos.getY(i), pos.getZ(i)).sub(centroCopa);
+      const afuera = Math.min(1, tmp.length() / radioCopa);
+      const arriba = THREE.MathUtils.clamp(tmp.y / radioCopa, -1, 1);
+      const k = THREE.MathUtils.clamp((0.34 + 0.62 * afuera * afuera + 0.2 * arriba) * tinte, 0.3, 1.1);
+      col[i * 3] = k * (1 + calido);
+      col[i * 3 + 1] = k;
+      col[i * 3 + 2] = k * (1 - calido);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     hojas.push(g);
   };
 
@@ -214,7 +233,7 @@ export function geoArbol(tipo: TipoArbol, variante: number, lejano = false): Geo
     segmento(medio, fin, rMedio, rFin);
     if (nivel >= nivelMax) {
       for (let k = 0; k < cartasPorPunta; k++) {
-        carta(fin.clone().add(new THREE.Vector3(r() - 0.5, r() - 0.4, r() - 0.5).multiplyScalar(0.9)));
+        carta(fin.clone().add(new THREE.Vector3(r() - 0.5, r() - 0.35, r() - 0.5).multiplyScalar(1.1)));
       }
       if (!lejano && !seco) carta(medio.clone().add(new THREE.Vector3(r() - 0.5, r() - 0.3, r() - 0.5).multiplyScalar(0.5)));
       return;
@@ -244,10 +263,12 @@ export function geoArbol(tipo: TipoArbol, variante: number, lejano = false): Geo
   rama(cruz, new THREE.Vector3((r() - 0.5) * 0.2, 1, (r() - 0.5) * 0.2).normalize(), 1.8 + r() * 0.4, 0.13, 0);
   // relleno interior de la copa (evita huecos de "esqueleto pelado" en árboles sanos)
   if (!seco) {
-    const extra = lejano ? 10 : 16;
-    for (let i = 0; i < extra; i++) {
-      const a = r() * Math.PI * 2, d = r() * 1.6;
-      carta(new THREE.Vector3(Math.cos(a) * d, 3.6 + r() * 2.2, Math.sin(a) * d));
+    // grupos de follaje alrededor de la copa (forma irregular, con entrantes y salientes)
+    const grupos = lejano ? 4 : 7, porGrupo = lejano ? 3 : 6;
+    for (let gI = 0; gI < grupos; gI++) {
+      const a = r() * Math.PI * 2, d = 0.9 + r() * 1.3;
+      const c0 = new THREE.Vector3(Math.cos(a) * d, 3.7 + r() * 2.2, Math.sin(a) * d);
+      for (let i = 0; i < porGrupo; i++) carta(c0.clone().add(new THREE.Vector3(r() - 0.5, (r() - 0.5) * 0.7, r() - 0.5).multiplyScalar(1.2)));
     }
   }
 

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { T } from '../../config/trazado';
 import { aleatorio } from '../util/geometria';
 import { materiales, registrarExtra } from '../util/materiales';
@@ -47,7 +48,7 @@ const matsPlantas: Record<string, THREE.MeshStandardMaterial> = {};
 /** Materiales lisos para las plantas del cantero (morado de tradescantia, verdes de arbustos, tierra oscura). */
 function materialPlanta(color: string, dobleCara = false) {
   if (!matsPlantas[color]) {
-    matsPlantas[color] = new THREE.MeshStandardMaterial({ color, roughness: 0.75, flatShading: true, side: dobleCara ? THREE.DoubleSide : THREE.FrontSide });
+    matsPlantas[color] = new THREE.MeshStandardMaterial({ color, roughness: 0.85, side: dobleCara ? THREE.DoubleSide : THREE.FrontSide });
     registrarExtra('propuesta', matsPlantas[color]);
   }
   return matsPlantas[color];
@@ -57,25 +58,34 @@ function CanteroMetrobus({ x0, x1, semilla }: { x0: number; x1: number; semilla:
   const m = materiales('propuesta');
   const largo = x1 - x0, xc = (x0 + x1) / 2;
   const caras = useMemo(() => geoFacetada(largo, semilla), [largo, semilla]);
-  const [matas, matasClaras, moradas] = useMemo(() => {
+  const [matas, moradas] = useMemo(() => {
     const r = aleatorio(semilla * 31 + 11);
-    const verdes: THREE.BufferGeometry[] = [], claras: THREE.BufferGeometry[] = [], violetas: THREE.BufferGeometry[] = [];
-    // Arbustos bajos (tipo pitosporo / lantana): matas irregulares de 30-60 cm, apretadas.
-    const mata = (rad: number) => {
-      const g = new THREE.IcosahedronGeometry(rad, 1);
-      const p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) { const k = 0.75 + r() * 0.5; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); }
-      g.computeVertexNormals();
-      return g;
-    };
-    for (let x = -largo / 2 + 0.25; x < largo / 2 - 0.25; x += 0.2 + r() * 0.2) {
-      for (let k = 0; k < 2; k++) {
-        const s = 0.13 + r() * 0.13;
-        const g = mata(s);
-        g.scale(1.2, 0.9 + r() * 0.5, 1.1);
-        g.translate(x + (r() - 0.5) * 0.2, MB.alto + s * (0.4 + r() * 0.9), (r() - 0.5) * 0.45);
-        (r() < 0.55 ? verdes : claras).push(g);
+    const verdes: THREE.BufferGeometry[] = [], violetas: THREE.BufferGeometry[] = [];
+    // Arbustos bajos (tipo pitosporo / lantana): matas de 40-70 cm hechas con ramilletes de hojas cruzados,
+    // el mismo follaje calado de los árboles (no bolas macizas). Color por vértice: base en sombra, puntas con luz.
+    const tarjeta = (cx: number, cy: number, cz: number, t: number) => {
+      const g = new THREE.PlaneGeometry(t, t);
+      g.translate(0, t * 0.3, 0);
+      g.rotateX((r() - 0.5) * 0.9);
+      g.rotateY(r() * Math.PI);
+      g.translate(cx, cy, cz);
+      const pos = g.attributes.position, nor = g.attributes.normal;
+      const col = new Float32Array(pos.count * 3), tinte = 0.85 + r() * 0.3;
+      for (let i = 0; i < pos.count; i++) {
+        const dy = THREE.MathUtils.clamp((pos.getY(i) - MB.alto) / 0.7, 0, 1);
+        const k = (0.45 + 0.6 * dy) * tinte;
+        col.set([k, k * 1.02, k * 0.94], i * 3);
+        // normales hacia arriba y afuera: luz de mata redondeada
+        const nx = pos.getX(i) - cx, nz = pos.getZ(i) - cz;
+        const l = Math.hypot(nx, 0.8, nz);
+        nor.setXYZ(i, nx / l, 0.8 / l, nz / l);
       }
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      verdes.push(g);
+    };
+    for (let x = -largo / 2 + 0.3; x < largo / 2 - 0.3; x += 0.22 + r() * 0.16) {
+      const z = (r() - 0.5) * 0.35, alto = 0.55 + r() * 0.3;
+      for (let k = 0; k < 7; k++) tarjeta(x + (r() - 0.5) * 0.25, MB.alto - 0.08 + r() * 0.1, z + (r() - 0.5) * 0.25, alto * (0.8 + r() * 0.45));
     }
     // Tradescantia morada en los bordes, cayendo sobre el hormigón.
     for (let x = -largo / 2 + 0.2; x < largo / 2 - 0.2; x += 0.25 + r() * 0.35) {
@@ -90,14 +100,13 @@ function CanteroMetrobus({ x0, x1, semilla }: { x0: number; x1: number; semilla:
         violetas.push(g);
       }
     }
-    return [mergeSimple(verdes), mergeSimple(claras), mergeSimple(violetas)];
+    return [mergeGeometries(verdes)!, mergeSimple(violetas)];
   }, [largo, semilla]);
   return (
     <group position={[xc, 0, -T.anchoCarril + 0.25]}>
       <mesh geometry={caras} material={m.hormigon} castShadow receiveShadow />
       <Caja p={[0, MB.alto - 0.03, 0]} s={[largo, 0.04, MB.ancho]} m={materialPlanta('#3b2f26')} sombra={false} />
-      <mesh geometry={matas} material={materialPlanta('#3f6b2c')} castShadow />
-      <mesh geometry={matasClaras} material={materialPlanta('#5f8a3a')} castShadow />
+      <mesh geometry={matas} material={m.follaje} castShadow />
       <mesh geometry={moradas} material={materialPlanta('#6a2f7e', true)} castShadow />
       <Caja p={[0, 0.008, MB.ancho / 2 + 0.25]} s={[largo + 0.7, 0.01, 0.12]} m={m.pinturaAmarilla} sombra={false} />
     </group>

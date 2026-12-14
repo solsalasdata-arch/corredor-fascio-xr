@@ -27,6 +27,44 @@ export function Bloque({ x, y, z, m, esc, sombra }: { x: [number, number]; y: [n
   return <Caja p={p} s={s} m={m} esc={esc} sombra={sombra} />;
 }
 
+/**
+ * Cordón de vereda con la arista superior redondeada del lado de la calle (como los cordones de hormigón reales).
+ * `z` = [borde, borde] de la franja; `calle` = lado de la calzada (−1 → z menor, +1 → z mayor).
+ */
+export function Cordon({ x, z, alto, calle, m, radio = 0.04 }: { x: [number, number]; z: [number, number]; alto: number; calle: 1 | -1; m: THREE.Material; radio?: number }) {
+  const geo = useMemo(() => {
+    const w = Math.abs(z[1] - z[0]), r = Math.min(radio, alto * 0.45, w * 0.45);
+    // Perfil en (u = distancia desde la cara de la calle, v = altura)
+    const s = new THREE.Shape();
+    s.moveTo(0, 0);
+    s.lineTo(0, alto - r);
+    s.quadraticCurveTo(0, alto, r, alto);
+    s.lineTo(w, alto);
+    s.lineTo(w, 0);
+    s.lineTo(0, 0);
+    const g = new THREE.ExtrudeGeometry(s, { depth: x[1] - x[0], bevelEnabled: false, curveSegments: 4 });
+    // extrusión en +Z local → a lo largo de X; perfil u → Z del mundo
+    g.rotateY(-Math.PI / 2);          // (u, v, d) → (-d, v, u)
+    g.scale(-1, 1, calle === 1 ? -1 : 1); // d → +X; u crece hacia la vereda
+    g.translate(x[0], 0, calle === 1 ? Math.max(z[0], z[1]) : Math.min(z[0], z[1]));
+    if (calle === -1) {
+      // un solo espejo invierte el sentido de las caras: se reordenan los triángulos
+      for (const nombre of ['position', 'uv'] as const) {
+        const a = g.attributes[nombre] as THREE.BufferAttribute, n = a.itemSize;
+        for (let i = 0; i < a.count; i += 3) for (let k = 0; k < n; k++) {
+          const t = a.array[(i + 1) * n + k];
+          a.array[(i + 1) * n + k] = a.array[(i + 2) * n + k];
+          a.array[(i + 2) * n + k] = t;
+        }
+      }
+    }
+    g.computeVertexNormals();
+    return g;
+  }, [x, z, alto, calle, radio]);
+  useEffect(() => () => geo.dispose(), [geo]);
+  return <mesh geometry={geo} material={m} receiveShadow />;
+}
+
 /** Textura emisiva para carteles con texto (letrero del colectivo, etc). */
 export function useCartel(texto: string, color: string, fondo = '#0b0b0b', w = 512, h = 64) {
   const grupo = useGrupo();

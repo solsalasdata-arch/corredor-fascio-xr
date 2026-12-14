@@ -12,10 +12,10 @@ export function PostEfectos({ reducida }: { reducida: boolean }) {
   if (enXR || tecnica) return null;
   return (
     <EffectComposer multisampling={reducida ? 0 : esMovil && !render ? 2 : 4}>
-      {!reducida && <N8AO aoRadius={1.6} distanceFalloff={1.2} intensity={2.4} quality={render ? 'high' : esMovil ? 'performance' : propuestaConfig.escena.calidadAO} halfRes={!render} />}
+      {!reducida && <N8AO aoRadius={1.3} distanceFalloff={1} intensity={1.6} quality={render ? 'high' : esMovil ? 'performance' : propuestaConfig.escena.calidadAO} halfRes={!render} />}
       <Bloom luminanceThreshold={1.1} intensity={0.55} mipmapBlur />
       <ToneMapping mode={ToneMappingMode.AGX} />
-      <Vignette offset={0.3} darkness={0.45} />
+      <Vignette offset={0.35} darkness={0.3} />
       {/* grano de sensor muy sutil: quita el aspecto «limpio de videojuego» */}
       <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.08} />
     </EffectComposer>

@@ -412,30 +412,44 @@ export function texPiedraBola() {
 
 /** Ladrillo visto con juntas (textura = 1 m). */
 export function texLadrilloVisto() {
-  const color = lienzo(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#8d6a52';
+  // Ladrillo visto de render de arquitectura: piezas rojizas con variación, bordes gastados y junta clara rehundida.
+  const r = aleatorio(71);
+  const filas = 8, cols = 4;
+  const piezas: { x: number; y: number; w: number; h: number; v: number }[] = [];
+  const color = lienzo(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = '#b9ada0'; // mortero
     ctx.fillRect(0, 0, w, h);
-    const r = aleatorio(71);
-    const bh = h / 8, bw = w / 4;
-    for (let j = 0; j < 8; j++)
-      for (let i = -1; i < 5; i++) {
+    granos(ctx, w, h, 9000, 72, (rr) => gris(140 + rr() * 70, 0.5), 1.5);
+    const bh = h / filas, bw = w / cols, j0 = 5;
+    for (let j = 0; j < filas; j++)
+      for (let i = -1; i <= cols; i++) {
         const off = j % 2 ? bw / 2 : 0;
-        const v = 130 + r() * 50;
-        ctx.fillStyle = `rgb(${v},${v * 0.62},${v * 0.48})`;
-        ctx.fillRect(i * bw + off + 3, j * bh + 3, bw - 6, bh - 6);
+        const x = i * bw + off + j0, y = j * bh + j0 * 0.8, pw = bw - j0 * 2, ph = bh - j0 * 1.6;
+        const v = 0.78 + r() * 0.34;
+        piezas.push({ x, y, w: pw, h: ph, v });
+        ctx.fillStyle = `rgb(${Math.round(168 * v)},${Math.round(84 * v)},${Math.round(56 * v)})`;
+        ctx.fillRect(x, y, pw, ph);
+        // tostado desparejo de cada pieza
+        const g = ctx.createLinearGradient(x, y, x + pw, y + ph);
+        g.addColorStop(0, `rgba(60,20,10,${r() * 0.25})`);
+        g.addColorStop(1, `rgba(230,150,110,${r() * 0.18})`);
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, pw, ph);
+        // borde sombreado (canto)
+        ctx.strokeStyle = 'rgba(50,20,12,0.35)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, y + 1, pw - 2, ph - 2);
       }
-    granos(ctx, w, h, 6000, 73, (r) => `rgba(60,35,25,${r() * 0.3})`, 2);
+    granos(ctx, w, h, 16000, 73, (rr) => (rr() < 0.5 ? `rgba(70,30,18,${rr() * 0.35})` : `rgba(235,190,160,${rr() * 0.2})`), 2.2);
   });
-  const bump = lienzo(128, 128, (ctx, w, h) => {
-    ctx.fillStyle = gris(90);
+  const bump = lienzo(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = gris(60);
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = gris(200);
-    const bh = h / 8, bw = w / 4;
-    for (let j = 0; j < 8; j++)
-      for (let i = -1; i < 5; i++) {
-        const off = j % 2 ? bw / 2 : 0;
-        ctx.fillRect(i * bw + off + 3, j * bh + 3, bw - 6, bh - 6);
-      }
+    for (const p of piezas) {
+      ctx.fillStyle = gris(Math.round(170 + p.v * 40));
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+    }
+    granos(ctx, w, h, 12000, 74, (rr) => gris(rr() < 0.5 ? 90 : 230, 0.35), 2);
   });
   return { map: textura(color), bumpMap: textura(bump, false) };
 }
@@ -444,7 +458,7 @@ export function texLadrilloVisto() {
 export function texPasto(semilla = 51) {
   const r = aleatorio(semilla);
   const color = lienzo(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = '#5d6e3c';
+    ctx.fillStyle = '#56732f';
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 60; i++) {
       const x = r() * w, y = r() * h, rad = 30 + r() * 90;
@@ -455,8 +469,8 @@ export function texPasto(semilla = 51) {
       ctx.fillStyle = g;
       ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
     }
-    for (let i = 0; i < 26000; i++) {
-      const x = r() * w, y = r() * h, l = 2 + r() * 6, a = -Math.PI / 2 + (r() - 0.5) * 1.2;
+    for (let i = 0; i < 42000; i++) {
+      const x = r() * w, y = r() * h, l = 2 + r() * 7, a = -Math.PI / 2 + (r() - 0.5) * 1.2;
       const v = r();
       ctx.strokeStyle = v < 0.45 ? `rgba(${60 + r() * 30},${84 + r() * 30},${36 + r() * 16},0.8)` : v < 0.8 ? `rgba(${100 + r() * 40},${116 + r() * 30},${56 + r() * 20},0.7)` : `rgba(${140 + r() * 30},${128 + r() * 20},${84 + r() * 20},0.6)`;
       ctx.lineWidth = 1;
@@ -466,8 +480,23 @@ export function texPasto(semilla = 51) {
       ctx.stroke();
     }
   });
+  // relieve de matas: el mismo dibujo en gris marca las hojas de pasto con la luz rasante
+  const bump = lienzo(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = gris(110);
+    ctx.fillRect(0, 0, w, h);
+    const rb = aleatorio(semilla + 1);
+    for (let i = 0; i < 14000; i++) {
+      const x = rb() * w, y = rb() * h, l = 1 + rb() * 4, a = -Math.PI / 2 + (rb() - 0.5) * 1.2;
+      ctx.strokeStyle = gris(rb() < 0.6 ? 200 : 40, 0.7);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+      ctx.stroke();
+    }
+  });
   const map = textura(color);
-  return { map };
+  return { map, bumpMap: textura(bump, false) };
 }
 
 /** Pintura vial termoplástica con uso: tono desparejo, manchas de neumático y polvo, saltaduras. */

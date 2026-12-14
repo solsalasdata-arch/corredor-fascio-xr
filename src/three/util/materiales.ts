@@ -40,13 +40,13 @@ const tex = () => (texCache ??= crearTexturas());
 function crearSet() {
   const t = tex();
   return {
-    asfalto: std({ ...t.asfalto, roughness: 0.95, bumpScale: 2.0, color: '#ffffff' }),
+    asfalto: std({ ...t.asfalto, roughness: 0.95, bumpScale: 2.6, color: '#ffffff' }),
     // polygonOffset: el carril va apenas 3 mm sobre la calzada y a veces la calzada lo tapaba (z-fighting).
     asfaltoBus: std({ ...t.asfaltoBus, roughness: 0.95, bumpScale: 2.0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
-    hormigon: std({ ...t.hormigon, roughness: 0.88, bumpScale: 0.8 }),
-    hormigonOscuro: std({ ...t.hormigonOscuro, roughness: 0.92, bumpScale: 0.8 }),
-    veredaVieja: std({ ...t.veredaVieja, roughness: 0.95, bumpScale: 2.4 }),
-    veredaNueva: std({ ...t.veredaNueva, roughness: 0.75, bumpScale: 1.2 }),
+    hormigon: std({ ...t.hormigon, roughness: 0.88, bumpScale: 1.6 }),
+    hormigonOscuro: std({ ...t.hormigonOscuro, roughness: 0.92, bumpScale: 1.6 }),
+    veredaVieja: std({ ...t.veredaVieja, roughness: 0.95, bumpScale: 3.2 }),
+    veredaNueva: std({ ...t.veredaNueva, roughness: 0.75, bumpScale: 2.4 }),
     podoGuia: std({ ...t.podoGuia, roughness: 0.6, bumpScale: 3 }),
     podoAlerta: std({ ...t.podoAlerta, roughness: 0.6, bumpScale: 3 }),
     pinturaBlanca: std({ map: t.pintura.map, color: '#e9e7df', roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 }),
