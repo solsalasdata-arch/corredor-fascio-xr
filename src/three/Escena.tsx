@@ -14,6 +14,7 @@ import { PoseCamara } from './PoseCamara';
 import { EstadoActual } from './estados/EstadoActual';
 import { PropuestaRemodelada } from './estados/PropuestaRemodelada';
 import { Hotspots } from './Hotspots';
+import { Guia } from './escena/Guia';
 import { Comparador } from './Comparador';
 import { VistaTecnica } from './VistaTecnica';
 import { PostEfectos } from './PostEfectos';
@@ -79,6 +80,7 @@ export function Escena() {
           {(muestraActual(estado) || simAR) && <EstadoActual sinNodo={simAR && estado === 'propuesta'} />}
           {muestraPropuesta(estado) && <PropuestaRemodelada />}
           {!sim && <Hotspots />}
+          <Guia />
           {!ar && <Comparador />}
           <VistaTecnica />
           <PostEfectos reducida={reducida} />
