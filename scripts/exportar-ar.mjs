@@ -8,6 +8,7 @@ import { NodeIO, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, draco, prune, weld } from '@gltf-transform/functions';
 import draco3d from 'draco3dgltf';
+import sharp from 'sharp';
 import manifiesto from '../src/ar/manifiesto.json' with { type: 'json' };
 
 // Compresión Draco: el modelo baja de ~15 MB a unos pocos MB (model-viewer trae el decodificador en public/ar/vendor/draco).
@@ -15,8 +16,25 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
   'draco3d.decoder': await draco3d.createDecoderModule(),
   'draco3d.encoder': await draco3d.createEncoderModule(),
 });
+/**
+ * Recomprime las texturas (el GLTFExporter del navegador guarda PNG sin pérdida y pesan la mitad del archivo):
+ * PNG opacos y JPEG → JPEG calidad 78; PNG con transparencia (follaje calado) → PNG con paleta.
+ */
+async function recomprimirTexturas(doc) {
+  for (const t of doc.getRoot().listTextures()) {
+    const img = Buffer.from(t.getImage());
+    const { isOpaque } = await sharp(img).stats();
+    if (t.getMimeType() === 'image/png' && !isOpaque) {
+      t.setImage(new Uint8Array(await sharp(img).png({ palette: true, quality: 85, compressionLevel: 9 }).toBuffer()));
+    } else {
+      t.setImage(new Uint8Array(await sharp(img).jpeg({ quality: 78, mozjpeg: true }).toBuffer())).setMimeType('image/jpeg');
+    }
+  }
+}
+
 async function optimizar(bytes) {
   const doc = await io.readBinary(new Uint8Array(bytes));
+  await recomprimirTexturas(doc);
   await doc.transform(dedup(), weld(), prune(), draco({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12 }));
   const glb = await io.writeBinary(doc);
   const verificado = await io.readBinary(glb);
