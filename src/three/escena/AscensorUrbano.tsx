@@ -9,7 +9,7 @@ import { texHormigonPeinado, texLadrilloVisto, texPasto, texPiedraBola } from '.
 import { useMat } from '../util/materiales';
 import { restarHuecos } from '../util/piezas';
 import { RAMPA, Rampa } from '../modulos/Accesibilidad';
-import { Bloque, Caja, Cartel } from './Elementos';
+import { Bloque, Caja } from './Elementos';
 import { geoArbol, materialCorteza } from '../util/arboles';
 
 /**
@@ -61,7 +61,10 @@ function useMaterialesLocales() {
     () => ({
       grafito: new THREE.MeshStandardMaterial({ color: '#33363b', metalness: 0.35, roughness: 0.55 }),
       gris: new THREE.MeshStandardMaterial({ color: '#7f858c', metalness: 0.7, roughness: 0.4 }),
-      terracota: new THREE.MeshStandardMaterial({ color: '#a4402c', roughness: 0.7 }),
+      terracota: new THREE.MeshStandardMaterial({ color: '#c2213f', roughness: 0.6 }),
+      /** Caseta del ascensor: revestimiento gris carbón (video de Sol del 14-dic). */
+      carbon: new THREE.MeshStandardMaterial({ color: '#3b3d41', metalness: 0.25, roughness: 0.6 }),
+      negro: new THREE.MeshStandardMaterial({ color: '#16171a', metalness: 0.2, roughness: 0.55 }),
       hormigonClaro: new THREE.MeshStandardMaterial({ ...tHormigonPeinado, roughness: 0.9, bumpScale: 0.8 }),
       piedra: new THREE.MeshStandardMaterial({ ...tPiedraBola, roughness: 0.95 }),
       ladrillo: new THREE.MeshStandardMaterial({ ...tLadrilloVisto, roughness: 0.9 }),
@@ -82,7 +85,7 @@ function useTexturaTotem(texto: string) {
     const c = document.createElement('canvas');
     c.width = W; c.height = Hh;
     const x = c.getContext('2d')!;
-    x.fillStyle = '#33363b'; x.fillRect(0, 0, W, Hh);
+    x.fillStyle = '#16171a'; x.fillRect(0, 0, W, Hh);
     x.strokeStyle = '#ffffff'; x.lineWidth = 7;
     x.beginPath(); x.arc(W / 2, 80, 40, 0, Math.PI * 2); x.stroke();
     x.fillStyle = '#ffffff';
@@ -98,6 +101,44 @@ function useTexturaTotem(texto: string) {
     t.anisotropy = 8;
     return new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, metalness: 0.2, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0 });
   }, [texto]);
+}
+
+/** Logo del Ascensor Urbano (óvalo tipo «ojo» con ventana, blanco y verde) sobre la caseta. */
+function useLogoAscensor() {
+  return useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 256;
+    const x = c.getContext('2d')!;
+    x.clearRect(0, 0, 512, 256);
+    x.lineCap = 'round';
+    x.strokeStyle = '#f2f2f2'; x.lineWidth = 22;
+    x.beginPath(); x.ellipse(256, 128, 200, 88, -0.12, Math.PI * 1.05, Math.PI * 1.95); x.stroke();
+    x.strokeStyle = '#8cc63f'; x.lineWidth = 18;
+    x.beginPath(); x.ellipse(256, 128, 200, 88, -0.12, Math.PI * 0.05, Math.PI * 0.85); x.stroke();
+    x.fillStyle = '#f2f2f2'; x.fillRect(214, 78, 84, 100);
+    x.fillStyle = '#3b3d41';
+    for (const [cx, cy] of [[224, 88], [260, 88], [224, 132], [260, 132]]) x.fillRect(cx, cy, 28, 36);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.5 });
+  }, []);
+}
+
+/** Cartel del portal rojo: «ASCENSOR URBANO» y debajo el nombre (dos renglones blancos). */
+function useCartelPortal(linea1: string, linea2: string) {
+  return useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 1024; c.height = 192;
+    const x = c.getContext('2d')!;
+    x.fillStyle = '#c2213f'; x.fillRect(0, 0, 1024, 192);
+    x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '800 76px Inter, Arial, sans-serif'; x.fillText(linea1, 512, 66);
+    x.font = '700 50px Inter, Arial, sans-serif'; x.fillText(linea2, 512, 146);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 });
+  }, [linea1, linea2]);
 }
 
 function Baranda({ desde, hasta, m }: { desde: [number, number]; hasta: [number, number]; m: THREE.Material }) {
@@ -270,6 +311,8 @@ export function AscensorUrbano({ soloNodo = false }: { soloNodo?: boolean }) {
   const noche = useEscena((s) => s.horario === 'noche');
   const cabina = useRef<THREE.Group>(null);
   const matTotem = useTexturaTotem(propuestaConfig.nombreAscensor);
+  const matLogo = useLogoAscensor();
+  const matCartelPortal = useCartelPortal(propuestaConfig.nombreAscensor, propuestaConfig.nombreAscensorCompleto);
   const P = PLAZA_ASCENSOR, hc = T.alturaCordon;
   const huecoRampa = { x0: RAMPA.x0, x1: RAMPA.x1, z0: P.z1 - 1.5, z1: P.z1 };
   const losas = restarHuecos({ x0: P.x0, x1: P.x1, z0: P.z0, z1: P.z1 }, [huecoRampa]);
@@ -288,7 +331,7 @@ export function AscensorUrbano({ soloNodo = false }: { soloNodo?: boolean }) {
     matTotem.emissiveIntensity = noche ? 2.2 : 0;
     ml.led.emissiveIntensity = noche ? 9 : 1.2;
     ml.cono.visible = noche;
-    ml.terracota.emissive.set(noche ? '#a4402c' : '#000000');
+    ml.terracota.emissive.set(noche ? '#c2213f' : '#000000');
     ml.terracota.emissiveIntensity = noche ? 1.1 : 0;
   }, [noche, matTotem, ml]);
   const zTorre0 = P.z0 - 6, zTorre1 = zTorre0 - 4.2;
@@ -308,17 +351,22 @@ export function AscensorUrbano({ soloNodo = false }: { soloNodo?: boolean }) {
           <cylinderGeometry args={[0.1, 0.1, 0.9, 14]} />
         </mesh>
       ))}
-      {/* 3 cubos de hormigón como asientos */}
-      {[[-24.6, -12.4], [-26.0, -13.9], [-24.2, -15.4]].map(([x, z], i) => (
-        <Caja key={i} p={[x + (LAMADRID.x + 18), hc + 0.25, z]} s={[0.55, 0.5, 0.55]} m={ml.hormigonClaro} />
+      {/* Bancos lineales de hormigón sobre la explanada (como en el video del 14-dic) */}
+      {[[-28.5, -13.2, 0], [-23.6, -13.2, 0], [-10.5, -13.2, 0], [-6.8, -13.2, 0]].map(([x, z, r], i) => (
+        <group key={i} position={[x + (LAMADRID.x + 18), hc, z]} rotation={[0, r, 0]}>
+          <Caja p={[0, 0.42, 0]} s={[2.1, 0.1, 0.55]} m={ml.hormigonClaro} />
+          <Caja p={[-0.8, 0.19, 0]} s={[0.3, 0.38, 0.45]} m={ml.hormigonClaro} />
+          <Caja p={[0.8, 0.19, 0]} s={[0.3, 0.38, 0.45]} m={ml.hormigonClaro} />
+        </group>
       ))}
       {/* Tótem grafito con texto vertical y logo */}
       <group position={[xT, hc, zT]}>
-        <Caja p={[0, 3.8, 0]} s={[1.0, 7.6, 0.55]} m={ml.grafito} />
+        <Caja p={[0, 4.4, 0]} s={[1.2, 8.8, 0.7]} m={ml.negro} />
+        <Caja p={[0, 8.95, 0]} s={[1.4, 0.3, 0.9]} m={ml.negro} />
       </group>
       {[1, -1].map((s) => (
-        <mesh key={s} position={[xT, hc + 3.9, zT + s * 0.281]} rotation={[0, s > 0 ? 0 : Math.PI, 0]} material={matTotem}>
-          <planeGeometry args={[0.86, 7.2]} />
+        <mesh key={s} position={[xT, hc + 4.5, zT + s * 0.356]} rotation={[0, s > 0 ? 0 : Math.PI, 0]} material={matTotem}>
+          <planeGeometry args={[1.04, 8.2]} />
         </mesh>
       ))}
       {/* Farolas grises de brazo horizontal */}
@@ -330,18 +378,25 @@ export function AscensorUrbano({ soloNodo = false }: { soloNodo?: boolean }) {
       <Baranda desde={[P.x1 - 0.1, P.z1 - 0.8]} hasta={[P.x1 - 0.1, P.z0 + 0.1]} m={ml.gris} />
       <Baranda desde={[P.x0 + 0.1, P.z0 + 0.1]} hasta={[CX - 2.2, P.z0 + 0.1]} m={ml.gris} />
       <Baranda desde={[CX + 2.2, P.z0 + 0.1]} hasta={[P.x1 - 0.1, P.z0 + 0.1]} m={ml.gris} />
-      {/* Pórtico de acceso: marco metálico gris oscuro + portal interior rojo terracota + puertas vidriadas */}
+      {/* Caseta de acceso (video del 14-dic): volumen gris carbón alto con el logo arriba y portal rojo
+          con el cartel «ASCENSOR URBANO / GRAL. MANUEL BELGRANO»; puertas vidriadas al fondo del portal. */}
       <group position={[CX, hc, P.z0 + 1.0]}>
-        <Caja p={[-2.6, 2.3, 0]} s={[0.35, 4.6, 1.6]} m={ml.grafito} />
-        <Caja p={[2.6, 2.3, 0]} s={[0.35, 4.6, 1.6]} m={ml.grafito} />
-        <Caja p={[0, 4.75, -0.2]} s={[5.6, 0.4, 2.4]} m={ml.grafito} />
-        <Caja p={[-1.75, 1.9, -0.35]} s={[1.4, 3.8, 0.9]} m={ml.terracota} />
-        <Caja p={[1.75, 1.9, -0.35]} s={[1.4, 3.8, 0.9]} m={ml.terracota} />
-        <Caja p={[0, 4.15, -0.35]} s={[4.9, 0.8, 0.9]} m={ml.terracota} />
-        <Caja p={[0, 1.4, -0.6]} s={[2.1, 2.8, 0.04]} m={m.vidrio} sombra={false} />
-        <Caja p={[0, 1.4, -0.6]} s={[0.05, 2.8, 0.07]} m={ml.grafito} />
-        <Cartel texto={propuestaConfig.nombreAscensor + ' 2'} ancho={3.2} alto={0.42} position={[0, 4.15, 0.11]} fondo="#a4402c" />
-        <Caja p={[0, 4.53, 1.0]} s={[5.2, 0.04, 0.08]} m={ml.led} sombra={false} />
+        <Caja p={[0, 3.6, -1.6]} s={[5.6, 7.2, 3.6]} m={ml.carbon} />
+        <Caja p={[-2.25, 1.6, 0.3]} s={[1.1, 3.2, 0.3]} m={ml.carbon} />
+        <Caja p={[2.25, 1.6, 0.3]} s={[1.1, 3.2, 0.3]} m={ml.carbon} />
+        <mesh position={[0, 5.5, 0.21]} material={matLogo}>
+          <planeGeometry args={[3.0, 1.5]} />
+        </mesh>
+        {/* Portal rojo: jambas, dintel con cartel y puertas vidriadas */}
+        <Caja p={[-1.55, 1.55, 0.35]} s={[0.3, 3.1, 0.5]} m={ml.terracota} />
+        <Caja p={[1.55, 1.55, 0.35]} s={[0.3, 3.1, 0.5]} m={ml.terracota} />
+        <Caja p={[0, 3.35, 0.35]} s={[3.4, 0.7, 0.5]} m={ml.terracota} />
+        <mesh position={[0, 3.35, 0.605]} material={matCartelPortal}>
+          <planeGeometry args={[3.1, 0.58]} />
+        </mesh>
+        <Caja p={[0, 1.5, 0.1]} s={[2.8, 3.0, 0.04]} m={m.vidrio} sombra={false} />
+        <Caja p={[0, 1.5, 0.1]} s={[0.05, 3.0, 0.07]} m={ml.grafito} />
+        <Caja p={[0, 3.05, 0.65]} s={[3.2, 0.04, 0.08]} m={ml.led} sombra={false} />
       </group>
       {/* Pasarela cubierta hasta la torre */}
       <group>

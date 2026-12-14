@@ -129,6 +129,8 @@ export const propuestaConfig = {
   calles: { avenida: 'AV. GDOR. J. M. FASCIO', transversal: 'GRAL. LAMADRID' },
   /** Cartel de la torre del ascensor (referencia de conectividad multimodal). */
   nombreAscensor: 'ASCENSOR URBANO',
+  /** Nombre completo del cartel del portal (según el video de Sol del 14-dic-2026). */
+  nombreAscensorCompleto: 'GRAL. MANUEL BELGRANO',
   etiquetaEstadoActual: 'ESTADO ACTUAL',
   etiquetaPropuesta: 'PROPUESTA REMODELADA (SOL BRENDA SALAS)',
   etiquetaComparador: 'COMPARAR',
