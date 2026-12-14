@@ -11,14 +11,17 @@ const ExportarAR = import.meta.env.DEV ? lazy(() => import('./ar/ExportarAR')) :
 // Vitrina de vehículos para ajustar el modelado (`?view=taller`); no va al build.
 const Taller = import.meta.env.DEV ? lazy(() => import('./dev/Taller')) : null;
 
-type Vista = 'landing' | 'viewer' | 'comparar';
+// Vista fotorrealista (renders con trazado de rayos y panorama 360°): liviana, carga aparte.
+const VistaRender = lazy(() => import('./components/VistaRender'));
+
+type Vista = 'landing' | 'viewer' | 'comparar' | 'render';
 
 /** La landing se inyecta desde el punto de entrada: comercial (`main.tsx`) o pública de campaña (`main-campana.tsx`). */
 export type LandingProps = { onAbrirVisor: (modoStand?: boolean) => void };
 
 const vistaInicial = (): Vista => {
   const vista = new URLSearchParams(window.location.search).get('view');
-  return vista === '3d' ? 'viewer' : vista === 'comparar' ? 'comparar' : 'landing';
+  return vista === '3d' ? 'viewer' : vista === 'comparar' ? 'comparar' : vista === 'render' ? 'render' : 'landing';
 };
 
 export default function App({ Landing }: { Landing: ComponentType<LandingProps> }) {
@@ -46,6 +49,7 @@ export default function App({ Landing }: { Landing: ComponentType<LandingProps> 
   if (Taller && new URLSearchParams(window.location.search).get('view') === 'taller') return <Suspense fallback={null}><Taller /></Suspense>;
   if (view === 'landing') return <Landing onAbrirVisor={(modoStand) => ir('viewer', modoStand)} />;
   if (view === 'comparar') return <VistaSin3D onVolver={() => ir('landing')} />;
+  if (view === 'render') return <Suspense fallback={<CargandoVisor />}><VistaRender onVolver={() => ir('landing')} /></Suspense>;
   return (
     <LimiteVisor onVolver={() => ir('landing')}>
       <Suspense fallback={<CargandoVisor />}>

@@ -56,9 +56,15 @@ const tLadrilloVisto = texLadrilloVisto();
 const tPasto = texPasto();
 const tPastoBajo = (() => { const t = texPasto(52).map.clone(); t.repeat.set(900 / 12, 400 / 12); return t; })();
 
+/** Pone el nombre de la clave a cada material (para reconocerlos al renderizar la escena en Blender). */
+function nombrar<T extends Record<string, THREE.Material>>(mats: T, prefijo: string): T {
+  for (const [k, m] of Object.entries(mats)) m.name ||= `${prefijo}-${k}`;
+  return mats;
+}
+
 function useMaterialesLocales() {
   return useMemo(
-    () => ({
+    () => nombrar({
       grafito: new THREE.MeshStandardMaterial({ color: '#33363b', metalness: 0.35, roughness: 0.55 }),
       gris: new THREE.MeshStandardMaterial({ color: '#7f858c', metalness: 0.7, roughness: 0.4 }),
       terracota: new THREE.MeshStandardMaterial({ color: '#a4402c', roughness: 0.7 }),
@@ -70,7 +76,7 @@ function useMaterialesLocales() {
       bajo: new THREE.MeshStandardMaterial({ map: tPastoBajo, color: '#d9dccb', roughness: 1 }),
       led: new THREE.MeshStandardMaterial({ color: '#fff6e0', emissive: '#fff1d0', emissiveIntensity: 1.2 }),
       cono: new THREE.MeshBasicMaterial({ color: '#fff0d8', transparent: true, opacity: 0.028, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false, visible: false }),
-    }),
+    }, 'ascensor'),
     [],
   );
 }

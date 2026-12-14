@@ -105,7 +105,13 @@ const tecnicos = new Map<Grupo, THREE.MeshBasicMaterial>();
 
 export function materiales(g: Grupo): SetMateriales {
   let s = sets.get(g);
-  if (!s) { s = crearSet(); sets.set(g, s); aplicarHorarioSet(s, horarioActual); }
+  if (!s) {
+    s = crearSet();
+    // nombre = clave del set (sirve para reconocer cada material al renderizar la escena en Blender)
+    for (const [k, v] of Object.entries(s)) (Array.isArray(v) ? v : [v]).forEach((m: THREE.Material, i: number) => { m.name ||= Array.isArray(v) ? `${k}-${i}` : k; });
+    sets.set(g, s);
+    aplicarHorarioSet(s, horarioActual);
+  }
   return s;
 }
 

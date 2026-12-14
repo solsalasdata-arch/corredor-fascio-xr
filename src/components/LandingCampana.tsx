@@ -231,6 +231,7 @@ export function LandingCampana({ onAbrirVisor }: { onAbrirVisor: (stand?: boolea
             <button type="button" className="ed-pastilla ed-pastilla-azul" onClick={() => onAbrirVisor()}>
               Abrir el modelo 3D <span className="ed-circulo"><Flecha /></span>
             </button>
+            <a className="ed-boton-linea" href="?view=render">Vista fotorrealista 360°</a>
             <a className="ed-boton-linea" href="./ar/">Verla sobre tu mesa (AR)</a>
             <button type="button" className="ed-boton-linea" onClick={() => onAbrirVisor(true)}>Recorrido automático</button>
           </div>
