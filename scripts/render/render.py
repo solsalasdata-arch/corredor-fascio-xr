@@ -1,0 +1,234 @@
+"""
+Render fotorrealista de la escena con trazado de rayos (Blender Cycles), como Lumion o V-Ray.
+
+Uso (con Blender instalado como módulo de Python, `pip install bpy`):
+    python scripts/render/render.py escena.glb tomas.json carpeta_salida [muestras]
+
+`escena.glb` sale de `node scripts/render/exportar-escena.mjs`.
+`tomas.json` es una lista de tomas en coordenadas de la escena web (Y arriba):
+    [{"nombre": "parada", "pos": [14, 1.7, 6], "mira": [-6, 1.2, -10], "fov": 55, "w": 1600, "h": 900},
+     {"nombre": "parada-360", "pos": [2, 1.65, -8.6], "pano": true, "w": 4096, "h": 2048}]
+`fov` es el campo vertical en grados (igual que la cámara de three.js).
+"""
+import json
+import math
+import sys
+
+import bpy
+from mathutils import Vector
+
+glb, tomas_json, salida = sys.argv[1:4]
+muestras = int(sys.argv[4]) if len(sys.argv) > 4 else 96
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=glb)
+escena = bpy.context.scene
+
+
+def tb(p):
+    """three.js (Y arriba) → Blender (Z arriba)."""
+    return Vector((p[0], -p[2], p[1]))
+
+
+# ── Limpieza: las luces de la web se reemplazan por sol + cielo físicos ──
+for o in list(bpy.data.objects):
+    if o.type in {'LIGHT', 'CAMERA'}:
+        bpy.data.objects.remove(o, do_unlink=True)
+
+
+# ── Materiales ──
+# El importador de glTF ya multiplica el color por vértice (sombra interna de la copa) y el factor de color.
+# Acá se suma lo que la web no puede costear: relieve real, hojas translúcidas y vidrio físico.
+def nodo(arbol, tipo, x=-600, y=0):
+    n = arbol.nodes.new(tipo)
+    n.location = (x, y)
+    return n
+
+
+CON_RELIEVE = {
+    # nombre (prefijo) → (fuerza del relieve de la textura, escala del grano fino, fuerza del grano)
+    'asfalto': (0.45, 900, 0.35),
+    'hormigon': (0.35, 600, 0.2),
+    'veredaNueva': (0.4, 500, 0.12),
+    'veredaVieja': (0.5, 500, 0.2),
+    'ascensor-hormigonClaro': (0.35, 600, 0.2),
+    'ascensor-ladrillo': (0.6, 300, 0.25),
+    'ascensor-pasto': (0.6, 250, 0.4),
+    'ascensor-piedra': (0.7, 200, 0.3),
+    'revoque': (0.3, 400, 0.15),
+}
+
+
+def relieve_de(nombre):
+    base = nombre.split('.')[0]
+    for k, v in CON_RELIEVE.items():
+        if base.startswith(k):
+            return v
+    return None
+
+
+for m in bpy.data.materials:
+    arbol = m.node_tree
+    if arbol is None:
+        continue
+    bsdf = next((n for n in arbol.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+    if not bsdf:
+        continue
+    tex = next((n for n in arbol.nodes if n.type == 'TEX_IMAGE' and n.label == 'BASE COLOR'), None)
+    nombre = m.name.split('.')[0]
+    salida_m = next(n for n in arbol.nodes if n.type == 'OUTPUT_MATERIAL')
+    r = relieve_de(nombre)
+    if r and tex is not None:
+        fuerza, escala, fino = r
+        grano = nodo(arbol, 'ShaderNodeTexNoise', -900, -500)
+        grano.inputs['Scale'].default_value = escala
+        grano.inputs['Detail'].default_value = 6
+        suma = nodo(arbol, 'ShaderNodeMath', -600, -450)
+        suma.operation = 'MULTIPLY_ADD'
+        arbol.links.new(grano.outputs['Fac'], suma.inputs[0])
+        suma.inputs[1].default_value = fino
+        arbol.links.new(tex.outputs['Color'], suma.inputs[2])
+        rel = nodo(arbol, 'ShaderNodeBump', -300, -400)
+        rel.inputs['Strength'].default_value = fuerza
+        rel.inputs['Distance'].default_value = 0.003
+        arbol.links.new(suma.outputs['Value'], rel.inputs['Height'])
+        arbol.links.new(rel.outputs['Normal'], bsdf.inputs['Normal'])
+        # aspereza variable: superficies gastadas no reflejan parejo
+        var = nodo(arbol, 'ShaderNodeMapRange', -300, -650)
+        arbol.links.new(grano.outputs['Fac'], var.inputs['Value'])
+        rug = bsdf.inputs['Roughness'].default_value
+        var.inputs['To Min'].default_value = max(0.0, rug - 0.12)
+        var.inputs['To Max'].default_value = min(1.0, rug + 0.05)
+        if not bsdf.inputs['Roughness'].is_linked:
+            arbol.links.new(var.outputs['Result'], bsdf.inputs['Roughness'])
+    if nombre == 'asfalto' and tex is not None:
+        # el asfalto de la web es oscuro para compensar su tone mapping; al sol real se ve gris claro
+        claro = nodo(arbol, 'ShaderNodeBrightContrast', -350, 150)
+        claro.inputs['Bright'].default_value = 0.04
+        claro.inputs['Contrast'].default_value = 0.1
+        arbol.links.new(tex.outputs['Color'], claro.inputs['Color'])
+        arbol.links.new(claro.outputs['Color'], bsdf.inputs['Base Color'])
+    if nombre.startswith('follaje'):
+        # hojas translúcidas: a contraluz se ven verde claro, como en los renders de arquitectura
+        trasl = nodo(arbol, 'ShaderNodeBsdfTranslucent', -200, 300)
+        arbol.links.new(bsdf.inputs['Base Color'].links[0].from_socket, trasl.inputs['Color'])
+        mezcla = nodo(arbol, 'ShaderNodeMixShader', 150, 200)
+        mezcla.inputs['Fac'].default_value = 0.35
+        arbol.links.new(bsdf.outputs['BSDF'], mezcla.inputs[1])
+        arbol.links.new(trasl.outputs['BSDF'], mezcla.inputs[2])
+        # transparencia del recorte: se mantiene con un Mix con Transparent
+        alfa = bsdf.inputs['Alpha'].links[0].from_socket if bsdf.inputs['Alpha'].is_linked else None
+        if alfa is not None:
+            transp = nodo(arbol, 'ShaderNodeBsdfTransparent', 150, 400)
+            final = nodo(arbol, 'ShaderNodeMixShader', 350, 300)
+            arbol.links.new(alfa, final.inputs['Fac'])
+            arbol.links.new(transp.outputs['BSDF'], final.inputs[1])
+            arbol.links.new(mezcla.outputs['Shader'], final.inputs[2])
+            arbol.links.new(final.outputs['Shader'], salida_m.inputs['Surface'])
+        else:
+            arbol.links.new(mezcla.outputs['Shader'], salida_m.inputs['Surface'])
+        bsdf.inputs['Roughness'].default_value = 0.55
+        if 'Specular IOR Level' in bsdf.inputs:
+            bsdf.inputs['Specular IOR Level'].default_value = 0.35
+    if nombre in ('vidrio', 'paradaVidrio') or (bsdf.inputs.get('Transmission Weight') and bsdf.inputs['Transmission Weight'].default_value > 0.5):
+        bsdf.inputs['Roughness'].default_value = 0.02
+        bsdf.inputs['IOR'].default_value = 1.5
+        if 'Transmission Weight' in bsdf.inputs:
+            bsdf.inputs['Transmission Weight'].default_value = 1.0
+
+
+# ── Cielo físico y sol ──
+mundo = bpy.data.worlds.new('Cielo')
+escena.world = mundo
+mundo.use_nodes = True
+wn = mundo.node_tree
+fondo = wn.nodes['Background']
+cielo = wn.nodes.new('ShaderNodeTexSky')
+for tipo in ('MULTIPLE_SCATTERING', 'NISHITA', 'HOSEK_WILKIE'):
+    try:
+        cielo.sky_type = tipo
+        break
+    except TypeError:
+        continue
+# Mañana de diciembre en Jujuy (lat. −24°): el sol sale al ESE y a media mañana ilumina el frente de la parada.
+dir_sol = tb(json.loads(__import__('os').environ.get('SOL', '[60, 45, 25]'))).normalized()
+elev = math.asin(dir_sol.z)
+azim = math.atan2(dir_sol.y, dir_sol.x)
+if hasattr(cielo, 'sun_elevation'):
+    cielo.sun_elevation = elev
+    cielo.sun_rotation = math.pi / 2 - azim
+    if hasattr(cielo, 'sun_disc'):
+        cielo.sun_disc = False
+    if hasattr(cielo, 'air_density'):
+        cielo.air_density = 1.2
+        for k, v in (('aerosol_density', 0.7), ('dust_density', 0.7), ('altitude', 1250)):  # San Salvador de Jujuy
+            if hasattr(cielo, k):
+                setattr(cielo, k, v)
+wn.links.new(cielo.outputs['Color'], fondo.inputs['Color'])
+fondo.inputs['Strength'].default_value = 0.5
+
+sol_datos = bpy.data.lights.new('Sol', 'SUN')
+sol_datos.energy = 4.2
+sol_datos.angle = math.radians(0.6)
+sol_datos.color = (1.0, 0.96, 0.9)
+sol = bpy.data.objects.new('Sol', sol_datos)
+escena.collection.objects.link(sol)
+sol.rotation_euler = (-dir_sol).to_track_quat('-Z', 'Y').to_euler()
+
+# ── Cycles ──
+escena.render.engine = 'CYCLES'
+cy = escena.cycles
+cy.device = 'CPU'
+cy.samples = muestras
+cy.use_adaptive_sampling = True
+cy.adaptive_threshold = 0.03
+cy.use_denoising = True
+cy.max_bounces = 6
+cy.diffuse_bounces = 3
+cy.glossy_bounces = 3
+cy.transmission_bounces = 6
+cy.transparent_max_bounces = 48
+cy.caustics_reflective = False
+cy.caustics_refractive = False
+cy.blur_glossy = 1.0
+escena.view_settings.view_transform = 'AgX'
+escena.view_settings.exposure = float(__import__('os').environ.get('EXPO', '-1.0'))
+try:
+    escena.view_settings.look = 'AgX - Medium High Contrast'
+except TypeError:
+    pass
+escena.render.image_settings.file_format = 'PNG'
+escena.render.film_transparent = False
+
+with open(tomas_json) as f:
+    tomas = json.load(f)
+
+cam_datos = bpy.data.cameras.new('Camara')
+cam = bpy.data.objects.new('Camara', cam_datos)
+escena.collection.objects.link(cam)
+escena.camera = cam
+
+for t in tomas:
+    escena.render.resolution_x = t['w']
+    escena.render.resolution_y = t['h']
+    escena.render.resolution_percentage = 100
+    cam.location = tb(t['pos'])
+    if t.get('pano'):
+        cam_datos.type = 'PANO'
+        try:
+            cam_datos.panorama_type = 'EQUIRECTANGULAR'
+        except AttributeError:
+            cam_datos.cycles.panorama_type = 'EQUIRECTANGULAR'
+        # mira hacia -Z de three (al norte) con el horizonte derecho
+        cam.rotation_euler = (math.pi / 2, 0, math.radians(t.get('rumbo', 0)))
+    else:
+        cam_datos.type = 'PERSP'
+        cam_datos.sensor_fit = 'VERTICAL'
+        cam_datos.angle_y = math.radians(t.get('fov', 55))
+        direccion = tb(t['mira']) - cam.location
+        cam.rotation_euler = direccion.to_track_quat('-Z', 'Y').to_euler()
+    cam_datos.clip_start = 0.05
+    cam_datos.clip_end = 2000
+    escena.render.filepath = f"{salida}/{t['nombre']}.png"
+    bpy.ops.render.render(write_still=True)
+    print('✓', t['nombre'], flush=True)

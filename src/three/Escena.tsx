@@ -110,7 +110,7 @@ export function Escena() {
         <ControlesCamara />
         {sim && <PanelSimulador />}
         <OrigenXR />
-        {conPrueba && <ExponerEscena />}
+        {(conPrueba || import.meta.env.DEV) && <ExponerEscena />}
       </XR>
     </Canvas>
   );

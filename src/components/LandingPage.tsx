@@ -375,6 +375,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
             </p>
             <div className="lp-ctas lp-rev">
               <button className="lp-btn lp-btn-pral lp-btn-flecha" onClick={() => onAbrirVisor(true)}>Entrar en Modo Stand 3D<i aria-hidden="true">→</i></button>
+              <a className="lp-btn lp-btn-linea" href="?view=render">Vista fotorrealista 360° ↗</a>
               <a className="lp-btn lp-btn-linea" href="./ar/">Maqueta AR en el celular ↗</a>
               <a className="lp-btn lp-btn-linea" href="#visores">Simular Recorrido / Presupuesto ↓</a>
             </div>
@@ -577,6 +578,7 @@ export function LandingPage({ onAbrirVisor }: { onAbrirVisor: (stand?: boolean) 
             <a href="?view=3d">Visor 3D</a>
             <a href="?view=3d&modo=stand">Modo Stand</a>
             <a href="./ar/">Maqueta AR</a>
+            <a href="?view=render">Vista 360°</a>
           </nav>
         </div>
         <p className="lp-pie2-marca" aria-hidden="true">Fascio</p>
